@@ -1,0 +1,285 @@
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { build } from 'esbuild';
+const sqlite = new DatabaseSync(':memory:');
+for(const migration of JSON.parse(readFileSync('drizzle/meta/_journal.json','utf8')).entries)sqlite.exec(readFileSync(`drizzle/${migration.tag}.sql`,'utf8'));
+const database={
+ prepare(sql){let values=[];return {bind(...args){values=args;return this},async first(){return sqlite.prepare(sql).get(...values)||null},async all(){return {results:sqlite.prepare(sql).all(...values)}},async run(){return sqlite.prepare(sql).run(...values)}}},
+ async batch(statements){sqlite.exec('BEGIN');try{const result=[];for(const s of statements)result.push(await s.run());sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}
+};
+globalThis.__portfolioTest={env:{DB:database,STUDIO_PRIVATE_BOOTSTRAP:'true'},user:null};
+const result=await build({stdin:{contents:"export {default as adminPage} from './app/admin/page.tsx'; export {default as homePage} from './app/page.tsx'; export {default as workPage} from './app/work/page.tsx'; export * as coverRoute from './app/api/video-cover/route.ts'; export {fetchVideoThumbnail,resolveVideoThumbnail,safeVideoThumbnail,openGraphThumbnail,videoCoverKey} from './lib/video-covers.ts'; export * as routes from './app/api/studio/route.ts'; export * as uploads from './app/api/studio/upload-signature/route.ts'; export {readPortfolio} from './lib/portfolio-store.ts'; export {embedUrl,videoDetails,instagramEmbedUrl} from './lib/portfolio-data.ts'; export {readPublicCatalog,readPublicProject,readHomepage,shuffleProjects} from './lib/public-portfolio.ts';",resolveDir:process.cwd()},bundle:true,jsx:'automatic',write:false,format:'esm',platform:'node',plugins:[{name:'test-context',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^\.\/studio$/},({importer})=>importer.endsWith('/app/admin/page.tsx')?({path:'studio',namespace:'test'}):undefined);b.onLoad({filter:/.*/,namespace:'test'},({path})=>({contents:path==='env'?'export const env=globalThis.__portfolioTest.env;':path==='navigation'?'export function redirect(path){const error=new Error("Redirect");error.redirectTo=path;throw error;}':path==='studio'?'export default function StudioMock(){return null;}':'export async function getChatGPTUser(){return globalThis.__portfolioTest.user;} export async function requireChatGPTUser(returnTo){const user=globalThis.__portfolioTest.user;if(!user){const error=new Error("Sign in");error.redirectTo="/signin-with-chatgpt?return_to="+encodeURIComponent(returnTo);throw error;}return user;}'}));}}]});
+const mod=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
+const owner={userId:'test-owner',email:'owner@example.test',displayName:'Test owner'};
+async function request(method='GET',body=null,id='',origin='https://portfolio.example'){
+ const req=new Request('https://portfolio.example/api/studio'+id,{method,headers:{'Content-Type':'application/json',Origin:origin},body:body?JSON.stringify(body):undefined});
+ const response=await mod.routes[method](req);return {status:response.status,data:await response.json()};
+}
+assert.equal((await request()).status,401);
+await assert.rejects(()=>mod.adminPage(),e=>e.redirectTo==='/signin-with-chatgpt?return_to=%2Fadmin');
+globalThis.__portfolioTest.user=owner;
+assert.equal((await mod.adminPage()).type.name,'StudioMock');
+let r=await request();assert.equal(r.status,200);assert.equal(r.data.projects.length,9);
+assert.equal((await mod.readHomepage()).projects.length,4);
+assert.equal((await mod.readHomepage()).showreel.previewClip,'/videos/sample-preview.mp4');
+assert.equal((await mod.readPublicCatalog({category:'Films'})).total,1);
+assert.equal(await mod.readPublicProject('missing-project'),null);
+const p={...r.data.projects[0],id:'qa-project',title:'Persistence check',published:false,demo:false,position:99};
+assert.equal((await request('POST',{project:p})).status,200);
+assert.equal((await mod.readPortfolio(false)).projects.some(x=>x.id===p.id),false);
+r=await request();assert.ok(r.data.projects.some(x=>x.id===p.id));
+assert.equal((await request('POST',{project:{...p,published:true}})).status,200);
+assert.ok((await mod.readPortfolio(false)).projects.some(x=>x.id===p.id));
+globalThis.__portfolioTest.user={...owner,userId:'another-user'};
+assert.equal((await request()).status,403);
+await assert.rejects(()=>mod.adminPage(),e=>e.redirectTo==='/');
+assert.equal((await request('POST',{project:p})).status,403);
+assert.equal((await request('PATCH',{settings:{name:'Unauthorised change'}})).status,403);
+assert.equal((await request('DELETE',null,'?id=qa-project')).status,403);
+assert.equal((await mod.uploads.POST(new Request('https://portfolio.example/api/studio/upload-signature',{method:'POST'}))).status,403);
+globalThis.__portfolioTest.user=owner;
+assert.equal((await request('POST',{project:p},'','https://outside.example')).status,403);
+assert.equal((await request('POST',{project:{...p,videos:['https://evil.example/video']}})).status,400);
+assert.equal((await request('POST',{project:{...p,cover:'javascript:alert(1)'}})).status,400);
+assert.equal((await mod.uploads.POST(new Request('https://portfolio.example/api/studio/upload-signature',{method:'POST'}))).status,503);
+r=await request();const order=r.data.projects.map(x=>x.id).reverse();
+assert.equal((await request('PATCH',{order})).status,200);
+assert.equal((await request()).data.projects[0].id,order[0]);
+assert.equal((await request('PATCH',{settings:{name:'New studio',email:'hello@example.test',bio:'A new voice'}})).status,200);
+assert.equal((await mod.readPortfolio(false)).settings.name,'New studio');
+assert.equal((await request('PATCH',{settings:{email:'bad-address'}})).status,400);
+// Profile updates persist business contacts without changing project media.
+const profileMediaBefore=(await request()).data.projects;
+const businessProfile={businessName:'Example Studio',domain:'photographer-example.com',phone:'+234 806 123 4567',instagramSecondary:'https://www.instagram.com/example_person/',linkedin:'https://www.linkedin.com/in/example-person/'};
+assert.equal((await request('PATCH',{settings:businessProfile})).status,200);
+const savedBusinessProfile=(await request()).data;
+assert.equal(savedBusinessProfile.settings.businessName,businessProfile.businessName);
+assert.equal(savedBusinessProfile.settings.domain,businessProfile.domain);
+assert.equal(savedBusinessProfile.settings.phone,'+2348061234567');
+assert.equal(savedBusinessProfile.settings.instagramSecondary,businessProfile.instagramSecondary);
+assert.equal(savedBusinessProfile.settings.linkedin,businessProfile.linkedin);
+assert.deepEqual(savedBusinessProfile.projects,profileMediaBefore);
+for(const settings of [{phone:'javascript:alert(1)'},{phone:'08061234567'},{domain:'https://example.com/path'},{instagramSecondary:'https://instagram.com.evil.test/person/'},{linkedin:'javascript:alert(1)'},{linkedin:'https://linkedin.com.evil.test/in/person/'}])assert.equal((await request('PATCH',{settings})).status,400);
+assert.equal((await request('DELETE',null,'?id=qa-project')).status,200);
+assert.equal((await request()).data.projects.length,9);
+assert.equal(mod.embedUrl('https://youtu.be/aqz-KE-bpKQ'),'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0');
+assert.equal(mod.embedUrl('https://vimeo.com/123456789/abc123'),'https://player.vimeo.com/video/123456789?h=abc123');
+assert.equal(mod.embedUrl('https://youtube.com.evil.example/watch?v=aqz-KE-bpKQ'),null);
+// Social sources are allowlisted; copied embed HTML is reduced to a validated URL.
+const linkedin='<iframe src="https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:1234567890123456789?collapsed=1" width="504"></iframe><script>alert(1)</script>';
+assert.equal(mod.videoDetails(linkedin).provider,'linkedin');
+assert.equal(mod.videoDetails(linkedin).url,'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:1234567890123456789?collapsed=1');
+assert.equal(mod.videoDetails('https://www.instagram.com/reel/AbC123_xY/?igsh=tracking').url,'https://www.instagram.com/reel/AbC123_xY/');
+assert.equal(mod.videoDetails('https://www.instagram.com/reel/AbC123_xY/').src,null);
+for(const bad of ['https://linkedin.com.evil.test/embed/feed/update/urn:li:ugcPost:1234567890123456789','https://www.linkedin.com/in/person','https://instagram.com.evil.test/p/AbC123/','https://www.instagram.com/stories/private/','https://user:password@www.instagram.com/p/AbC123/','<iframe src="javascript:alert(1)"></iframe>'])assert.equal(mod.videoDetails(bad),null);
+assert.equal((await request('POST',{project:{...p,id:'social-check',videos:[linkedin,'https://www.instagram.com/reel/AbC123_xY/']}})).status,200);
+const social=(await request()).data.projects.find(p=>p.id==='social-check');
+assert.ok(social.videos.every(v=>!v.includes('<')));
+assert.equal((await request('DELETE',null,'?id=social-check')).status,200);
+// A substantial collection is paged on the server, without serializing all album media.
+for(let i=0;i<30;i++){
+ const album={...p,id:`catalog-${i}`,title:`Collection ${i}`,published:true,position:100+i,category:i%2?'Summits':'Weddings',images:Array.from({length:80},(_,j)=>`https://images.example.test/${i}/${j}.jpg`)};
+ assert.equal((await request('POST',{project:album})).status,200);
+}
+const first=await mod.readPublicCatalog({page:1}),second=await mod.readPublicCatalog({page:2});
+assert.equal(first.total,39);assert.equal(first.projects.length,8);assert.equal(first.totalPages,5);
+assert.ok(first.projects.every(p=>!('images' in p)&&!('videos' in p)&&!('description' in p)));
+assert.ok(!first.projects.some(p=>second.projects.some(q=>q.id===p.id)));
+const summit=await mod.readPublicCatalog({category:'Summits'});
+assert.equal(summit.total,16);assert.ok(summit.projects.every(p=>p.category==='Summits'));
+assert.equal((await mod.readPublicCatalog({category:'Summits',page:999})).page,2);
+assert.equal((await mod.readPublicCatalog({page:NaN})).page,1);
+const detail=await mod.readPublicProject('catalog-1');
+assert.equal(detail.project.images.length,80);assert.equal(detail.related.length,4);
+assert.ok(detail.related.every(p=>p.id!=='catalog-1'&&p.category==='Summits'&&!('images' in p)));
+assert.equal((await mod.readHomepage()).projects.length,4);
+assert.equal((await request('POST',{project:{...p,id:'private-album',published:false}})).status,200);
+assert.equal(await mod.readPublicProject('private-album'),null);
+assert.equal(await mod.readPublicProject("' OR 1=1 --"),null);
+assert.equal((await request('PATCH',{settings:{showreelEnabled:false}})).status,200);
+assert.equal((await mod.readHomepage()).showreel,null);
+assert.equal((await mod.readPublicCatalog()).total,39);
+assert.equal((await mod.readPortfolio(false)).settings.name,'New studio');
+assert.equal((await request('PATCH',{settings:{showreelEnabled:true,showreelUrl:'https://vimeo.com/123456789',showreelCover:'https://images.example.test/reel.jpg'}})).status,200);
+assert.equal((await mod.readHomepage()).showreel.url,'https://vimeo.com/123456789');
+assert.equal((await request('PATCH',{settings:{showreelUrl:'https://evil.example/video'}})).status,400);
+assert.equal((await request('PATCH',{settings:{showreelCover:'javascript:alert(1)'}})).status,400);
+// Named events stay distinct inside one category; each retains its own media.
+for(const [id,images,videos,published] of [
+ ['conference-photo',['https://images.example.test/photo.jpg'],[],true],
+ ['conference-film',[],['https://vimeo.com/987654321'],true],
+ ['conference-mixed',Array.from({length:50},(_,j)=>`https://images.example.test/mixed/${j}.jpg`),['https://vimeo.com/987654322'],true],
+ ['conference-draft',['https://images.example.test/draft.jpg'],['https://vimeo.com/987654323'],false]
+])assert.equal((await request('POST',{project:{...p,id,title:id,category:'Conferences',images,videos,published,position:1000}})).status,200);
+const allConference=await mod.readPublicCatalog({category:'Conferences'});
+assert.equal(allConference.total,4); // includes the existing corporate sample
+assert.equal(allConference.media,'');
+assert.equal((await mod.readPublicCatalog({category:'Conferences',media:'films'})).total,2);
+assert.equal((await mod.readPublicCatalog({category:'Conferences',media:'photos'})).total,3);
+assert.ok((await mod.readPublicCatalog({category:'Conferences',media:'films'})).projects.every(p=>p.category==='Conferences'&&p.filmCount>0));
+assert.equal((await mod.readPublicCatalog({category:'Conferences',media:'unknown'})).total,4);
+const categoryPage=await mod.workPage({searchParams:Promise.resolve({category:'Conferences',media:'films'})});
+assert.equal(categoryPage.props.total,4);assert.equal(categoryPage.props.media,'');
+assert.equal(categoryPage.props.category,'Conferences');
+const oldFilmPage=await mod.workPage({searchParams:Promise.resolve({category:'Films',media:'films'})});
+assert.equal(oldFilmPage.props.category,'');assert.equal(oldFilmPage.props.media,'');
+const mixed=await mod.readPublicProject('conference-mixed');
+assert.equal(mixed.project.images.length,50);assert.equal(mixed.project.videos.length,1);
+assert.equal(await mod.readPublicProject('conference-draft'),null);
+const home=await mod.readHomepage();
+assert.equal(home.projects.length,4);assert.ok(!('films' in home));
+assert.ok(home.projects.every(p=>!('images' in p)&&!('videos' in p)));
+assert.deepEqual((await mod.readPublicCatalog()).categories.slice(0,5),['Conferences','Summits','Documentaries','Weddings','Concerts']);
+// Short preview metadata survives saving and remains tied to the correct event/film.
+const previewFilm='https://vimeo.com/987654322';
+const previewProject={...mixed.project,filmPreviews:{[previewFilm]:'https://media.example.test/preview.mp4?version=2'}};
+assert.equal((await request('POST',{project:previewProject})).status,200);
+assert.equal((await mod.readPublicProject('conference-mixed')).project.filmPreviews[previewFilm],'https://media.example.test/preview.mp4?version=2');
+const previewCard=(await mod.readPublicCatalog({category:'Conferences'})).projects.find(p=>p.id==='conference-mixed');
+assert.equal(previewCard.previewClip,'https://media.example.test/preview.mp4?version=2');
+assert.equal(previewCard.filmUrl,previewFilm);
+assert.ok(!('filmPreviews' in previewCard));
+assert.equal((await mod.readPublicProject('conference-photo')).project.videos.length,0);
+assert.equal((await mod.readPublicProject('conference-film')).project.images.length,0);
+for(const filmPreviews of [null,[],{[previewFilm]:'http://media.example.test/clip.mp4'},{[previewFilm]:'javascript:alert(1)'},{[previewFilm]:'https://media.example.test/file.html'},{'https://vimeo.com/11111111':'https://media.example.test/clip.mp4'},{[previewFilm]:7}]){
+ assert.equal((await request('POST',{project:{...previewProject,filmPreviews}})).status,400);
+}
+assert.equal((await request('POST',{project:{...previewProject,filmPreviews:{[previewFilm]:'https://media.example.test/clip.webm'}}})).status,200);
+assert.ok((await mod.readHomepage()).projects.some(p=>p.filmCount>0));
+// Existing rows receive the empty default without rewriting their media.
+assert.deepEqual((await mod.readPublicProject('conference-photo')).project.filmPreviews,{});
+// The showreel uses its published project's preview or the owner's explicit clip.
+assert.equal((await request('PATCH',{settings:{showreelUrl:previewFilm,showreelPreview:''}})).status,200);
+assert.equal((await mod.readHomepage()).showreel.previewClip,'https://media.example.test/clip.webm');
+assert.equal((await request('PATCH',{settings:{showreelPreview:'https://media.example.test/reel-preview.mp4'}})).status,200);
+assert.equal((await mod.readHomepage()).showreel.previewClip,'https://media.example.test/reel-preview.mp4');
+assert.equal((await request()).data.settings.showreelPreview,'https://media.example.test/reel-preview.mp4');
+for(const showreelPreview of ['javascript:alert(1)','http://media.example.test/reel.mp4','https://media.example.test/page.html'])assert.equal((await request('PATCH',{settings:{showreelPreview}})).status,400);
+assert.equal((await request('PATCH',{settings:{showreelUrl:'https://vimeo.com/123456789',showreelPreview:''}})).status,200);
+assert.equal((await mod.readHomepage()).showreel.previewClip,undefined);
+// Reload selection preserves video representation, draft privacy and catalogue order.
+const sourceOrder=(await mod.readPublicCatalog()).projects.map(p=>p.id);
+const stableHero=(await mod.readHomepage()).hero;
+for(let reload=0;reload<8;reload++){
+ const page=await mod.readHomepage();
+ assert.equal(page.projects.length,4);
+ assert.equal(new Set(page.projects.map(p=>p.id)).size,4);
+ assert.equal(page.projects.filter(p=>p.filmCount>0).length,2);
+ assert.ok(page.projects.every(p=>p.id!=='conference-draft'&&p.id!=='private-album'&&!('images' in p)&&!('videos' in p)));
+ assert.deepEqual(page.hero,stableHero);
+ assert.equal(page.showreel.url,'https://vimeo.com/123456789');
+}
+assert.deepEqual((await mod.readPublicCatalog()).projects.map(p=>p.id),sourceOrder);
+const unmodified=[1,2,3,4];
+assert.deepEqual(mod.shuffleProjects(unmodified,()=>0),[2,3,4,1]);
+assert.deepEqual(mod.shuffleProjects(unmodified,()=>0.999),[1,2,3,4]);
+assert.deepEqual(unmodified,[1,2,3,4]);
+// Small or film-only catalogues fill available slots without duplicate events.
+sqlite.exec('SAVEPOINT homepage_inventory');
+sqlite.exec('DELETE FROM projects');
+assert.equal((await mod.readHomepage()).projects.length,0);
+assert.equal((await mod.readHomepage()).hero,null);
+for(let i=0;i<2;i++)assert.equal((await request('POST',{project:{...p,id:`home-photo-${i}`,published:true,position:i}})).status,200);
+assert.equal((await mod.readHomepage()).projects.length,2);
+assert.equal((await mod.readHomepage()).projects.filter(p=>p.filmCount>0).length,0);
+assert.equal((await request('POST',{project:{...p,id:'home-film-0',videos:['https://vimeo.com/12345678'],images:[],published:true,position:2}})).status,200);
+assert.equal((await mod.readHomepage()).projects.length,3);
+assert.equal((await mod.readHomepage()).projects.filter(p=>p.filmCount>0).length,1);
+for(let i=1;i<4;i++)assert.equal((await request('POST',{project:{...p,id:`home-film-${i}`,videos:[`https://vimeo.com/1234567${i}`],images:[],published:true,position:i+2}})).status,200);
+assert.equal((await mod.readHomepage()).projects.filter(p=>p.filmCount>0).length,2);
+sqlite.exec('DELETE FROM projects WHERE json_array_length(videos)=0');
+const onlyFilms=await mod.readHomepage();
+assert.equal(onlyFilms.projects.length,4);
+assert.equal(new Set(onlyFilms.projects.map(p=>p.id)).size,4);
+assert.ok(onlyFilms.projects.every(p=>p.filmCount>0));
+sqlite.exec('ROLLBACK TO homepage_inventory');
+sqlite.exec('RELEASE homepage_inventory');
+// Playback previews exercise the real homepage component without saving settings.
+async function playbackPreview(source){const page=await mod.homePage({searchParams:Promise.resolve({preview:source})});return page.type(page.props);}
+const savedPreviewSettings=(await request()).data.settings;
+const instagramPreview=await playbackPreview('instagram');
+assert.equal(instagramPreview.props.playbackPreview,'instagram');
+assert.equal(instagramPreview.props.showreel.url,'https://www.instagram.com/reel/Dfbu-5yIjzx/');
+assert.equal(instagramPreview.props.showreel.previewClip,undefined);
+const linkedinPreview=await playbackPreview('linkedin');
+assert.equal(linkedinPreview.props.showreel.url,'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1');
+const hoverPreview=await playbackPreview('sample');
+assert.equal(hoverPreview.props.showreel.previewClip,'/videos/sample-preview.mp4');
+assert.equal(hoverPreview.props.showreel.demo,true);
+assert.deepEqual((await request()).data.settings,savedPreviewSettings);
+assert.equal((await mod.homePage()).props.playbackPreview,undefined);
+for(const preview of ['https://evil.example/test','__proto__',['instagram','linkedin']])assert.equal((await mod.homePage({searchParams:Promise.resolve({preview})})).props.playbackPreview,undefined);
+globalThis.__portfolioTest.user=null;
+await assert.rejects(()=>playbackPreview('instagram'),e=>e.redirectTo==='/signin-with-chatgpt?return_to=%2F%3Fpreview%3Dinstagram');
+globalThis.__portfolioTest.user={...owner,userId:'not-the-owner'};
+await assert.rejects(()=>playbackPreview('linkedin'),e=>e.redirectTo==='/');
+globalThis.__portfolioTest.user=owner;
+// Publishing a film requires no photograph or poster; photos can publish alone too.
+const videoOnly={...p,id:'video-without-photo',cover:'',images:[],videos:['https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1'],published:true};
+assert.equal((await request('POST',{project:videoOnly})).status,200);
+const videoOnlySaved=(await mod.readPublicProject(videoOnly.id)).project;
+assert.equal(videoOnlySaved.cover,'');assert.equal(videoOnlySaved.images.length,0);assert.equal(videoOnlySaved.videos.length,1);
+assert.equal((await request('POST',{project:{...p,id:'photo-without-film',cover:'',images:['https://images.example.test/only.jpg'],videos:[],published:true}})).status,200);
+const photoOnlySaved=(await mod.readPublicProject('photo-without-film')).project;
+assert.equal(photoOnlySaved.cover,'https://images.example.test/only.jpg');assert.equal(photoOnlySaved.videos.length,0);
+assert.equal((await request('POST',{project:{...p,id:'empty-published',cover:'',images:[],videos:[],published:true}})).status,400);
+assert.equal((await request('POST',{project:{...p,id:'empty-draft',cover:'',images:[],videos:[],published:false}})).status,200);
+assert.equal((await request('POST',{project:{...videoOnly,id:'invalid-cover',cover:'javascript:alert(1)'}})).status,400);
+assert.equal(mod.instagramEmbedUrl('https://www.instagram.com/reel/Dfbu-5yIjzx/?utm_source=test'),'https://www.instagram.com/reel/Dfbu-5yIjzx/embed/?cr=1&v=14');
+assert.equal(mod.instagramEmbedUrl('https://instagram.com.evil.example/reel/Dfbu-5yIjzx/'),null);
+assert.equal(mod.instagramEmbedUrl('https://www.youtube.com/watch?v=aqz-KE-bpKQ'),null);
+
+// Automatic covers use provider metadata, remain independent of photo albums, and are cached.
+const actualFetch=globalThis.fetch;
+const metadataRequests=[];
+globalThis.fetch=async(url,options)=>{
+ metadataRequests.push({url:String(url),options});
+ const u=new URL(url);
+ if(u.hostname==='vimeo.com')return Response.json({thumbnail_url:'https://i.vimeocdn.com/video/vimeo-cover.jpg'});
+ if(u.hostname==='www.linkedin.com')return new Response('<meta content="https://dms.licdn.com/video/linkedin-cover.jpg?x=1&amp;y=2" property="og:image">');
+ if(u.hostname==='www.instagram.com')return new Response("<meta property='og:image' content='https://scontent.cdninstagram.com/video/instagram-cover.jpg'>");
+ throw new Error('Unexpected metadata host');
+};
+const instagram='https://www.instagram.com/reel/Dfbu-5yIjzx/';
+const linkedinSource=videoOnly.videos[0];
+assert.equal(mod.openGraphThumbnail('<meta content="https://dms.licdn.com/a.jpg?a=1&amp;b=&#50;" property="og:image">','linkedin'),'https://dms.licdn.com/a.jpg?a=1&b=2');
+assert.equal(mod.openGraphThumbnail('<meta name="twitter:image" content="https://s.cdninstagram.com/a.jpg">','instagram'),'https://s.cdninstagram.com/a.jpg');
+for(const unsafe of ['http://dms.licdn.com/a.jpg','https://dms.licdn.com.evil.test/a.jpg','https://user:password@dms.licdn.com/a.jpg','https://127.0.0.1/a.jpg','https://dms.licdn.com:8080/a.jpg','javascript:alert(1)'])assert.equal(mod.safeVideoThumbnail(unsafe,'linkedin'),null);
+assert.equal(await mod.fetchVideoThumbnail('https://evil.test/video'),null);
+assert.equal(await mod.fetchVideoThumbnail('https://youtu.be/aqz-KE-bpKQ'),'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg');
+assert.equal(await mod.fetchVideoThumbnail('https://vimeo.com/123456789/abc123'),'https://i.vimeocdn.com/video/vimeo-cover.jpg');
+assert.ok(metadataRequests.at(-1).url.includes(encodeURIComponent('https://vimeo.com/123456789/abc123')));
+assert.equal(metadataRequests.at(-1).options.redirect,'manual');
+const before=metadataRequests.length;
+assert.deepEqual(await Promise.all([mod.resolveVideoThumbnail(instagram),mod.resolveVideoThumbnail(instagram)]),['https://scontent.cdninstagram.com/video/instagram-cover.jpg','https://scontent.cdninstagram.com/video/instagram-cover.jpg']);
+assert.equal(metadataRequests.length,before+1);
+assert.equal(await mod.resolveVideoThumbnail(instagram),'https://scontent.cdninstagram.com/video/instagram-cover.jpg');assert.equal(metadataRequests.length,before+1);
+sqlite.prepare('UPDATE video_covers SET expires_at=0 WHERE video_url=?').run(mod.videoCoverKey(instagram));
+await mod.resolveVideoThumbnail(instagram);assert.equal(metadataRequests.length,before+2);
+assert.equal(await mod.resolveVideoThumbnail(linkedinSource),'https://dms.licdn.com/video/linkedin-cover.jpg?x=1&y=2');
+const unknownSource='https://www.instagram.com/reel/BlockedSource/';
+let failures=0;globalThis.fetch=async()=>{failures++;return new Response('Blocked',{status:403});};
+assert.equal(await mod.resolveVideoThumbnail(unknownSource),null);assert.equal(await mod.resolveVideoThumbnail(unknownSource),null);assert.equal(failures,1);
+assert.equal(await mod.fetchVideoThumbnail('https://vimeo.com/123456',async()=>new Response(null,{status:302,headers:{location:'http://127.0.0.1/private'}})),null);
+assert.equal(await mod.fetchVideoThumbnail('https://vimeo.com/123456',async()=>new Response('x'.repeat(1_000_001))),null);
+assert.equal(await mod.fetchVideoThumbnail('https://vimeo.com/123456',async()=>Response.json({thumbnail_url:'https://evil.test/a.jpg'})),null);
+globalThis.fetch=actualFetch;
+async function coverRequest(url){return mod.coverRoute.GET(new Request('https://portfolio.example/api/video-cover?video='+encodeURIComponent(url)));}
+assert.equal((await coverRequest('https://evil.test/video')).status,400);
+globalThis.__portfolioTest.user=null;
+assert.equal((await coverRequest(instagram)).status,401); // unsaved links are owner-only
+const coverResponse=await coverRequest(linkedinSource); // existing published video-only project
+assert.equal(coverResponse.status,302);assert.equal(coverResponse.headers.get('location'),'https://dms.licdn.com/video/linkedin-cover.jpg?x=1&y=2');
+assert.equal(coverResponse.headers.get('referrer-policy'),'no-referrer');
+globalThis.__portfolioTest.user={...owner,userId:'another-user'};
+assert.equal((await coverRequest(instagram)).status,403);
+globalThis.__portfolioTest.user=owner;
+assert.equal((await coverRequest(instagram)).status,302);
+const untouched=(await request()).data.projects.find(p=>p.id===videoOnly.id);
+assert.equal(untouched.cover,'');assert.deepEqual(untouched.images,[]); // thumbnail is not stored as a photograph
+assert.equal((await coverRequest(unknownSource)).status,404); // missing covers never prevent publishing
+console.log('PASS: persistence, drafts, publication, project order, profile settings, deletion, ownership, origin restrictions, media validation disconnected uploads, bounded public pagination, 2,400 additional photos, project pages, related work, draft privacy combined category/media filters, optional showreel settings, event isolation, preview persistence/validation, a mixed homepage, owner-only admin page rendering, shuffled homepage selection, reserved video spots, stable hero/showreel, small-catalogue fallbacks, persisted/validated showreel hover clips, exact-source homepage playback previews, preview settings isolation, owner-only preview access, video-only publishing without covers, photo-only publishing, empty draft support, validated Instagram fallback URLs, automatic video cover parsing, provider allowlists, metadata bounds, private draft covers, cached/expiring thumbnails, and independent video-only galleries.');
+
+sqlite.close();
+delete globalThis.__portfolioTest;

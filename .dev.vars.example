@@ -1,0 +1,5 @@
+# Optional: copy to .dev.vars and use the client's own Cloudinary account.
+# Leave blank to use image URLs and keep direct uploads disabled.
+CLOUDINARY_CLOUD_NAME=""
+CLOUDINARY_API_KEY=""
+CLOUDINARY_API_SECRET=""

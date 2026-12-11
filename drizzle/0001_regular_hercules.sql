@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `film_previews` text DEFAULT '{}' NOT NULL;

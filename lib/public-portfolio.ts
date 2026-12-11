@@ -1,0 +1,115 @@
+import {env} from "cloudflare:workers";
+import {db} from "./portfolio-store";
+import {defaultSettings,demoProjects,videoDetails,sortCategories,type Project,type ProjectCardData,type StudioSettings} from "./portfolio-data";
+
+export const WORK_PAGE_SIZE=8;
+type Context={settings:StudioSettings;initialized:boolean};
+type ProjectRow=Omit<Project,"images"|"videos"|"filmPreviews"|"published"|"demo"> & {images:string;videos:string;film_previews:string;published:number;demo:number};
+type CardRow=Omit<ProjectCardData,"demo"> & {demo:number};
+const cardColumns="id,title,category,location,year,cover,demo,position,json_array_length(images) AS photoCount,json_array_length(videos) AS filmCount,json_extract(videos,'$[0]') AS filmUrl,(SELECT value FROM json_each(projects.film_previews) WHERE key=json_extract(projects.videos,'$[0]') LIMIT 1) AS previewClip";
+const card=(p:Project):ProjectCardData=>({id:p.id,title:p.title,category:p.category,location:p.location,year:p.year,cover:p.cover,demo:p.demo,position:p.position,photoCount:p.images.length,filmCount:p.videos.length,filmUrl:p.videos[0]||undefined,previewClip:p.filmPreviews?.[p.videos[0]]});
+const fromCard=(p:CardRow):ProjectCardData=>({...p,demo:!!p.demo});
+const fromProject=(p:ProjectRow):Project=>{const {film_previews,...fields}=p;return {...fields,images:JSON.parse(p.images),videos:JSON.parse(p.videos),filmPreviews:JSON.parse(film_previews||"{}"),demo:!!p.demo,published:!!p.published};};
+
+async function context():Promise<Context>{
+  if(!env.DB)return {settings:defaultSettings,initialized:false};
+  const result=await db().prepare("SELECT key,value FROM studio_settings").all<{key:string;value:string}>();
+  const values=Object.fromEntries(result.results.map(r=>[r.key,r.value]));
+  return {settings:{...defaultSettings,...JSON.parse(values.profile||"{}")} as StudioSettings,initialized:!!values.initialized};
+}
+
+export async function readPublicSettings(){return (await context()).settings;}
+
+// Public listings send cover cards only. Full image/video arrays belong to one project page.
+export async function readPublicCatalog(options:{page?:number;pageSize?:number;category?:string;media?:string}={}){
+  const ctx=await context();
+  const pageSize=Math.min(24,Math.max(1,Math.floor(options.pageSize||WORK_PAGE_SIZE)));
+  const requestedPage=Number.isFinite(options.page)?Math.max(1,Math.floor(options.page!)):1;
+  // Preserve old film-only links while keeping categories and media independent.
+  const category=options.category==="Films"?"":(options.category||"").slice(0,60);
+  const media=options.media==="photos"||options.media==="films"?options.media:options.category==="Films"?"films":"";
+  if(!ctx.initialized){
+    const published=demoProjects.filter(p=>p.published).sort((a,b)=>a.position-b.position);
+    const categories=sortCategories(published.map(p=>p.category)).filter(c=>c!=="Films");
+    const filtered=published.filter(p=>(!category||p.category===category)&&(!media||(media==="films"?p.videos.length>0:p.images.length>0)));
+    const total=filtered.length,totalPages=Math.max(1,Math.ceil(total/pageSize)),page=Math.min(requestedPage,totalPages);
+    return {...ctx,projects:filtered.slice((page-1)*pageSize,page*pageSize).map(card),categories,total,totalPages,page,pageSize,category,media};
+  }
+  const where=[category?"AND category=?":"",media==="films"?"AND json_array_length(videos)>0":media==="photos"?"AND json_array_length(images)>0":""].join(" ");
+  const values=category?[category]:[];
+  const count=await db().prepare(`SELECT COUNT(*) AS total FROM projects WHERE published=1 ${where}`).bind(...values).first<{total:number}>();
+  const total=count?.total||0,totalPages=Math.max(1,Math.ceil(total/pageSize)),page=Math.min(requestedPage,totalPages);
+  const result=await db().prepare(`SELECT ${cardColumns} FROM projects WHERE published=1 ${where} ORDER BY position ASC,id ASC LIMIT ? OFFSET ?`).bind(...values,pageSize,(page-1)*pageSize).all<CardRow>();
+  const cats=await db().prepare("SELECT category FROM projects WHERE published=1 GROUP BY category ORDER BY MIN(position),category").all<{category:string}>();
+  return {...ctx,projects:result.results.map(fromCard),categories:sortCategories(cats.results.map(c=>c.category)).filter(c=>c!=="Films"),total,totalPages,page,pageSize,category,media};
+}
+
+export type ShowreelData={url:string;cover:string;demo:boolean;previewClip?:string;instagramFallback?:boolean};
+export type HeroData={cover:string;title:string};
+
+export function shuffleProjects<T>(items:readonly T[],random:()=>number=Math.random):T[]{
+  const shuffled=[...items];
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+  return shuffled;
+}
+
+export async function readHomepage(){
+  // The hero and showreel stay stable; only the selected project cards rotate.
+  const catalog=await readPublicCatalog({pageSize:1});
+  const first=catalog.projects[0];
+  const hero:HeroData|null=first?{cover:first.cover,title:first.title}:null;
+  let film:ProjectCardData|null=null,projects:ProjectCardData[]=[];
+  if(!catalog.initialized){
+    const published=demoProjects.filter(p=>p.published).sort((a,b)=>a.position-b.position);
+    const firstFilm=published.find(p=>p.videos.length>0);
+    if(firstFilm)film=card(firstFilm);
+    const films=shuffleProjects(published.filter(p=>p.videos.length>0)).slice(0,2);
+    const chosen=new Set(films.map(p=>p.id));
+    const rest=shuffleProjects(published.filter(p=>!chosen.has(p.id)))
+      .sort((a,b)=>Number(a.videos.length>0)-Number(b.videos.length>0))
+      .slice(0,4-films.length);
+    projects=shuffleProjects([...films,...rest].map(card));
+  }else{
+    const firstFilm=await db().prepare(`SELECT ${cardColumns} FROM projects WHERE published=1 AND json_array_length(videos)>0 ORDER BY position,id LIMIT 1`).first<CardRow>();
+    if(firstFilm)film=fromCard(firstFilm);
+    // Reserve two film projects where available, then prefer photo collections.
+    // Every query returns only bounded card summaries, never entire albums.
+    const films=await db().prepare(`SELECT ${cardColumns} FROM projects WHERE published=1 AND json_array_length(videos)>0 ORDER BY RANDOM() LIMIT 2`).all<CardRow>();
+    const ids=films.results.map(p=>p.id);
+    const exclude=ids.length?`AND id NOT IN (${ids.map(()=>"?").join(",")})`:"";
+    const rest=await db().prepare(`SELECT ${cardColumns} FROM projects WHERE published=1 ${exclude} ORDER BY (json_array_length(videos)>0) ASC,RANDOM() LIMIT ?`).bind(...ids,4-ids.length).all<CardRow>();
+    projects=shuffleProjects([...films.results,...rest.results].map(fromCard));
+  }
+  const custom=catalog.settings.showreelUrl;
+  const url=custom||(film?.filmUrl||"");
+  let previewClip=catalog.settings.showreelPreview||(!custom||custom===film?.filmUrl?film?.previewClip:undefined);
+  if(custom&&!previewClip){
+    if(!catalog.initialized)previewClip=demoProjects.filter(p=>p.published).map(p=>p.filmPreviews?.[custom]).find(Boolean);
+    else{
+      const match=await db().prepare("SELECT preview.value AS clip FROM projects,json_each(projects.film_previews) AS preview WHERE projects.published=1 AND preview.key=? LIMIT 1").bind(custom).first<{clip:string}>();
+      previewClip=match?.clip;
+    }
+  }
+  // Existing demo rows may predate preview metadata; this clip matches only that demo film.
+  if(!previewClip&&!custom&&film?.demo&&videoDetails(url)?.src==="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0")previewClip="/videos/sample-preview.mp4";
+  const showreel:ShowreelData|null=catalog.settings.showreelEnabled&&videoDetails(url)?{url,cover:catalog.settings.showreelCover||"",demo:custom?false:!!film?.demo,previewClip}:null;
+  return {projects,settings:catalog.settings,total:catalog.total,showreel,hero};
+}
+
+export async function readPublicProject(id:string){
+  if(!/^[a-zA-Z0-9_-]{1,100}$/.test(id))return null;
+  const ctx=await context();
+  let project:Project|null=null,related:ProjectCardData[]=[];
+  if(!ctx.initialized){
+    project=demoProjects.find(p=>p.id===id&&p.published)||null;
+    if(project)related=demoProjects.filter(p=>p.published&&p.id!==id).sort((a,b)=>Number(b.category===project!.category)-Number(a.category===project!.category)||a.position-b.position).slice(0,4).map(card);
+  }else{
+    const row=await db().prepare("SELECT * FROM projects WHERE id=? AND published=1 LIMIT 1").bind(id).first<ProjectRow>();
+    if(row){
+      project=fromProject(row);
+      const more=await db().prepare(`SELECT ${cardColumns} FROM projects WHERE published=1 AND id<>? ORDER BY CASE WHEN category=? THEN 0 ELSE 1 END,position,id LIMIT 4`).bind(id,project.category).all<CardRow>();
+      related=more.results.map(fromCard);
+    }
+  }
+  return project?{project,related,settings:ctx.settings}:null;
+}

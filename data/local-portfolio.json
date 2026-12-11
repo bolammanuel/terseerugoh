@@ -1,0 +1,190 @@
+{
+  "settings": {
+    "name": "TerseerUgoh",
+    "businessName": "DIRECTOR TEE MEDIA",
+    "domain": "terseerugoh.com",
+    "phone": "+2348064954214",
+    "instagramSecondary": "https://www.instagram.com/terseer_ugoh/",
+    "linkedin": "https://www.linkedin.com/in/terseer-ugoh-3084381b1/",
+    "tagline": "Photography & film",
+    "bio": "I’m a professional photographer and cinematographer with over eight years of experience documenting stories through photography and film. My work spans corporate events, conferences, documentaries, and human-interest stories, with experience working alongside local and international organisations. I enjoy capturing authentic moments, finding the stories behind the scenes, and creating visuals that not only look beautiful but also communicate, connect, and leave a lasting impression.",
+    "email": "directorteemedia@gmail.com",
+    "instagram": "https://www.instagram.com/director_tee_/",
+    "location": "",
+    "showreelEnabled": true,
+    "showreelUrl": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1",
+    "showreelCover": "",
+    "showreelPreview": ""
+  },
+  "projects": [
+    {
+      "id": "a-little-closer",
+      "title": "A little closer",
+      "category": "Weddings",
+      "description": "Some stories are best told quietly. The hands that find each other, the glances across a room, and the day that becomes the beginning.",
+      "location": "Together, always",
+      "year": "2025",
+      "cover": "/images/wedding2.jpg",
+      "images": [
+        "/images/wedding2.jpg",
+        "/images/wedding3.jpg",
+        "/images/wedding.jpg"
+      ],
+      "videos": [],
+      "filmPreviews": {},
+      "published": true,
+      "position": 6,
+      "demo": true
+    },
+    {
+      "id": "after-the-sun-goes-down",
+      "title": "After the sun goes down",
+      "category": "Concerts",
+      "description": "A room full of energy. A shared rhythm. A few hours that become a lasting memory. An event story, from the first arrival to the last song.",
+      "location": "Music & gatherings",
+      "year": "2026",
+      "cover": "/images/event.jpg",
+      "images": [
+        "/images/event.jpg",
+        "/images/event2.jpg"
+      ],
+      "videos": [],
+      "filmPreviews": {},
+      "published": true,
+      "position": 5,
+      "demo": true
+    },
+    {
+      "id": "conference-notes",
+      "title": "In the room",
+      "category": "Conferences",
+      "description": "",
+      "location": "",
+      "year": "2026",
+      "cover": "/images/conference.jpg",
+      "images": [
+        "/images/conference.jpg"
+      ],
+      "videos": [],
+      "filmPreviews": {},
+      "published": true,
+      "position": 0,
+      "demo": true
+    },
+    {
+      "id": "documentary-notes",
+      "title": "People & places",
+      "category": "Documentaries",
+      "description": "",
+      "location": "",
+      "year": "2026",
+      "cover": "/images/portrait2.jpg",
+      "images": [
+        "/images/portrait2.jpg",
+        "/images/landscape.jpg"
+      ],
+      "videos": [],
+      "filmPreviews": {},
+      "published": true,
+      "position": 2,
+      "demo": true
+    },
+    {
+      "id": "in-her-own-light",
+      "title": "In her own light",
+      "category": "Portraits",
+      "description": "An exploration of light, expression and the simple beauty of being yourself. Nothing to perform. Everything to feel.",
+      "location": "A portrait study",
+      "year": "2026",
+      "cover": "/images/portrait.jpg",
+      "images": [
+        "/images/portrait.jpg",
+        "/images/fashion.jpg"
+      ],
+      "videos": [],
+      "filmPreviews": {},
+      "published": true,
+      "position": 4,
+      "demo": true
+    },
+    {
+      "id": "somewhere-in-between",
+      "title": "Somewhere in between",
+      "category": "Films",
+      "description": "A space for stories in motion. This concept uses a clearly labelled playback sample; replace it with the photographer’s own YouTube or Vimeo film in the studio.",
+      "location": "A moving picture",
+      "year": "2026",
+      "cover": "/images/landscape.jpg",
+      "images": [
+        "/images/landscape.jpg",
+        "https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site/images/conference.jpg",
+        "https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site/images/portrait2.jpg",
+        "https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site/images/event.jpg"
+      ],
+      "videos": [
+        "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1",
+        "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+      ],
+      "filmPreviews": {
+        "https://www.youtube.com/watch?v=aqz-KE-bpKQ": "/videos/sample-preview.mp4"
+      },
+      "published": true,
+      "position": 8,
+      "demo": true
+    },
+    {
+      "id": "summit-notes",
+      "title": "Shared perspectives",
+      "category": "Summits",
+      "description": "",
+      "location": "",
+      "year": "2026",
+      "cover": "/images/conference.jpg",
+      "images": [
+        "/images/conference.jpg"
+      ],
+      "videos": [],
+      "filmPreviews": {},
+      "published": true,
+      "position": 1,
+      "demo": true
+    },
+    {
+      "id": "the-art-of-being",
+      "title": "The art of being",
+      "category": "Portraits",
+      "description": "A slower look at the people in front of the lens. A portrait collection about presence, personality and the stories we carry.",
+      "location": "People & personality",
+      "year": "2025",
+      "cover": "/images/portrait2.jpg",
+      "images": [
+        "/images/portrait2.jpg",
+        "/images/fashion.jpg"
+      ],
+      "videos": [],
+      "filmPreviews": {},
+      "published": true,
+      "position": 7,
+      "demo": true
+    },
+    {
+      "id": "the-way-we-love",
+      "title": "The way we love",
+      "category": "Weddings",
+      "description": "The quiet anticipation. The first look. The joy that fills a room. A collection of little moments, held together by a very big feeling.",
+      "location": "A wedding story",
+      "year": "2026",
+      "cover": "/images/wedding.jpg",
+      "images": [
+        "/images/wedding.jpg",
+        "/images/wedding2.jpg",
+        "/images/wedding3.jpg"
+      ],
+      "videos": [],
+      "filmPreviews": {},
+      "published": true,
+      "position": 3,
+      "demo": true
+    }
+  ]
+}

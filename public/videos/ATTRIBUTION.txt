@@ -1,0 +1,8 @@
+sample-preview.mp4
+Six-second, muted and resized excerpt from the Big Buck Bunny trailer.
+Copyright Blender Foundation / www.bigbuckbunny.org
+Licensed CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+Original trailer: https://media.w3.org/2010/05/bunny/trailer.mp4
+Project: https://peach.blender.org/
+Changes: trimmed, scaled to 640px, audio removed, H.264 encoding.
+Used solely as a clearly labelled demo for the matching sample film.

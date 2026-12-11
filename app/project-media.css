@@ -1,0 +1,28 @@
+/* One media collection at a time, with the current project leading the page. */
+.project-detail{max-width:1280px}
+.project-media-switch{display:flex;width:fit-content;max-width:100%;gap:6px;margin:0 auto 32px;padding:5px;border:1px solid var(--line);border-radius:999px;background:#ffffff03}
+.project-media-switch [role=tab]{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:11px 22px;border-radius:999px;color:var(--muted);font-size:1rem;line-height:1.3;white-space:nowrap;transition:background 160ms,color 160ms}
+.project-media-switch [role=tab]:hover{color:var(--text);background:#ffffff06}
+.project-media-switch [role=tab][aria-selected=true]{background:var(--gold);color:#172011}
+.project-media-count{font-size:.875rem;opacity:.8}
+.project-media-switch [role=tab]:focus-visible,.project-media-panel:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.project-media-panel{margin:0;animation:project-media-in 180ms ease both}
+.project-media-panel[hidden]{display:none!important}
+.project-detail .event-film:only-child{max-width:960px}
+.project-detail .event-film>img{filter:none}
+.project-detail .detail-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.project-detail .detail-photo-grid .detail-photo{grid-column:auto;aspect-ratio:4/3;max-height:320px}
+.project-detail .detail-photo-grid .detail-photo:only-child{grid-column:1/-1;justify-self:center;width:100%;max-width:860px;aspect-ratio:3/2;max-height:min(60svh,560px)}
+.project-detail .detail-photo-grid .detail-photo img{width:100%;height:100%;object-fit:cover;object-position:center}
+.project-detail+.more-work{padding-top:72px}
+.project-detail+.more-work .work-intro h2{font-size:clamp(2rem,3.5vw,3rem)}
+@keyframes project-media-in{from{opacity:0}to{opacity:1}}
+@media(max-width:800px){.project-detail .detail-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media(max-width:600px){
+  .project-media-switch{margin-bottom:24px;gap:4px;padding:4px}
+  .project-media-switch [role=tab]{gap:7px;padding:11px 15px}
+  .project-detail .detail-photo-grid .detail-photo:only-child{aspect-ratio:4/3;max-height:60svh}
+  .project-detail+.more-work{padding-top:54px}
+}
+@media(max-width:359px){.project-detail .detail-photo-grid{grid-template-columns:1fr}.project-detail .detail-photo-grid .detail-photo{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.project-media-panel{animation:none}.project-media-switch [role=tab]{transition:none}}
