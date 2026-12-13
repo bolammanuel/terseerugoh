@@ -20,9 +20,9 @@ export default function WorkIndex({projects,settings,categories,category,total,p
           <button type="submit">View</button>
         </form>
       </div>
-      <ProjectCards projects={projects}/>
+      <ProjectCards projects={projects} headingLevel={2}/>
       {!projects.length&&<div className="empty-gallery"><Camera/><h2>No work here yet.</h2><a className="contact-button" href="/work">View all work</a></div>}
-      {totalPages>1&&<nav className="work-pagination" aria-label="Project pages"><span>{`${(page-1)*pageSize+1}–${Math.min(page*pageSize,total)} of ${total} projects`}</span><div className="pagination-controls">{page>1?<a className="pagination-icon" href={workUrl(category,page-1)} aria-label="Previous page" title="Previous page"><ChevronLeft size={24} aria-hidden="true"/></a>:<span className="pagination-icon is-disabled" aria-hidden="true"><ChevronLeft size={24}/></span>}<span aria-current="page" aria-label={`Page ${page} of ${totalPages}`}>{page} / {totalPages}</span>{page<totalPages?<a className="pagination-icon" href={workUrl(category,page+1)} aria-label="Next page" title="Next page"><ChevronRight size={24} aria-hidden="true"/></a>:<span className="pagination-icon is-disabled" aria-hidden="true"><ChevronRight size={24}/></span>}</div></nav>}
+      {totalPages>1&&<nav className="work-pagination" aria-label="Project pages"><span>{`${(page-1)*pageSize+1}–${Math.min(page*pageSize,total)} of ${total} projects`}</span><div className="pagination-controls">{page>1?<a className="pagination-icon" href={workUrl(category,page-1)} aria-label="Previous page" title="Previous page"><ChevronLeft size={24} aria-hidden="true"/></a>:<span className="pagination-icon is-disabled" aria-hidden="true"><ChevronLeft size={24}/></span>}<span aria-current="page"><span className="sr-only">Page </span>{page}<span aria-hidden="true"> / </span><span className="sr-only"> of </span>{totalPages}</span>{page<totalPages?<a className="pagination-icon" href={workUrl(category,page+1)} aria-label="Next page" title="Next page"><ChevronRight size={24} aria-hidden="true"/></a>:<span className="pagination-icon is-disabled" aria-hidden="true"><ChevronRight size={24}/></span>}</div></nav>}
     </section>
   </PortfolioShell>;
 }

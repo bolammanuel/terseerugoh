@@ -5,6 +5,8 @@ import "./portfolio-pages.css";
 import "./project-media.css";
 import "./home-motion.css";
 import "./client-profile.css";
+import "./accessibility.css";
+import {MotionPreferences} from "./motion-preferences";
 import {readPublicSettings} from "../lib/public-portfolio";
 
 export async function generateMetadata():Promise<Metadata>{
@@ -25,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased"><MotionPreferences>{children}</MotionPreferences></body>
     </html>
   );
 }

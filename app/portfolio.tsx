@@ -17,6 +17,6 @@ export default function Portfolio({projects,settings,showreel,hero,playbackPrevi
     {showreel&&<AmbientShowreel key={showreel.url+showreel.previewClip} showreel={showreel} suspended={!!playing} onOpen={()=>setPlaying({...showreel,title:"Showreel"})}/>}
 
     <section className="work-section home-selected" id="selected-work"><div className="work-intro reveal"><div><h2>Selected <em>work.</em></h2></div></div><ProjectCards projects={projects}/><div className="all-work-link"><a className="contact-button" href="/work">View all work</a></div></section>
-    {playing&&<VideoModal url={playing.url} title={playing.title} demo={playing.demo} instagramFallback={playing.instagramFallback} onClose={()=>setPlaying(null)}/>}
+    {playing&&<VideoModal url={playing.url} title={playing.title} demo={playing.demo} instagramFallback={playing.instagramFallback} accessibility={playing.accessibility} onClose={()=>setPlaying(null)}/>}
   </PortfolioShell>;
 }

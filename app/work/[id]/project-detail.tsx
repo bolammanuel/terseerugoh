@@ -9,6 +9,8 @@ import HoverPreview from "../../hover-preview";
 import ProjectViewer from "../../project-viewer";
 import ProjectPoster from "../../project-poster";
 
+import {photoDescription} from "../../../lib/media-accessibility";
+
 type ProjectMedia="films"|"photos";
 
 export default function ProjectDetail({project,related,settings}:{project:Project;related:ProjectCardData[];settings:StudioSettings}){
@@ -57,13 +59,13 @@ export default function ProjectDetail({project,related,settings}:{project:Projec
       </section>}
       {hasPhotos&&<section className="project-media-panel detail-photographs" id={`${mediaId}-photos-panel`} role={hasBoth?"tabpanel":"region"} aria-labelledby={hasBoth?`${mediaId}-photos-tab`:undefined} aria-label={hasBoth?undefined:`Photos from ${project.title}`} hidden={activeMedia!=="photos"} tabIndex={hasBoth?0:undefined}>
         {activeMedia==="photos"&&<>
-          <div className="detail-photo-grid">{photos.slice(0,photoLimit).map((src,i)=><button className="detail-photo" key={src+i} onClick={()=>setPhoto(i)} aria-label={`Open photograph ${i+1} from ${project.title}`}><img src={optimizedImage(src,1200)} alt={`${project.title} — photograph ${i+1}`} loading={i>1?"lazy":"eager"}/><span><Plus size={23}/></span></button>)}</div>
+          <div className="detail-photo-grid">{photos.slice(0,photoLimit).map((src,i)=><button className="detail-photo" key={src+i} onClick={()=>setPhoto(i)} aria-label={`Open photograph ${i+1}: ${photoDescription(project,src,i)}`}><img src={optimizedImage(src,1200)} alt={photoDescription(project,src,i)} loading={i>1?"lazy":"eager"}/><span><Plus size={23}/></span></button>)}</div>
           {photos.length>photoLimit&&<div className="detail-load-more"><span>{Math.min(photoLimit,photos.length)} / {photos.length}</span><button className="contact-button" onClick={()=>setPhotoLimit(n=>n+12)}>More photos</button></div>}
         </>}
       </section>}
     </article>
     {related.length>0&&<section className="work-section more-work" aria-labelledby="more-work-heading"><div className="work-intro"><div><h2 id="more-work-heading">More <em>work.</em></h2></div><a className="text-link" href="/work">View all projects</a></div><ProjectCards projects={related}/></section>}
     {photo!==null&&<ProjectViewer project={project} initialIndex={photo} onClose={()=>setPhoto(null)}/>}
-    {film!==null&&<VideoModal url={project.videos[film]} title={project.videos.length>1?`${project.title} — film ${film+1}`:project.title} demo={project.demo} onClose={()=>setFilm(null)}/>}
+    {film!==null&&<VideoModal url={project.videos[film]} title={project.videos.length>1?`${project.title} — film ${film+1}`:project.title} demo={project.demo} accessibility={project.filmAccessibility?.[project.videos[film]]} onClose={()=>setFilm(null)}/>}
   </PortfolioShell>;
 }

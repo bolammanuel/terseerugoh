@@ -5,6 +5,7 @@ export const projects = sqliteTable("projects", {
   year: text("year").notNull(), cover: text("cover").notNull(),
   images: text("images").notNull().default("[]"), videos: text("videos").notNull().default("[]"),
   filmPreviews: text("film_previews").notNull().default("{}"),
+  accessibility: text("accessibility").notNull().default("{}"),
   published: integer("published", { mode: "boolean" }).notNull().default(true),
   position: integer("position").notNull().default(0), demo: integer("demo", { mode: "boolean" }).notNull().default(false),
 });

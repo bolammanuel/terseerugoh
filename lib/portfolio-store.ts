@@ -1,10 +1,11 @@
 import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../app/chatgpt-auth";
 import { demoProjects, defaultSettings, videoDetails, isPreviewClip, type Project, type StudioSettings } from "./portfolio-data";
-type Row = {id:string;title:string;category:string;description:string;location:string;year:string;cover:string;images:string;videos:string;film_previews:string;published:number;position:number;demo:number};
+import type {FilmAccessibility} from "./media-accessibility";
+type Row = {id:string;title:string;category:string;description:string;location:string;year:string;cover:string;images:string;videos:string;film_previews:string;accessibility:string;published:number;position:number;demo:number};
 export class HttpError extends Error { constructor(public status: number, message: string){super(message);} }
 export function db() { if (!env.DB) throw new HttpError(503,"The portfolio database is not connected."); return env.DB; }
-function fromRow(row:Row):Project {const {film_previews,...fields}=row;return {...fields,images:JSON.parse(row.images),videos:JSON.parse(row.videos),filmPreviews:JSON.parse(film_previews||"{}"),published:!!row.published,demo:!!row.demo};}
+function fromRow(row:Row):Project {const {film_previews,accessibility,...fields}=row;return {...fields,...JSON.parse(accessibility||"{}"),images:JSON.parse(row.images),videos:JSON.parse(row.videos),filmPreviews:JSON.parse(film_previews||"{}"),published:!!row.published,demo:!!row.demo};}
 export async function readPortfolio(includeDrafts=false) {
   if(!env.DB) return {projects:demoProjects,settings:defaultSettings,initialized:false};
   const s=await db().prepare("SELECT key,value FROM studio_settings").all<{key:string;value:string}>();
@@ -38,8 +39,21 @@ export async function ensureInitialized() {
   await db().batch(statements);
 }
 export function projectStatement(p:Project) {
-  return db().prepare("INSERT INTO projects (id,title,category,description,location,year,cover,images,videos,film_previews,published,position,demo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,category=excluded.category,description=excluded.description,location=excluded.location,year=excluded.year,cover=excluded.cover,images=excluded.images,videos=excluded.videos,film_previews=excluded.film_previews,published=excluded.published,position=excluded.position,demo=excluded.demo")
-    .bind(p.id,p.title,p.category,p.description,p.location,p.year,p.cover,JSON.stringify(p.images),JSON.stringify(p.videos),JSON.stringify(p.filmPreviews||{}),p.published?1:0,p.position,p.demo?1:0);
+  return db().prepare("INSERT INTO projects (id,title,category,description,location,year,cover,images,videos,film_previews,published,position,demo,accessibility) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,category=excluded.category,description=excluded.description,location=excluded.location,year=excluded.year,cover=excluded.cover,images=excluded.images,videos=excluded.videos,film_previews=excluded.film_previews,published=excluded.published,position=excluded.position,demo=excluded.demo,accessibility=excluded.accessibility")
+    .bind(p.id,p.title,p.category,p.description,p.location,p.year,p.cover,JSON.stringify(p.images),JSON.stringify(p.videos),JSON.stringify(p.filmPreviews||{}),p.published?1:0,p.position,p.demo?1:0,JSON.stringify({imageDescriptions:p.imageDescriptions||{},filmAccessibility:p.filmAccessibility||{}}));
+}
+export function cleanFilmAccessibility(value:unknown):FilmAccessibility {
+  if(value===undefined)return {};
+  if(!value||typeof value!=="object"||Array.isArray(value))throw new HttpError(400,"Check the video accessibility information.");
+  const input=value as Record<string,unknown>,result:FilmAccessibility={};
+  for(const [key,max] of [["title",150],["transcript",20000],["audioDescriptionUrl",3000]] as const){
+    if(input[key]===undefined||input[key]==="")continue;
+    if(typeof input[key]!=="string"||input[key].length>max)throw new HttpError(400,`Check the film ${key}.`);
+    result[key]=input[key].trim();
+  }
+  if(result.audioDescriptionUrl){const media=videoDetails(result.audioDescriptionUrl);if(!media)throw new HttpError(400,"Use a supported video link for the audio-described version.");result.audioDescriptionUrl=media.url;}
+  if(input.captionsReviewed!==undefined){if(typeof input.captionsReviewed!=="boolean")throw new HttpError(400,"Check the captions setting.");result.captionsReviewed=input.captionsReviewed;}
+  return result;
 }
 export function cleanProject(value:unknown):Project {
   if(!value||typeof value!=="object")throw new HttpError(400,"Please provide project details."); const v=value as Record<string,unknown>;
@@ -50,6 +64,21 @@ export function cleanProject(value:unknown):Project {
   if(images.length>300||videos.length>20)throw new HttpError(400,"Use up to 300 photos and 20 films per project.");
   if(videos.some(s=>!videoDetails(s)))throw new HttpError(400,"Use a YouTube, Vimeo or Instagram link, or LinkedIn’s official video embed code.");
   const normalizedVideos=videos.map(s=>videoDetails(s)!.url);
+  const imageDescriptions:Record<string,string>={},filmAccessibility:Record<string,FilmAccessibility>={};
+  for(const key of ["imageDescriptions","filmAccessibility"] as const){
+    const map=v[key];if(map===undefined)continue;
+    if(!map||typeof map!=="object"||Array.isArray(map)||Object.keys(map).length>(key==="imageDescriptions"?300:20))throw new HttpError(400,"Check the media descriptions.");
+    for(const [source,value] of Object.entries(map)){
+      if(key==="imageDescriptions"){
+        if(!images.includes(source))continue;
+        if(typeof value!=="string"||value.length>1000)throw new HttpError(400,"Use a photo description of up to 1,000 characters.");
+        if(value.trim())imageDescriptions[source]=value.trim();
+      }else{
+        const url=videoDetails(source)?.url;if(!url||!normalizedVideos.includes(url))continue;
+        filmAccessibility[url]=cleanFilmAccessibility(value);
+      }
+    }
+  }
   const filmPreviews:Record<string,string>={};
   if(v.filmPreviews!==undefined){
     if(!v.filmPreviews||typeof v.filmPreviews!=="object"||Array.isArray(v.filmPreviews)||Object.keys(v.filmPreviews).length>20)throw new HttpError(400,"Check the film previews.");
@@ -62,7 +91,7 @@ export function cleanProject(value:unknown):Project {
   }
   if(v.published===true&&!images.length&&!normalizedVideos.length)throw new HttpError(400,"Add at least one photo or film before publishing.");
   const id=string("id",100,true);if(!/^[a-zA-Z0-9_-]+$/.test(id))throw new HttpError(400,"Invalid project identifier.");
-  return {id,title:string("title",150,true),category:string("category",60,true),description:string("description",5000),location:string("location",120),year:string("year",20,true),cover:v.cover===undefined||v.cover===""?images[0]||"":imageUrl(v.cover),images,videos:normalizedVideos,filmPreviews,published:v.published===true,position:Math.max(0,Math.min(10000,Number(v.position)||0)),demo:v.demo===true};
+  return {id,title:string("title",150,true),category:string("category",60,true),description:string("description",5000),location:string("location",120),year:string("year",20,true),cover:v.cover===undefined||v.cover===""?images[0]||"":imageUrl(v.cover),images,videos:normalizedVideos,filmPreviews,imageDescriptions,filmAccessibility,published:v.published===true,position:Math.max(0,Math.min(10000,Number(v.position)||0)),demo:v.demo===true};
 }
 export function cloudinaryConfig(){const e=env as unknown as Record<string,string>;return {connected:!!(e.CLOUDINARY_CLOUD_NAME&&e.CLOUDINARY_API_KEY&&e.CLOUDINARY_API_SECRET),cloudName:e.CLOUDINARY_CLOUD_NAME,apiKey:e.CLOUDINARY_API_KEY,apiSecret:e.CLOUDINARY_API_SECRET};}
 export function errorResponse(e:unknown){return Response.json({error:e instanceof HttpError?e.message:"Unable to save the change. Please try again."},{status:e instanceof HttpError?e.status:500});}
