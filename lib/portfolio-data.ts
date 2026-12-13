@@ -1,10 +1,12 @@
+import type {FilmAccessibility} from "./media-accessibility";
 export type Project = {
   id: string; title: string; category: string; description: string; location: string;
   year: string; cover: string; images: string[]; videos: string[]; filmPreviews?:Record<string,string>;
+  imageDescriptions?:Record<string,string>; filmAccessibility?:Record<string,FilmAccessibility>;
   published: boolean; position: number; demo: boolean;
 };
-export type ProjectCardData = Pick<Project,"id"|"title"|"category"|"location"|"year"|"cover"|"demo"|"position"> & {photoCount:number;filmCount:number;filmUrl?:string;previewClip?:string};
-export type StudioSettings = { name:string; businessName:string; domain:string; tagline:string; bio:string; email:string; phone:string; instagram:string; instagramSecondary:string; linkedin:string; location:string; showreelEnabled:boolean; showreelUrl:string; showreelCover:string; showreelPreview:string; };
+export type ProjectCardData = Pick<Project,"id"|"title"|"category"|"location"|"year"|"cover"|"demo"|"position"> & {photoCount:number;filmCount:number;filmUrl?:string;previewClip?:string;coverDescription?:string};
+export type StudioSettings = { name:string; businessName:string; domain:string; tagline:string; bio:string; email:string; phone:string; instagram:string; instagramSecondary:string; linkedin:string; location:string; showreelEnabled:boolean; showreelUrl:string; showreelCover:string; showreelPreview:string; showreelAccessibility?:FilmAccessibility; };
 export const defaultSettings: StudioSettings = {
   name: "stillframe", businessName:"", domain:"", tagline: "Photography & film",
   bio: "Conferences, summits and documentaries. Photography and film for organisations, people and live events.",

@@ -279,6 +279,26 @@ assert.equal((await coverRequest(instagram)).status,302);
 const untouched=(await request()).data.projects.find(p=>p.id===videoOnly.id);
 assert.equal(untouched.cover,'');assert.deepEqual(untouched.images,[]); // thumbnail is not stored as a photograph
 assert.equal((await coverRequest(unknownSource)).status,404); // missing covers never prevent publishing
+// Accessibility metadata persists, is bounded, and follows publication privacy.
+const accessiblePhoto='https://images.example.test/accessible.jpg';
+const accessibleFilm='https://vimeo.com/834567890';
+const accessibilityProject={...p,id:'accessibility-check',published:true,images:[accessiblePhoto],videos:[accessibleFilm],imageDescriptions:{[accessiblePhoto]:'A speaker addresses delegates at a conference.','https://images.example.test/removed.jpg':'Obsolete description'},filmAccessibility:{[accessibleFilm]:{title:'Conference highlights',transcript:'Speaker: Welcome to the conference. [Applause]',audioDescriptionUrl:'https://youtu.be/aqz-KE-bpKQ',captionsReviewed:true}}};
+assert.equal((await request('POST',{project:accessibilityProject})).status,200);
+const accessibleSaved=(await mod.readPublicProject('accessibility-check')).project;
+assert.deepEqual(accessibleSaved.imageDescriptions,{[accessiblePhoto]:'A speaker addresses delegates at a conference.'});
+assert.equal(accessibleSaved.filmAccessibility[accessibleFilm].transcript,accessibilityProject.filmAccessibility[accessibleFilm].transcript);
+assert.equal(accessibleSaved.filmAccessibility[accessibleFilm].captionsReviewed,true);
+assert.ok(!('filmAccessibility' in (await mod.readPublicCatalog()).projects[0]));
+for(const patch of [{imageDescriptions:{[accessiblePhoto]:'x'.repeat(1001)}},{imageDescriptions:[]},{filmAccessibility:{[accessibleFilm]:{audioDescriptionUrl:'javascript:alert(1)'}}},{filmAccessibility:{[accessibleFilm]:{transcript:'x'.repeat(20001)}}},{filmAccessibility:{[accessibleFilm]:{captionsReviewed:'yes'}}}])assert.equal((await request('POST',{project:{...accessibilityProject,...patch}})).status,400);
+assert.equal((await request('POST',{project:{...accessibilityProject,published:false}})).status,200);
+assert.equal(await mod.readPublicProject('accessibility-check'),null);
+const showreelAccessibility={transcript:'Opening scene. Speaker: Welcome.',captionsReviewed:true,audioDescriptionUrl:accessibleFilm};
+assert.equal((await request('PATCH',{settings:{showreelAccessibility}})).status,200);
+assert.deepEqual((await request()).data.settings.showreelAccessibility,showreelAccessibility);
+assert.deepEqual((await mod.readHomepage()).showreel?.accessibility,showreelAccessibility);
+assert.equal((await request('PATCH',{settings:{showreelAccessibility:{audioDescriptionUrl:'https://evil.test/video'}}})).status,400);
+assert.equal((await request('DELETE',null,'?id=accessibility-check')).status,200);
+console.log('PASS: photo descriptions, transcripts, safe audio-described video links, captions settings, draft privacy, metadata bounds, and showreel accessibility persistence.');
 console.log('PASS: persistence, drafts, publication, project order, profile settings, deletion, ownership, origin restrictions, media validation disconnected uploads, bounded public pagination, 2,400 additional photos, project pages, related work, draft privacy combined category/media filters, optional showreel settings, event isolation, preview persistence/validation, a mixed homepage, owner-only admin page rendering, shuffled homepage selection, reserved video spots, stable hero/showreel, small-catalogue fallbacks, persisted/validated showreel hover clips, exact-source homepage playback previews, preview settings isolation, owner-only preview access, video-only publishing without covers, photo-only publishing, empty draft support, validated Instagram fallback URLs, automatic video cover parsing, provider allowlists, metadata bounds, private draft covers, cached/expiring thumbnails, and independent video-only galleries.');
 
 sqlite.close();

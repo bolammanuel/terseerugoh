@@ -9,5 +9,5 @@ export default function ProjectPoster({cover,videoUrl,fallbackCover,fallbackLabe
   const primary=cover||automatic;
   const src=primary&&!failed.includes(primary)?primary:fallbackCover&&!failed.includes(fallbackCover)?fallbackCover:"";
   useEffect(()=>{if(src&&image.current?.complete&&image.current.naturalWidth===0)setFailed(previous=>previous.includes(src)?previous:[...previous,src]);},[src]);
-  return src?<img ref={image} className={className} src={optimizedImage(src,width)} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(previous=>[...previous,src])}/>:<span className={`film-poster ${className}`} role="img" aria-label={alt||"Film"}><Film size={48} strokeWidth={1}/>{fallbackLabel&&<small>{fallbackLabel}</small>}</span>;
+  return src?<img ref={image} className={className} src={optimizedImage(src,width)} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(previous=>[...previous,src])}/>:<span className={`film-poster ${className}`} role={alt?"img":undefined} aria-label={alt||undefined} aria-hidden={!alt}><Film size={48} strokeWidth={1}/>{fallbackLabel&&<small>{fallbackLabel}</small>}</span>;
 }

@@ -4,12 +4,12 @@ import {defaultSettings,demoProjects,videoDetails,sortCategories,type Project,ty
 
 export const WORK_PAGE_SIZE=8;
 type Context={settings:StudioSettings;initialized:boolean};
-type ProjectRow=Omit<Project,"images"|"videos"|"filmPreviews"|"published"|"demo"> & {images:string;videos:string;film_previews:string;published:number;demo:number};
+type ProjectRow=Omit<Project,"images"|"videos"|"filmPreviews"|"published"|"demo"> & {images:string;videos:string;film_previews:string;accessibility:string;published:number;demo:number};
 type CardRow=Omit<ProjectCardData,"demo"> & {demo:number};
-const cardColumns="id,title,category,location,year,cover,demo,position,json_array_length(images) AS photoCount,json_array_length(videos) AS filmCount,json_extract(videos,'$[0]') AS filmUrl,(SELECT value FROM json_each(projects.film_previews) WHERE key=json_extract(projects.videos,'$[0]') LIMIT 1) AS previewClip";
-const card=(p:Project):ProjectCardData=>({id:p.id,title:p.title,category:p.category,location:p.location,year:p.year,cover:p.cover,demo:p.demo,position:p.position,photoCount:p.images.length,filmCount:p.videos.length,filmUrl:p.videos[0]||undefined,previewClip:p.filmPreviews?.[p.videos[0]]});
+const cardColumns="id,title,category,location,year,cover,demo,position,json_array_length(images) AS photoCount,json_array_length(videos) AS filmCount,json_extract(videos,'$[0]') AS filmUrl,(SELECT value FROM json_each(projects.film_previews) WHERE key=json_extract(projects.videos,'$[0]') LIMIT 1) AS previewClip,(SELECT value FROM json_each(json_extract(projects.accessibility,'$.imageDescriptions')) WHERE key=projects.cover LIMIT 1) AS coverDescription";
+const card=(p:Project):ProjectCardData=>({id:p.id,title:p.title,category:p.category,location:p.location,year:p.year,cover:p.cover,demo:p.demo,position:p.position,photoCount:p.images.length,filmCount:p.videos.length,filmUrl:p.videos[0]||undefined,previewClip:p.filmPreviews?.[p.videos[0]],coverDescription:p.imageDescriptions?.[p.cover]});
 const fromCard=(p:CardRow):ProjectCardData=>({...p,demo:!!p.demo});
-const fromProject=(p:ProjectRow):Project=>{const {film_previews,...fields}=p;return {...fields,images:JSON.parse(p.images),videos:JSON.parse(p.videos),filmPreviews:JSON.parse(film_previews||"{}"),demo:!!p.demo,published:!!p.published};};
+const fromProject=(p:ProjectRow):Project=>{const {film_previews,accessibility,...fields}=p;return {...fields,...JSON.parse(accessibility||"{}"),images:JSON.parse(p.images),videos:JSON.parse(p.videos),filmPreviews:JSON.parse(film_previews||"{}"),demo:!!p.demo,published:!!p.published};};
 
 async function context():Promise<Context>{
   if(!env.DB)return {settings:defaultSettings,initialized:false};
@@ -44,8 +44,8 @@ export async function readPublicCatalog(options:{page?:number;pageSize?:number;c
   return {...ctx,projects:result.results.map(fromCard),categories:sortCategories(cats.results.map(c=>c.category)).filter(c=>c!=="Films"),total,totalPages,page,pageSize,category,media};
 }
 
-export type ShowreelData={url:string;cover:string;demo:boolean;previewClip?:string;instagramFallback?:boolean};
-export type HeroData={cover:string;title:string};
+export type ShowreelData={url:string;cover:string;demo:boolean;previewClip?:string;instagramFallback?:boolean;accessibility?:import("./media-accessibility").FilmAccessibility};
+export type HeroData={cover:string;title:string;description?:string};
 
 export function shuffleProjects<T>(items:readonly T[],random:()=>number=Math.random):T[]{
   const shuffled=[...items];
@@ -57,7 +57,7 @@ export async function readHomepage(){
   // The hero and showreel stay stable; only the selected project cards rotate.
   const catalog=await readPublicCatalog({pageSize:1});
   const first=catalog.projects[0];
-  const hero:HeroData|null=first?{cover:first.cover,title:first.title}:null;
+  const hero:HeroData|null=first?{cover:first.cover,title:first.title,description:first.coverDescription}:null;
   let film:ProjectCardData|null=null,projects:ProjectCardData[]=[];
   if(!catalog.initialized){
     const published=demoProjects.filter(p=>p.published).sort((a,b)=>a.position-b.position);
@@ -92,7 +92,7 @@ export async function readHomepage(){
   }
   // Existing demo rows may predate preview metadata; this clip matches only that demo film.
   if(!previewClip&&!custom&&film?.demo&&videoDetails(url)?.src==="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0")previewClip="/videos/sample-preview.mp4";
-  const showreel:ShowreelData|null=catalog.settings.showreelEnabled&&videoDetails(url)?{url,cover:catalog.settings.showreelCover||"",demo:custom?false:!!film?.demo,previewClip}:null;
+  const showreel:ShowreelData|null=catalog.settings.showreelEnabled&&videoDetails(url)?{url,cover:catalog.settings.showreelCover||"",demo:custom?false:!!film?.demo,previewClip,accessibility:catalog.settings.showreelAccessibility}:null;
   return {projects,settings:catalog.settings,total:catalog.total,showreel,hero};
 }
 

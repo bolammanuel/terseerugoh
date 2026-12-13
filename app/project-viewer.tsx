@@ -1,17 +1,18 @@
 "use client";
 
 import {useState,useEffect,useRef,type TouchEvent} from "react";
-import {createPortal} from "react-dom";
+import AccessibleDialog from "./accessible-dialog";
+import {photoDescription} from "../lib/media-accessibility";
 import {X,ChevronLeft,ChevronRight} from "lucide-react";
 import {optimizedImage,type Project} from "../lib/portfolio-data";
 
-function PhotoFrame({src,previous,title,index}:{src:string;previous:string|null;title:string;index:number}) {
+function PhotoFrame({src,previous,title,index,description}:{src:string;previous:string|null;title:string;index:number;description:string}) {
   const [ready,setReady]=useState(false);
   const image=useRef<HTMLImageElement>(null);
   useEffect(()=>{if(image.current?.complete&&image.current.naturalWidth)setReady(true);},[]);
   return <div className={`viewer-photo-frame ${ready?"is-ready":""}`} aria-busy={!ready}>
     {previous&&<img className="viewer-previous-photo" src={optimizedImage(previous,2000)} alt="" aria-hidden="true"/>}
-    <img ref={image} className="viewer-current-photo" src={optimizedImage(src,2000)} alt={`${title} — photograph ${index+1}`} onLoad={()=>setReady(true)} onError={()=>setReady(true)} draggable={false}/>
+    <img ref={image} className="viewer-current-photo" src={optimizedImage(src,2000)} alt={description} onLoad={()=>setReady(true)} onError={()=>setReady(true)} draggable={false}/>
   </div>;
 }
 
@@ -59,50 +60,13 @@ export default function ProjectViewer({project,onClose,initialIndex}:{project:Pr
     setIndex(wrapped);
   }
 
-  useEffect(()=>{
-    if(!mounted)return;
-    const before=document.activeElement as HTMLElement|null;
-    const scrollX=window.scrollX,scrollY=window.scrollY;
-    const body=document.body;
-    const saved={position:body.style.position,top:body.style.top,left:body.style.left,width:body.style.width,overflow:body.style.overflow};
-    const main=document.querySelector("main");const wasInert=main?.inert||false;
-    // Keep the page exactly where the visitor left it, including on mobile browsers.
-    body.style.position="fixed";body.style.top=`-${scrollY}px`;body.style.left=`-${scrollX}px`;body.style.width="100%";body.style.overflow="hidden";
-    if(main)main.inert=true;
-    closeButton.current?.focus({preventScroll:true});
-    return()=>{
-      if(closeTimer.current)clearTimeout(closeTimer.current);
-      Object.assign(body.style,saved);if(main)main.inert=wasInert;
-      // Avoid a smooth-scroll trip back through the page when unlocking the background.
-      const oldBehavior=document.documentElement.style.scrollBehavior;
-      document.documentElement.style.scrollBehavior="auto";
-      window.scrollTo({left:scrollX,top:scrollY,behavior:"instant"});
-      document.documentElement.style.scrollBehavior=oldBehavior;
-      before?.focus({preventScroll:true});
-    };
-  },[mounted]);
-
-  useEffect(()=>{
-    if(!mounted)return;
-    function key(e:KeyboardEvent){
-      const target=e.target as HTMLElement;
-      if(e.key==="Escape"){e.preventDefault();requestClose();return;}
-      if(!["INPUT","TEXTAREA","SELECT"].includes(target.tagName)&&!target.isContentEditable){
-        if(e.key==="ArrowRight"){e.preventDefault();selectItem(safeIndex+1);}
-        if(e.key==="ArrowLeft"){e.preventDefault();selectItem(safeIndex-1);}
-      }
-      if(e.key==="Tab"){
-        const nodes=dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],iframe,[tabindex="0"]');
-        if(!nodes?.length)return;
-        const first=nodes[0],last=nodes[nodes.length-1];
-        if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog.current)){e.preventDefault();last.focus();}
-        else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-      }
-    }
-    document.addEventListener("keydown",key);
-    return()=>document.removeEventListener("keydown",key);
-  },[mounted,safeIndex,items.length,project.id]);
-
+  useEffect(()=>()=>{if(closeTimer.current)clearTimeout(closeTimer.current);},[]);
+  function galleryKey(e:React.KeyboardEvent){
+    const target=e.target as HTMLElement;
+    if(["INPUT","TEXTAREA","SELECT"].includes(target.tagName)||target.isContentEditable)return;
+    if(e.key==="ArrowRight"){e.preventDefault();selectItem(safeIndex+1);}
+    if(e.key==="ArrowLeft"){e.preventDefault();selectItem(safeIndex-1);}
+  }
   function swipeEnd(e:TouchEvent){
     if(touchX.current===null)return;
     const delta=e.changedTouches[0].clientX-touchX.current;touchX.current=null;
@@ -110,13 +74,13 @@ export default function ProjectViewer({project,onClose,initialIndex}:{project:Pr
   }
 
   if(!mounted)return null;
-  return createPortal(
-    <div className="viewer-backdrop" data-state={closing?"closing":"open"} onClick={e=>{if(e.target===e.currentTarget)requestClose();}}>
-      <div className="viewer-dialog" ref={dialog} role="dialog" aria-modal="true" aria-labelledby="viewer-title" tabIndex={-1}>
+  return (
+    <AccessibleDialog className="viewer-backdrop" labelledBy="viewer-title" state={closing?"closing":"open"} onRequestClose={requestClose} closeOnBackdrop>
+      <div className="viewer-dialog" ref={dialog} onKeyDown={galleryKey}>
         <button ref={closeButton} className="viewer-close icon-button" onClick={requestClose} aria-label="Close photographs"><X size={22}/></button>
         <div className="viewer-gallery">
           <div className="viewer-stage" onTouchStart={e=>{touchX.current=e.touches[0].clientX;}} onTouchEnd={swipeEnd}>
-            <PhotoFrame key={`${project.id}-${activePhoto}-${safeIndex}`} src={activePhoto} previous={previousPhoto} title={project.title} index={safeIndex}/>
+            <PhotoFrame key={`${project.id}-${activePhoto}-${safeIndex}`} src={activePhoto} previous={previousPhoto} title={project.title} index={safeIndex} description={photoDescription(project,activePhoto,safeIndex)}/>
           </div>
           <div className="viewer-controls">
             <button onClick={()=>selectItem(safeIndex-1)} disabled={items.length<2||closing} aria-label="Previous photograph"><ChevronLeft size={24}/></button>
@@ -129,6 +93,6 @@ export default function ProjectViewer({project,onClose,initialIndex}:{project:Pr
         </div>
         <h2 id="viewer-title" className="viewer-accessible-title">{project.title}</h2>
       </div>
-    </div>,document.body
+    </AccessibleDialog>
   );
 }

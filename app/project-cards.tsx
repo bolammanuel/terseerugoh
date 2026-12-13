@@ -4,18 +4,20 @@ import {optimizedImage,type ProjectCardData} from "../lib/portfolio-data";
 import HoverPreview from "./hover-preview";
 import ProjectPoster from "./project-poster";
 
-export default function ProjectCards({projects}:{projects:ProjectCardData[]}){
+export default function ProjectCards({projects,headingLevel=3}:{projects:ProjectCardData[];headingLevel?:2|3}){
+  const Heading=headingLevel===2?"h2":"h3";
   return <div className="project-grid compact-projects">{projects.map((project,i)=><article className={`project-card reveal ${i%2?"offset":""}`} key={project.id} style={{"--delay":`${(i%2)*100}ms`} as React.CSSProperties}>
-    <a className="project-open" href={`/work/${encodeURIComponent(project.id)}`} aria-label={`Explore ${project.title}`}>
+    <a className="project-open" href={`/work/${encodeURIComponent(project.id)}`}>
       <div className="project-image">
-        <ProjectPoster cover={project.cover} videoUrl={project.filmUrl} alt={project.title}/>
+        <ProjectPoster cover={project.cover} videoUrl={project.filmUrl} alt=""/>
         {project.filmCount>0&&<HoverPreview src={project.previewClip}/>}
         <div className="compact-card-shade"/>
         <div className="compact-card-caption">
           <div className="compact-card-details"><span>{project.category}</span>{project.year&&<span>{project.year}</span>}</div>
-          <h3>{project.title}</h3>
+          <Heading>{project.title}</Heading>
         </div>
-        {project.filmCount>0&&<span className="compact-film-icon" aria-label="Includes film"><Play size={16} fill="currentColor"/></span>}
+        {project.filmCount>0&&<span className="compact-film-icon" aria-hidden="true"><Play size={16} fill="currentColor"/></span>}
+        {project.filmCount>0&&<span className="sr-only">Includes film</span>}
       </div>
     </a>
   </article>)}</div>;

@@ -5,9 +5,12 @@ import {Pause,Play} from "lucide-react";
 import {optimizedImage} from "../lib/portfolio-data";
 import type {HeroData,ShowreelData} from "../lib/public-portfolio";
 import ProjectPoster from "./project-poster";
+import {MotionToggle,useMotionPreference} from "./motion-preferences";
+import {samplePhotoDescriptions} from "../lib/media-accessibility";
 
 // Only the visible section moves. System preferences take priority over autoplay.
 function useAmbientMotion(target:RefObject<HTMLElement|null>,suspended=false){
+  const preference=useMotionPreference();
   const [allowed,setAllowed]=useState(false);
   const [inView,setInView]=useState(false);
   const [pageVisible,setPageVisible]=useState(true);
@@ -28,17 +31,17 @@ function useAmbientMotion(target:RefObject<HTMLElement|null>,suspended=false){
     document.addEventListener("visibilitychange",visibility);
     return()=>{observer.disconnect();reduced.removeEventListener("change",preferences);connection?.removeEventListener("change",preferences);document.removeEventListener("visibilitychange",visibility);};
   },[target]);
-  return {active:allowed&&inView&&pageVisible&&!paused&&!suspended,allowed,paused,setPaused};
+  return {active:allowed&&inView&&pageVisible&&!paused&&!suspended&&!preference.paused,allowed:allowed&&!preference.paused,paused,setPaused};
 }
 
 export function MotionHero({hero}:{hero:HeroData|null}){
   const host=useRef<HTMLElement>(null);
   const motion=useAmbientMotion(host);
   return <section ref={host} className="hero motion-hero" aria-label="Introduction" data-motion={motion.active?"playing":"paused"}>
-    <img className="hero-photo" src={optimizedImage(hero?.cover||"/images/conference.jpg",1920)} alt={hero?.title||"Featured portfolio photograph"} fetchPriority="high"/>
+    <img className="hero-photo" src={optimizedImage(hero?.cover||"/images/conference.jpg",1920)} alt={hero?.description||samplePhotoDescriptions[hero?.cover||"/images/conference.jpg"]||hero?.title||"Featured portfolio photograph"} fetchPriority="high"/>
     <div className="hero-shade"/>
     <div className="hero-content"><h1>For the moments<br/>that <em>stay.</em></h1><div className="hero-bottom"><a href="#selected-work" className="explore-link">View work <span className="scroll-mark"/></a></div></div>
-    {motion.allowed&&<button type="button" className="hero-motion-toggle" aria-label={motion.paused?"Resume hero motion":"Pause hero motion"} onClick={()=>motion.setPaused(!motion.paused)}>{motion.paused?"Resume motion":"Pause motion"}</button>}
+    <MotionToggle className="hero-motion-toggle"/>
   </section>;
 }
 
