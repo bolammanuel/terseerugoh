@@ -5,7 +5,7 @@ import {Pause,Play} from "lucide-react";
 import {optimizedImage} from "../lib/portfolio-data";
 import type {HeroData,ShowreelData} from "../lib/public-portfolio";
 import ProjectPoster from "./project-poster";
-import {MotionToggle,useMotionPreference} from "./motion-preferences";
+import {useMotionPreference} from "./motion-preferences";
 import {samplePhotoDescriptions} from "../lib/media-accessibility";
 
 // Only the visible section moves. System preferences take priority over autoplay.
@@ -41,7 +41,6 @@ export function MotionHero({hero}:{hero:HeroData|null}){
     <img className="hero-photo" src={optimizedImage(hero?.cover||"/images/conference.jpg",1920)} alt={hero?.description||samplePhotoDescriptions[hero?.cover||"/images/conference.jpg"]||hero?.title||"Featured portfolio photograph"} fetchPriority="high"/>
     <div className="hero-shade"/>
     <div className="hero-content"><h1>For the moments<br/>that <em>stay.</em></h1><div className="hero-bottom"><a href="#selected-work" className="explore-link">View work <span className="scroll-mark"/></a></div></div>
-    <MotionToggle className="hero-motion-toggle"/>
   </section>;
 }
 
