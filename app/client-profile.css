@@ -10,16 +10,17 @@
 /* Allow room for the wordmark's descenders inside the header overflow box. */
 .wordmark{display:inline-block;line-height:1.4;padding-block:.1em}
 .info-image .owner-portrait{filter:none;object-position:50% 18%}
-/* A centered signature and two balanced rows, from phones to wide screens. */
-.site-footer{flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:44px 6.2% 38px;gap:12px}
-.site-footer .wordmark{max-width:100%;overflow-wrap:anywhere}
-.site-footer .footer-links{width:auto;max-width:100%;margin:0;justify-content:center;gap:28px;font-size:.875rem}
-.footer-socials{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px;margin:0}
+/* Two balanced desktop rows; a centered stack only on mobile. */
+.site-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand navigation" "copyright socials";align-items:center;text-align:left;padding:36px 6.2% 30px;gap:16px 28px}
+.site-footer .wordmark{grid-area:brand;justify-self:start;max-width:100%;overflow-wrap:anywhere}
+.site-footer .footer-links{grid-area:navigation;justify-self:end;width:auto;max-width:100%;margin:0;justify-content:flex-end;gap:28px;font-size:.875rem}
+.footer-copyright{grid-area:copyright;justify-self:start;margin:0;color:var(--muted);font-size:.875rem;line-height:1.6;overflow-wrap:anywhere}
+.footer-socials{grid-area:socials;justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:14px;margin:0}
 .footer-social-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;color:var(--gold);border:1px solid #c5ce9c55;border-radius:50%;background:#c5ce9c08;transition:background .2s,color .2s}
 .footer-social-link:hover{background:#c5ce9c1a;color:var(--text)}
 .footer-social-link svg{display:block;flex-shrink:0}
 .floating-back-to-top{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));z-index:6;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border:1px solid #c5ce9c70;border-radius:50%;background:#151b13f2;color:var(--gold);box-shadow:0 4px 20px #0004;backdrop-filter:blur(10px)}
 .floating-back-to-top:hover{background:var(--gold);color:#182014}
 .work-index .work-pagination{justify-content:center;align-items:center}
-@media(max-width:600px){.site-footer{padding:34px 6% 32px;gap:12px}.floating-back-to-top{right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.site-footer{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "navigation" "socials" "copyright";text-align:center;padding:34px 6% 32px;gap:12px}.site-footer .wordmark,.site-footer .footer-links,.site-footer .footer-socials,.footer-copyright{justify-self:center}.site-footer .footer-links,.footer-socials{justify-content:center}.floating-back-to-top{right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}}
 @media(max-width:800px){.info-image .owner-portrait{object-position:50% 12%}}
