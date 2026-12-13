@@ -1,5 +1,6 @@
 "use client";
 import {createContext,useContext,useEffect,useState,type ReactNode} from "react";
+import {Pause,Play} from "lucide-react";
 const MotionContext=createContext({paused:false,setPaused:(_paused:boolean)=>{}});
 export function MotionPreferences({children}:{children:ReactNode}){
   const [paused,setPaused]=useState(false),[ready,setReady]=useState(false);
@@ -13,5 +14,6 @@ export function MotionPreferences({children}:{children:ReactNode}){
 export const useMotionPreference=()=>useContext(MotionContext);
 export function MotionToggle({className=""}:{className?:string}){
   const motion=useMotionPreference();
-  return <button type="button" className={`motion-preference-toggle ${className}`} aria-label={motion.paused?"Motion off — resume animations":"Motion on — pause animations"} onClick={()=>motion.setPaused(!motion.paused)}>{motion.paused?"Motion off":"Motion on"}</button>;
+  const label=motion.paused?"Resume animations":"Pause animations";
+  return <button type="button" className={`motion-preference-toggle ${className}`} aria-label={label} title={label} onClick={()=>motion.setPaused(!motion.paused)}>{motion.paused?<Play size={18} aria-hidden="true"/>:<Pause size={18} aria-hidden="true"/>}</button>;
 }

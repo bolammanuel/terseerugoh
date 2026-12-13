@@ -6,6 +6,7 @@ import "./project-media.css";
 import "./home-motion.css";
 import "./client-profile.css";
 import "./accessibility.css";
+import "./admin-access.css";
 import {MotionPreferences} from "./motion-preferences";
 import {readPublicSettings} from "../lib/public-portfolio";
 

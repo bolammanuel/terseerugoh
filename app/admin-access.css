@@ -1,0 +1,22 @@
+.studio-login{min-height:100dvh;display:grid;place-items:center;padding:48px 24px;background:var(--bg,#111311)}
+.studio-login-card{width:min(100%,420px)}
+.studio-login-brand{display:inline-block;font-size:.875rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:32px;color:var(--muted)}
+.studio-login h1{font-family:var(--font-serif,Georgia,serif);font-size:clamp(2.4rem,8vw,3.5rem);line-height:1.15;margin:0 0 16px;font-weight:400}
+.studio-login-card>p{margin-bottom:32px;color:var(--muted);font-size:1rem}
+.studio-account-form{width:100%;max-width:560px;display:flex;flex-direction:column;gap:24px}
+.studio-account-form label{display:flex;flex-direction:column;gap:10px;font-size:1rem}
+.studio-account-form input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:12px 16px;border:1px solid #69765f;background:#151a12;border-radius:4px;font:inherit;color:var(--text)}
+.studio-account-form .gold-button{justify-content:center;align-self:flex-start;min-height:48px}
+.studio-login .gold-button{width:100%}
+.studio-login-back{display:inline-flex;align-items:center;min-height:44px;margin-top:24px;color:var(--muted);font-size:.875rem}
+.studio-login-help{margin-top:16px;font-size:.875rem;color:var(--muted)}
+.studio-login-help summary{min-height:44px;align-content:center;cursor:pointer}
+.studio-login-help p{font-size:1rem;margin:8px 0}
+.studio-login-help a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline}
+.studio-access-note{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:1rem;line-height:1.7}
+.studio-access-note svg{flex-shrink:0;margin-top:4px}
+.studio-field-help{font-size:.875rem;line-height:1.6;color:var(--muted);margin-top:-16px}
+.studio-account-success{color:var(--gold);font-size:1rem;line-height:1.6}
+.studio-signout-button{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:16px;color:var(--muted);font-size:.875rem}
+@media(max-width:900px){.studio-signout-button{margin:8px 0}.studio-sidebar .studio-account{display:none}.studio-login{padding:32px 20px}.studio-account-form .gold-button{width:100%}}
+@media(max-width:600px){.studio-sidebar nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}.studio-sidebar nav button{min-height:44px;font-size:.875rem;white-space:normal}.studio-access-note{flex-wrap:wrap}}

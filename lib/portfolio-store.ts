@@ -2,9 +2,10 @@ import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../app/chatgpt-auth";
 import { demoProjects, defaultSettings, videoDetails, isPreviewClip, type Project, type StudioSettings } from "./portfolio-data";
 import type {FilmAccessibility} from "./media-accessibility";
+import {db,HttpError,checkStudioOrigin} from "./studio-security";
+import {readStudioSession} from "./studio-session";
+export {db,HttpError} from "./studio-security";
 type Row = {id:string;title:string;category:string;description:string;location:string;year:string;cover:string;images:string;videos:string;film_previews:string;accessibility:string;published:number;position:number;demo:number};
-export class HttpError extends Error { constructor(public status: number, message: string){super(message);} }
-export function db() { if (!env.DB) throw new HttpError(503,"The portfolio database is not connected."); return env.DB; }
 function fromRow(row:Row):Project {const {film_previews,accessibility,...fields}=row;return {...fields,...JSON.parse(accessibility||"{}"),images:JSON.parse(row.images),videos:JSON.parse(row.videos),filmPreviews:JSON.parse(film_previews||"{}"),published:!!row.published,demo:!!row.demo};}
 export async function readPortfolio(includeDrafts=false) {
   if(!env.DB) return {projects:demoProjects,settings:defaultSettings,initialized:false};
@@ -16,11 +17,8 @@ export async function readPortfolio(includeDrafts=false) {
   return {projects:rows.results.map(fromRow),settings,initialized:true};
 }
 export async function requireStudioUser(request?:Request) {
-  if(request && !["GET","HEAD"].includes(request.method)) {
-    const origin=request.headers.get("origin"); const ownOrigin=new URL(request.url).origin;
-    if(origin && origin!==ownOrigin) throw new HttpError(403,"Please use the studio on this site.");
-    if(request.headers.get("sec-fetch-site")==="cross-site") throw new HttpError(403,"Cross-site changes are not allowed.");
-  }
+  if(request)checkStudioOrigin(request);
+  const session=await readStudioSession(request);if(session)return session;
   const user=await getChatGPTUser(); if(!user) throw new HttpError(401,"Sign in to manage this portfolio.");
   let owner=await db().prepare("SELECT user_id FROM studio_owner WHERE key='owner'").first<{user_id:string}>();
   if(!owner) {
@@ -30,7 +28,7 @@ export async function requireStudioUser(request?:Request) {
     owner=await db().prepare("SELECT user_id FROM studio_owner WHERE key='owner'").first<{user_id:string}>();
   }
   if(owner?.user_id!==user.userId) throw new HttpError(403,"Only the portfolio owner can manage projects.");
-  return user;
+  return {...user,authMethod:"chatgpt" as const};
 }
 export async function ensureInitialized() {
   const initialized=await db().prepare("SELECT value FROM studio_settings WHERE key='initialized'").first(); if(initialized)return;

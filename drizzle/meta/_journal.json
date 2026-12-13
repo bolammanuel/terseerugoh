@@ -29,6 +29,13 @@
       "when": 1797163200000,
       "tag": "0003_accessibility",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797172179418,
+      "tag": "0004_studio_login",
+      "breakpoints": true
     }
   ]
 }
