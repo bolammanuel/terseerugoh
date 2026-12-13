@@ -6,7 +6,7 @@ This release improves accessibility across the portfolio and admin. It is not a 
 
 - Native modal isolation for photos, films, information panels, the project editor and nested confirmations. Keyboard focus stays inside the active modal; Escape closes it and focus returns to the opener.
 - Visible keyboard focus, labelled fields, clearer field boundaries, corrected landmarks, page titles and control names.
-- A persistent motion preference shared by hero animation, hover previews, ambient clips and CSS transitions. Hover-to-pause remains available; reduced-motion preferences are respected.
+- The system reduced-motion preference is shared by hero animation, hover previews, ambient clips and CSS transitions. The hero retains hover-to-pause. The separate hero/footer pause controls were removed at the client's request; old browser-stored pause settings no longer override motion.
 - Editable photo descriptions and optional film titles, transcripts, caption-review records and audio-described video links, including showreel settings. The caption flag records an owner's review; captions must be provided through the video platform.
 - Mobile editor fields and confirmation buttons reflow. Notices remain available until dismissed.
 - An additive database column with an empty-JSON default. Existing projects, media, branding and owner permissions are preserved.
@@ -31,6 +31,8 @@ Earlier browser checks in the same accessibility work observed:
 The bundled sample-photo descriptions were reviewed against the images. Solid-background contrast calculations: muted text 7.54:1, field borders 3.67:1, placeholder text 7.97:1, focus colour 10.67:1.
 
 ## Remaining review
+
+- The current hero has hover-to-pause and system reduced-motion support, but no persistent in-page pause control. Hover-only pausing does not satisfy WCAG 2.2.2 for continuous automatic motion. This remains a conformance gap in the requested design.
 
 - Complete a real VoiceOver/NVDA review and manual text-resizing checks. Automated scans and keyboard smoke tests do not replace these.
 - Repeat the final admin form-error/focus and mobile photo-editor scan; the earlier session ended before their final results were captured.

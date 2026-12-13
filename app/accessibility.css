@@ -38,7 +38,6 @@ button,input,select,textarea,summary{scroll-margin-block:5rem}
 .studio-toast>div{display:flex;align-items:center;gap:10px}
 .studio-toast>button{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center}
 .studio-toast{display:flex;gap:12px;max-width:min(640px,90vw);overflow-wrap:anywhere}
-.motion-preference-toggle{display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid #69765f;border-radius:50%;flex-shrink:0}
 .compact-card-shade{background:linear-gradient(180deg,transparent 20%,#000b 70%,#000e 100%)}
 .compact-card-caption,.showreel-label{text-shadow:0 1px 3px #000}
 .compact-card-caption{isolation:isolate}
