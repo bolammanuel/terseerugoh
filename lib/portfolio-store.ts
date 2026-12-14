@@ -44,12 +44,14 @@ export function cleanFilmAccessibility(value:unknown):FilmAccessibility {
   if(value===undefined)return {};
   if(!value||typeof value!=="object"||Array.isArray(value))throw new HttpError(400,"Check the video accessibility information.");
   const input=value as Record<string,unknown>,result:FilmAccessibility={};
-  for(const [key,max] of [["title",150],["transcript",20000],["audioDescriptionUrl",3000]] as const){
+  for(const [key,max] of [["title",150],["transcript",20000],["audioDescriptionUrl",3000],["uploadDate",10],["thumbnailUrl",3000]] as const){
     if(input[key]===undefined||input[key]==="")continue;
     if(typeof input[key]!=="string"||input[key].length>max)throw new HttpError(400,`Check the film ${key}.`);
     result[key]=input[key].trim();
   }
   if(result.audioDescriptionUrl){const media=videoDetails(result.audioDescriptionUrl);if(!media)throw new HttpError(400,"Use a supported video link for the audio-described version.");result.audioDescriptionUrl=media.url;}
+  if(result.uploadDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(result.uploadDate)||!Number.isFinite(Date.parse(result.uploadDate))||new Date(result.uploadDate).toISOString().slice(0,10)!==result.uploadDate))throw new HttpError(400,"Use the film’s actual upload date (YYYY-MM-DD).");
+  if(result.thumbnailUrl){try{const url=new URL(result.thumbnailUrl);if(url.protocol!=="https:"||url.username||url.password||url.port)throw new Error();}catch{throw new HttpError(400,"Use a public HTTPS address for the film’s thumbnail.");}}
   if(input.captionsReviewed!==undefined){if(typeof input.captionsReviewed!=="boolean")throw new HttpError(400,"Check the captions setting.");result.captionsReviewed=input.captionsReviewed;}
   return result;
 }

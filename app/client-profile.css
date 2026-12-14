@@ -7,6 +7,8 @@
 .profile-social-links a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 .info-content{min-width:0}
 .info-content>p{overflow-wrap:anywhere}
+.profile-page .info-content h1{font-family:var(--serif);font-size:clamp(3rem,5vw,4.375rem);font-weight:400;line-height:1.1;letter-spacing:-1.5px;margin:24px 0 30px}
+.film-watch{padding-bottom:64px}.film-watch .project-heading{padding:36px 0}.film-watch .project-film{max-width:960px;margin:auto}.film-watch .social-video-embed{margin:auto}.film-upload-date{font-size:.875rem;color:var(--muted)}
 /* Allow room for the wordmark's descenders inside the header overflow box. */
 .wordmark{display:inline-block;line-height:1.4;padding-block:.1em}
 .info-image .owner-portrait{filter:none;object-position:50% 18%}

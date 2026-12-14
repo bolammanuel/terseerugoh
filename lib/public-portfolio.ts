@@ -20,6 +20,18 @@ async function context():Promise<Context>{
 
 export async function readPublicSettings(){return (await context()).settings;}
 
+// Search discovery reads small summaries only; drafts and bundled sample work never enter a sitemap.
+export async function readSearchProjects(){
+  const ctx=await context();if(!ctx.initialized||!env.DB)return [];
+  const result=await db().prepare(`SELECT * FROM (
+    SELECT id,category,position,demo,images,json_array_length(videos) AS filmCount,
+      CAST((ROW_NUMBER() OVER(ORDER BY position,id)-1)/8 AS INTEGER)+1 AS page,
+      CAST((ROW_NUMBER() OVER(PARTITION BY category ORDER BY position,id)-1)/8 AS INTEGER)+1 AS categoryPage
+    FROM projects WHERE published=1
+  ) WHERE demo=0 ORDER BY position,id`).all<Omit<import("./seo").SearchProject,"images"> & {images:string}>();
+  return result.results.map(project=>({...project,images:JSON.parse(project.images).slice(0,1000) as string[]}));
+}
+
 // Public listings send cover cards only. Full image/video arrays belong to one project page.
 export async function readPublicCatalog(options:{page?:number;pageSize?:number;category?:string;media?:string}={}){
   const ctx=await context();

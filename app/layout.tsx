@@ -9,26 +9,32 @@ import "./accessibility.css";
 import "./admin-access.css";
 import {MotionPreferences} from "./motion-preferences";
 import {readPublicSettings} from "../lib/public-portfolio";
+import {readSearchConfig} from "../lib/search-config";
+import {homeMetadata,identityGraph} from "../lib/seo";
+import StructuredData from "./structured-data";
 
 export async function generateMetadata():Promise<Metadata>{
-  const settings=await readPublicSettings();
+  const settings=await readPublicSettings(),config=readSearchConfig();
+  const metadata=homeMetadata(settings,config);
+  // Canonicals belong to route metadata; admin and 404 pages must not inherit the homepage canonical.
+  delete metadata.alternates;
   return {
-  title: `${settings.name} — Photography & Film`,
-  description: `${settings.businessName||settings.name}. Photography and cinematography for corporate events, conferences, documentaries and human-interest stories.`,
+  ...metadata,
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
   },
 };}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings=await readPublicSettings();
   return (
     <html lang="en">
-      <body className="antialiased"><MotionPreferences>{children}</MotionPreferences></body>
+      <body className="antialiased"><StructuredData data={identityGraph(settings,readSearchConfig())}/><MotionPreferences>{children}</MotionPreferences></body>
     </html>
   );
 }

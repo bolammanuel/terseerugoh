@@ -18,9 +18,9 @@ function loadInstagram(){
   return instagramScript;
 }
 
-export default function VideoEmbed({url,title,autoplay=false,instagramFallback=false}:{url:string;title:string;autoplay?:boolean;instagramFallback?:boolean}){
+export default function VideoEmbed({url,title,autoplay=false,instagramFallback=false,immediate=false}:{url:string;title:string;autoplay?:boolean;instagramFallback?:boolean;immediate?:boolean}){
   const media=videoDetails(url),container=useRef<HTMLDivElement>(null);
-  const [visible,setVisible]=useState(false),[basic,setBasic]=useState(instagramFallback),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0),[basicHeight,setBasicHeight]=useState(800);
+  const [visible,setVisible]=useState(immediate),[basic,setBasic]=useState(instagramFallback||immediate),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0),[basicHeight,setBasicHeight]=useState(800);
   useEffect(()=>{
     if(media?.provider!=="instagram"||!container.current)return;
     const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setVisible(true);observer.disconnect();}},{rootMargin:"100px"});
@@ -46,5 +46,5 @@ export default function VideoEmbed({url,title,autoplay=false,instagramFallback=f
     {failed?<div className="embed-failure" role="alert"><p>Instagram is unavailable in this browser right now.</p><button type="button" onClick={retry}>Retry player</button></div>:basic?<div className="instagram-basic-shell"><div className="basic-player-actions"><button type="button" onClick={retry} aria-label="Retry Instagram player" title="Retry player"><RotateCw size={18}/></button></div><iframe key={`${media.url}-${attempt}`} className="instagram-media instagram-basic-player" title={`${title} — Instagram video`} src={instagramEmbedUrl(media.url)!} height={basicHeight} width="100%" loading="eager" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onError={()=>setFailed(true)}/></div>:visible?<blockquote key={`${media.url}-${attempt}`} className="instagram-media" data-instgrm-permalink={media.url} data-instgrm-version="14"><p className="embed-status" role="status">Loading Instagram…</p></blockquote>:<p className="embed-status" role="status">Loading player…</p>}
   </div>;
   const source=media.src!+(autoplay&&media.provider!=="linkedin"?`${media.src!.includes("?")?"&":"?"}autoplay=1`:"");
-  return <iframe title={title} src={source} loading={autoplay?"eager":"lazy"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>;
+  return <iframe title={title} src={source} loading={autoplay||immediate?"eager":"lazy"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>;
 }

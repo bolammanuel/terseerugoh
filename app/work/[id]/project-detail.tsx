@@ -10,6 +10,7 @@ import ProjectViewer from "../../project-viewer";
 import ProjectPoster from "../../project-poster";
 
 import {photoDescription} from "../../../lib/media-accessibility";
+import {filmPath} from "../../../lib/seo";
 
 type ProjectMedia="films"|"photos";
 
@@ -48,20 +49,20 @@ export default function ProjectDetail({project,related,settings}:{project:Projec
       </div>}
       {hasFilms&&<section className="project-media-panel event-films" id={`${mediaId}-films-panel`} role={hasBoth?"tabpanel":"region"} aria-labelledby={hasBoth?`${mediaId}-films-tab`:undefined} aria-label={hasBoth?undefined:`Films from ${project.title}`} hidden={activeMedia!=="films"} tabIndex={hasBoth?0:undefined}>
         {activeMedia==="films"&&<>
-          <div className="event-film-grid">{project.videos.slice(0,filmLimit).map((url,i)=><button className="event-film project-image" key={url+i} onClick={()=>setFilm(i)} aria-label={`Play ${project.title}${project.videos.length>1?` — film ${i+1}`:""}`}>
+          <div className="event-film-grid">{project.videos.slice(0,filmLimit).map((url,i)=><a className="event-film project-image" href={filmPath(project.id,i+1)} key={url+i} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();setFilm(i);}}} aria-label={`Play ${project.title}${project.videos.length>1?` — film ${i+1}`:""}`}>
             <ProjectPoster cover={i===0?project.cover:undefined} videoUrl={url} fallbackCover={project.cover} width={1200}/>
             <HoverPreview src={project.filmPreviews?.[url]}/>
             <span className="event-film-play"><Play size={25} fill="currentColor"/></span>
             {project.videos.length>1&&<span className="event-film-number">Film {i+1}</span>}
-          </button>)}</div>
+          </a>)}</div>
           {project.videos.length>filmLimit&&<div className="detail-load-more"><button className="contact-button" onClick={()=>setFilmLimit(n=>n+3)}>More films</button></div>}
         </>}
       </section>}
       {hasPhotos&&<section className="project-media-panel detail-photographs" id={`${mediaId}-photos-panel`} role={hasBoth?"tabpanel":"region"} aria-labelledby={hasBoth?`${mediaId}-photos-tab`:undefined} aria-label={hasBoth?undefined:`Photos from ${project.title}`} hidden={activeMedia!=="photos"} tabIndex={hasBoth?0:undefined}>
-        {activeMedia==="photos"&&<>
-          <div className="detail-photo-grid">{photos.slice(0,photoLimit).map((src,i)=><button className="detail-photo" key={src+i} onClick={()=>setPhoto(i)} aria-label={`Open photograph ${i+1}: ${photoDescription(project,src,i)}`}><img src={optimizedImage(src,1200)} alt={photoDescription(project,src,i)} loading={i>1?"lazy":"eager"}/><span><Plus size={23}/></span></button>)}</div>
+        <>
+          <div className="detail-photo-grid">{photos.slice(0,photoLimit).map((src,i)=><button className="detail-photo" key={src+i} onClick={()=>setPhoto(i)} aria-label={`Open photograph ${i+1}: ${photoDescription(project,src,i)}`}><img src={optimizedImage(src,1200)} alt={photoDescription(project,src,i)} loading={!hasFilms&&i<2?"eager":"lazy"}/><span><Plus size={23}/></span></button>)}</div>
           {photos.length>photoLimit&&<div className="detail-load-more"><span>{Math.min(photoLimit,photos.length)} / {photos.length}</span><button className="contact-button" onClick={()=>setPhotoLimit(n=>n+12)}>More photos</button></div>}
-        </>}
+        </>
       </section>}
     </article>
     {related.length>0&&<section className="work-section more-work" aria-labelledby="more-work-heading"><div className="work-intro"><div><h2 id="more-work-heading">More <em>work.</em></h2></div><a className="text-link" href="/work">View all projects</a></div><ProjectCards projects={related}/></section>}

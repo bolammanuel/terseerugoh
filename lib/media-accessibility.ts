@@ -1,5 +1,5 @@
 import type {Project} from "./portfolio-data";
-export type FilmAccessibility={title?:string;transcript?:string;audioDescriptionUrl?:string;captionsReviewed?:boolean};
+export type FilmAccessibility={title?:string;transcript?:string;audioDescriptionUrl?:string;captionsReviewed?:boolean;uploadDate?:string;thumbnailUrl?:string};
 // Descriptions verified against the bundled sample assets. Client media uses studio entries.
 export const samplePhotoDescriptions:Record<string,string>={
   "/images/conference.jpg":"Delegates fill an auditorium facing a stage under blue conference lighting.",
