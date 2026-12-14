@@ -1,7 +1,6 @@
 "use client";
 
 import {useEffect,useRef,useState,type RefObject} from "react";
-import {Pause,Play} from "lucide-react";
 import {optimizedImage} from "../lib/portfolio-data";
 import type {HeroData,ShowreelData} from "../lib/public-portfolio";
 import ProjectPoster from "./project-poster";
@@ -66,11 +65,12 @@ export function AmbientShowreel({showreel,suspended,onOpen}:{showreel:ShowreelDa
       <button type="button" className="showreel-cover" onClick={onOpen} aria-label="Watch the showreel">
         <ProjectPoster cover={showreel.cover} videoUrl={showreel.url} width={1400}/>
         {clip&&<span className={`ambient-preview ${ready&&!failed?"is-ready":""}`} aria-hidden="true">
-          {started&&!failed&&<video ref={video} src={clip} muted loop playsInline preload="none" tabIndex={-1} onPlaying={()=>{setReady(true);setPlaying(true);}} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false);}}/>}
+          {started&&!failed&&<video ref={video} src={clip} autoPlay muted loop playsInline preload="metadata" tabIndex={-1} onPlaying={()=>{setReady(true);setPlaying(true);}} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false);}}/>}
         </span>}
-        <span className="showreel-shade"/><span className="showreel-play"><Play size={29} fill="currentColor" strokeWidth={1}/></span><span className="showreel-label" id="showreel-heading">Showreel</span>
+        <span className="showreel-shade"/><span className="showreel-label" id="showreel-heading">Showreel</span>
       </button>
-      {clip&&motion.allowed&&!failed&&<button type="button" className="ambient-control showreel-motion-control" aria-label={playing?"Pause showreel preview":"Play showreel preview"} title={playing?"Pause preview":"Play preview"} onClick={togglePreview}>{playing?<Pause size={18} aria-hidden="true"/>:<Play size={18} aria-hidden="true"/>}</button>}
+      {clip&&motion.allowed&&!failed&&<button type="button" className="showreel-motion-control" aria-label={playing?"Pause showreel preview":"Resume showreel preview"} onClick={togglePreview}>{playing?"Pause":"Resume"}</button>}
     </div>
+    {clip==="/videos/sample-preview.mp4"&&<p className="showreel-sample-credit">Preview sample · <a href="https://peach.blender.org/" target="_blank" rel="noreferrer">Blender Foundation</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a></p>}
   </section>;
 }

@@ -104,6 +104,15 @@ export async function readHomepage(){
   }
   // Existing demo rows may predate preview metadata; this clip matches only that demo film.
   if(!previewClip&&!custom&&film?.demo&&videoDetails(url)?.src==="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0")previewClip="/videos/sample-preview.mp4";
+  // The unfinished portfolio may demonstrate motion with a labelled sample. This
+  // fallback ends as soon as original work is published; it never replaces a saved clip.
+  const provider=videoDetails(url)?.provider;
+  if(!previewClip&&catalog.settings.showreelEnabled&&(provider==="linkedin"||provider==="instagram")){
+    const hasOriginalWork=catalog.initialized
+      ?!!(await db().prepare("SELECT id FROM projects WHERE published=1 AND demo=0 LIMIT 1").first<{id:string}>())
+      :demoProjects.some(project=>project.published&&!project.demo);
+    if(!hasOriginalWork)previewClip="/videos/sample-preview.mp4";
+  }
   const showreel:ShowreelData|null=catalog.settings.showreelEnabled&&videoDetails(url)?{url,cover:catalog.settings.showreelCover||"",demo:custom?false:!!film?.demo,previewClip,accessibility:catalog.settings.showreelAccessibility}:null;
   return {projects,settings:catalog.settings,total:catalog.total,showreel,hero};
 }

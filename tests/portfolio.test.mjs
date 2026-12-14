@@ -158,6 +158,23 @@ assert.equal((await request()).data.settings.showreelPreview,'https://media.exam
 for(const showreelPreview of ['javascript:alert(1)','http://media.example.test/reel.mp4','https://media.example.test/page.html'])assert.equal((await request('PATCH',{settings:{showreelPreview}})).status,400);
 assert.equal((await request('PATCH',{settings:{showreelUrl:'https://vimeo.com/123456789',showreelPreview:''}})).status,200);
 assert.equal((await mod.readHomepage()).showreel.previewClip,undefined);
+// A labelled autoplay demo is limited to placeholder portfolios. Real published
+// work must never silently inherit unrelated footage, and saved clips always win.
+sqlite.exec('SAVEPOINT showreel_autoplay_demo');
+sqlite.exec('UPDATE projects SET demo=1');
+const connectedShowreel='https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1';
+assert.equal((await request('PATCH',{settings:{showreelUrl:connectedShowreel,showreelPreview:''}})).status,200);
+const demoReel=await mod.readHomepage();
+assert.equal(demoReel.showreel.previewClip,'/videos/sample-preview.mp4');
+assert.equal(demoReel.showreel.url,connectedShowreel);
+assert.equal(demoReel.showreel.demo,false);
+assert.equal((await request('PATCH',{settings:{showreelPreview:'https://media.example.test/own-reel.mp4'}})).status,200);
+assert.equal((await mod.readHomepage()).showreel.previewClip,'https://media.example.test/own-reel.mp4');
+assert.equal((await request('PATCH',{settings:{showreelPreview:''}})).status,200);
+sqlite.exec('UPDATE projects SET demo=0 WHERE id=(SELECT id FROM projects WHERE published=1 LIMIT 1)');
+assert.equal((await mod.readHomepage()).showreel.previewClip,undefined);
+sqlite.exec('ROLLBACK TO showreel_autoplay_demo');
+sqlite.exec('RELEASE showreel_autoplay_demo');
 // Reload selection preserves video representation, draft privacy and catalogue order.
 const sourceOrder=(await mod.readPublicCatalog()).projects.map(p=>p.id);
 const stableHero=(await mod.readHomepage()).hero;
