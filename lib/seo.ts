@@ -18,6 +18,9 @@ export function workPath(category="",page=1){
 }
 export function filmPath(id:string,number:number){return `/work/${encodeURIComponent(id)}/films/${number}`;}
 export function filmTitle(project:Project,index:number){return project.filmAccessibility?.[project.videos[index]]?.title||`${project.title}${project.videos.length>1?` — film ${index+1}`:""}`;}
+export function categorySearchTitle(category:string){
+  return ({Conferences:"Conference Photography & Video",Summits:"Summit Photography & Video",Documentaries:"Documentary Films & Photography",Weddings:"Wedding Photography & Films",Concerts:"Concert Photography & Video",Portraits:"Portrait Photography"} as Record<string,string>)[category]||category;
+}
 export function robotsPolicy(config:SearchConfig,indexable=true):Metadata["robots"]{
   return {index:config.indexing&&indexable,follow:true,...(config.indexing&&indexable?{googleBot:{index:true,follow:true,"max-image-preview":"large" as const,"max-video-preview":-1,"max-snippet":-1}}:{})};
 }
@@ -32,10 +35,11 @@ export function pageMetadata(settings:StudioSettings,config:SearchConfig,{title,
   };
 }
 export function homeMetadata(settings:StudioSettings,config:SearchConfig,preview=false){
-  return pageMetadata(settings,config,{title:`${settings.name} | Photographer & Filmmaker in Abuja, Nigeria`,description:"Abuja photographer and filmmaker for corporate events, conferences and documentaries across Nigeria and beyond. Explore Terseer Ugoh’s photography and film.",path:"/",indexable:!preview,image:"/images/terseer-ugoh-headshot.jpg",personImage:true});
+  return pageMetadata(settings,config,{title:`${settings.name} | Photographer & Filmmaker in Abuja, Nigeria`,description:"Abuja photographer, videographer and filmmaker covering corporate events, conferences and documentaries across Nigeria and beyond. View Terseer Ugoh’s work.",path:"/",indexable:!preview,image:"/images/terseer-ugoh-headshot.jpg",personImage:true});
 }
 export function projectMetadata(project:Project,settings:StudioSettings,config:SearchConfig){
-  return pageMetadata(settings,config,{title:`${project.title} | ${project.category} | ${settings.name}`,description:`${project.title}: ${project.category.toLowerCase()} photography${project.videos.length?" and film":""} by ${settings.name}. View the project and explore more work.`,path:`/work/${project.id}`,indexable:!project.demo,image:project.cover||undefined});
+  const media=project.images.length?(project.videos.length?"photography and film":"photography"):"film";
+  return pageMetadata(settings,config,{title:`${project.title} | ${project.category} | ${settings.name}`,description:`${project.title}: ${media} by ${settings.name}. Explore the project in the ${project.category.toLowerCase()} portfolio.`,path:`/work/${project.id}`,indexable:!project.demo,image:project.cover||undefined});
 }
 // Serialize editable text safely inside an HTML script element.
 export function structuredJson(value:unknown){return JSON.stringify(value).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029");}
@@ -50,7 +54,7 @@ export function identityGraph(settings:StudioSettings,config:SearchConfig){
 }
 export function projectGraph(project:Project,settings:StudioSettings,config:SearchConfig){
   if(!config.origin||project.demo)return null;
-  return {"@context":"https://schema.org","@type":"CreativeWork",name:project.title,url:absoluteUrl(`/work/${project.id}`,config),genre:project.category,creator:{"@id":`${absoluteUrl("/",config)}#person`},...(project.cover?{image:absoluteUrl(project.cover,config)}:{})};
+  return {"@context":"https://schema.org","@type":"CreativeWork","@id":absoluteUrl(`/work/${project.id}`,config),name:project.title,url:absoluteUrl(`/work/${project.id}`,config),genre:project.category,creator:{"@id":`${absoluteUrl("/",config)}#person`},...(project.cover?{image:absoluteUrl(project.cover,config)}:{})};
 }
 export function videoGraph(project:Project,index:number,config:SearchConfig){
   const url=project.videos[index],info=project.filmAccessibility?.[url],media=videoDetails(url);

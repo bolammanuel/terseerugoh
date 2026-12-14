@@ -17,7 +17,7 @@ export async function generateMetadata({params}:Props){
   const data=await readFilm(params);
   if(!data)return {title:"Film unavailable",robots:{index:false,follow:true},alternates:{canonical:null},openGraph:{images:[]},twitter:{images:[]}};
   const {project,settings,index}=data,info=project.filmAccessibility?.[project.videos[index]];
-  return pageMetadata(settings,readSearchConfig(),{title:`${filmTitle(project,index)} | ${settings.name}`,description:`Watch ${filmTitle(project,index)}, a ${project.category.toLowerCase()} film by ${settings.name}.`,path:filmPath(project.id,index+1),indexable:!project.demo,image:info?.thumbnailUrl||project.cover||undefined});
+  return pageMetadata(settings,readSearchConfig(),{title:`${filmTitle(project,index)} | ${settings.name}`,description:`Watch ${filmTitle(project,index)} by ${settings.name}. Part of the ${project.category.toLowerCase()} portfolio.`,path:filmPath(project.id,index+1),indexable:!project.demo,image:info?.thumbnailUrl||project.cover||undefined});
 }
 // A real single-film watch page is also the no-JavaScript/new-tab destination of the modal's link.
 export default async function FilmPage({params}:Props){

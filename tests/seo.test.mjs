@@ -37,6 +37,8 @@ assert.equal(privateConfig.indexing,false);assert.equal(publicConfig.indexing,tr
 for(const url of ['http://portfolio.example.com','https://person:pass@portfolio.example.com','https://portfolio.example.com/path','https://portfolio.example.com/?x=1','https://portfolio.example.com/#x','https://127.0.0.1','https://localhost','https://private.local'])assert.deepEqual(mod.searchConfig({PUBLIC_SITE_URL:url,SEO_INDEXING_ENABLED:'true'}),privateConfig);
 assert.equal(mod.searchConfig({PUBLIC_SITE_URL:'https://portfolio.example.com'}).indexing,false);
 assert.match(mod.homeMetadata(settings,publicConfig).title,/Abuja, Nigeria/);
+assert.match(mod.homeMetadata(settings,publicConfig).description,/videographer/);
+assert.equal(mod.categorySearchTitle('Conferences'),'Conference Photography & Video');
 assert.equal(mod.homeMetadata(settings,privateConfig).alternates,undefined);
 assert.equal(mod.homeMetadata(settings,publicConfig,true).robots.index,false);
 assert.equal(mod.homeMetadata(settings,publicConfig).alternates.canonical,'https://portfolio.example.com/');
@@ -56,6 +58,7 @@ sqlite.prepare('INSERT INTO studio_settings (key,value) VALUES (?,?)').run('init
 sqlite.prepare('INSERT INTO studio_settings (key,value) VALUES (?,?)').run('profile',JSON.stringify(settings));
 const film='https://youtu.be/aqz-KE-bpKQ',photo='https://res.cloudinary.com/example/image/upload/conference.jpg';
 const project={id:'real-conference',title:'Client conference',category:'Conferences',description:'',location:'',year:'2026',cover:photo,images:[photo],videos:[film],position:12,published:true,demo:false,filmAccessibility:{[film]:{title:'Conference film',uploadDate:'2026-12-01',thumbnailUrl:'https://images.example.com/film.jpg'}}};
+assert.ok(!mod.projectMetadata({...project,images:[]},settings,publicConfig).description.includes('photography'));
 function insert(p){sqlite.prepare('INSERT INTO projects (id,title,category,description,location,year,cover,images,videos,film_previews,accessibility,published,position,demo) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(p.id,p.title,p.category,p.description,p.location,p.year,p.cover,JSON.stringify(p.images),JSON.stringify(p.videos),'{}',JSON.stringify({filmAccessibility:p.filmAccessibility||{}}),Number(p.published),p.position,Number(p.demo));}
 for(let i=0;i<12;i++)insert({...project,id:`sample-${i}`,position:i,demo:true});
 insert(project);insert({...project,id:'private-draft',position:99,published:false});
