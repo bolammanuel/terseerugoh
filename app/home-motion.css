@@ -15,10 +15,7 @@
 .ambient-preview{position:absolute;inset:0;z-index:1;display:block;opacity:0;pointer-events:none;transition:opacity 500ms ease}
 .ambient-preview.is-ready{opacity:1}
 .ambient-preview video{display:block;width:100%;height:100%;object-fit:cover}
-.home-showreel{max-width:1180px;width:calc(100% - 32px);padding:64px 48px 0}
-.home-showreel .showreel-cover{aspect-ratio:16/9}
 /* No persistent controls or copy over the footage. Keyboard users can still
    reach a pause/resume control, which becomes visible only when focused. */
 .showreel-keyboard-control:focus-visible{position:absolute;z-index:4;right:16px;bottom:16px;display:grid;place-items:center;width:auto;height:auto;min-height:44px;margin:0;padding:10px 14px;overflow:visible;clip-path:none;white-space:normal;border:1px solid var(--gold);border-radius:4px;background:#111311;color:var(--text);font-size:1rem;outline:2px solid var(--gold);outline-offset:4px}
-@media(max-width:800px){.home-showreel{width:100%;padding:40px 6% 0}}
 @media(prefers-reduced-motion:reduce){.motion-hero .hero-photo{animation:none;transform:none}.motion-hero .scroll-mark:after{animation:none}.ambient-control,.ambient-preview{transition:none}}
