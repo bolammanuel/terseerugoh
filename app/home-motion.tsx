@@ -48,29 +48,27 @@ export function AmbientShowreel({showreel,suspended,onOpen}:{showreel:ShowreelDa
   const motion=useAmbientMotion(host,suspended);
   const [started,setStarted]=useState(false),[ready,setReady]=useState(false);
   const [playing,setPlaying]=useState(false),[failed,setFailed]=useState(false);
+  const [hovered,setHovered]=useState(false);
   const clip=showreel.previewClip;
   useEffect(()=>{if(motion.active&&clip)setStarted(true);},[motion.active,clip]);
   useEffect(()=>{
     const player=video.current;
     if(!player||!started)return;
-    if(motion.active&&!failed){player.muted=true;void player.play().catch(()=>setPlaying(false));}
+    if(motion.active&&!hovered&&!failed){player.muted=true;void player.play().catch(()=>setPlaying(false));}
     else player.pause();
-  },[motion.active,started,failed,clip]);
+  },[motion.active,started,failed,clip,hovered]);
   function togglePreview(){
-    if(playing){motion.setPaused(true);video.current?.pause();}
-    else{motion.setPaused(false);void video.current?.play().catch(()=>setPlaying(false));}
+    motion.setPaused(paused=>!paused);
   }
-  return <section ref={host} id="showreel" className="home-showreel reveal" aria-labelledby="showreel-heading">
-    <div className={`showreel-stage ${ready&&!failed?"preview-ready":""}`}>
+  return <section ref={host} id="showreel" className="home-showreel reveal" aria-label="Showreel" data-preview-state={playing?"playing":"paused"}>
+    <div className={`showreel-stage ${ready&&!failed?"preview-ready":""}`} onPointerEnter={event=>{if(event.pointerType==="mouse")setHovered(true);}} onPointerLeave={()=>setHovered(false)}>
       <button type="button" className="showreel-cover" onClick={onOpen} aria-label="Watch the showreel">
         <ProjectPoster cover={showreel.cover} videoUrl={showreel.url} width={1400}/>
         {clip&&<span className={`ambient-preview ${ready&&!failed?"is-ready":""}`} aria-hidden="true">
           {started&&!failed&&<video ref={video} src={clip} autoPlay muted loop playsInline preload="metadata" tabIndex={-1} onPlaying={()=>{setReady(true);setPlaying(true);}} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false);}}/>}
         </span>}
-        <span className="showreel-shade"/><span className="showreel-label" id="showreel-heading">Showreel</span>
       </button>
-      {clip&&motion.allowed&&!failed&&<button type="button" className="showreel-motion-control" aria-label={playing?"Pause showreel preview":"Resume showreel preview"} onClick={togglePreview}>{playing?"Pause":"Resume"}</button>}
+      {clip&&motion.allowed&&!failed&&<button type="button" className="showreel-keyboard-control sr-only" aria-label={motion.paused?"Resume automatic preview":"Pause automatic preview"} aria-pressed={motion.paused} onClick={togglePreview}>{motion.paused?"Resume preview":"Pause preview"}</button>}
     </div>
-    {clip==="/videos/sample-preview.mp4"&&<p className="showreel-sample-credit">Preview sample · <a href="https://peach.blender.org/" target="_blank" rel="noreferrer">Blender Foundation</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a></p>}
   </section>;
 }

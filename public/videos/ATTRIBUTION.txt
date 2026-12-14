@@ -5,7 +5,18 @@ Licensed CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
 Original trailer: https://media.w3.org/2010/05/bunny/trailer.mp4
 Project: https://peach.blender.org/
 Changes: trimmed, scaled to 640px, audio removed, H.264 encoding.
-Used as a clearly labelled demo for the sample film and, while the portfolio
-contains only placeholder projects, as the labelled homepage preview sample.
-The preview sample does not represent the photographer's own work or the
-separately connected LinkedIn/Instagram film, which still opens on click.
+Used only with the matching sample film in project cards and playback.
+
+showreel-preview.mp4
+Eight-second, silent, resized excerpt from:
+"View of a camera lens held by a photographer" (Mixkit item 50635).
+Contributor credit is available on the source page below.
+Source page: https://mixkit.co/free-stock-video/view-of-a-camera-lens-held-by-a-photographer-50635/
+Source file: https://assets.mixkit.co/videos/50635/50635-720.mp4
+License: Mixkit Stock Video Free License (commercial/noncommercial use;
+on-screen attribution is not required).
+https://mixkit.co/license/modal/videoFree/
+License and item Free License status checked 14 December 2026.
+Changes: trimmed to 8 seconds, resized to 960x540, audio removed, H.264 encoded.
+Temporary portfolio stock preview only; this is not Terseer Ugoh's own work.
+The connected full film and its hosting provider remain unchanged.

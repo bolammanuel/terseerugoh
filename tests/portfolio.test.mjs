@@ -22,7 +22,7 @@ globalThis.__portfolioTest.user=owner;
 assert.equal((await mod.adminPage()).type.name,'StudioMock');
 let r=await request();assert.equal(r.status,200);assert.equal(r.data.projects.length,9);
 assert.equal((await mod.readHomepage()).projects.length,4);
-assert.equal((await mod.readHomepage()).showreel.previewClip,'/videos/sample-preview.mp4');
+assert.equal((await mod.readHomepage()).showreel.previewClip,'/videos/showreel-preview.mp4');
 assert.equal((await mod.readPublicCatalog({category:'Films'})).total,1);
 assert.equal(await mod.readPublicProject('missing-project'),null);
 const p={...r.data.projects[0],id:'qa-project',title:'Persistence check',published:false,demo:false,position:99};
@@ -158,14 +158,14 @@ assert.equal((await request()).data.settings.showreelPreview,'https://media.exam
 for(const showreelPreview of ['javascript:alert(1)','http://media.example.test/reel.mp4','https://media.example.test/page.html'])assert.equal((await request('PATCH',{settings:{showreelPreview}})).status,400);
 assert.equal((await request('PATCH',{settings:{showreelUrl:'https://vimeo.com/123456789',showreelPreview:''}})).status,200);
 assert.equal((await mod.readHomepage()).showreel.previewClip,undefined);
-// A labelled autoplay demo is limited to placeholder portfolios. Real published
+// A stock autoplay preview is limited to placeholder portfolios. Real published
 // work must never silently inherit unrelated footage, and saved clips always win.
 sqlite.exec('SAVEPOINT showreel_autoplay_demo');
 sqlite.exec('UPDATE projects SET demo=1');
 const connectedShowreel='https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1';
 assert.equal((await request('PATCH',{settings:{showreelUrl:connectedShowreel,showreelPreview:''}})).status,200);
 const demoReel=await mod.readHomepage();
-assert.equal(demoReel.showreel.previewClip,'/videos/sample-preview.mp4');
+assert.equal(demoReel.showreel.previewClip,'/videos/showreel-preview.mp4');
 assert.equal(demoReel.showreel.url,connectedShowreel);
 assert.equal(demoReel.showreel.demo,false);
 assert.equal((await request('PATCH',{settings:{showreelPreview:'https://media.example.test/own-reel.mp4'}})).status,200);
@@ -222,7 +222,7 @@ assert.equal(instagramPreview.props.showreel.previewClip,undefined);
 const linkedinPreview=await playbackPreview('linkedin');
 assert.equal(linkedinPreview.props.showreel.url,'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1');
 const hoverPreview=await playbackPreview('sample');
-assert.equal(hoverPreview.props.showreel.previewClip,'/videos/sample-preview.mp4');
+assert.equal(hoverPreview.props.showreel.previewClip,'/videos/showreel-preview.mp4');
 assert.equal(hoverPreview.props.showreel.demo,true);
 assert.deepEqual((await request()).data.settings,savedPreviewSettings);
 assert.equal((await mod.homePage()).props.playbackPreview,undefined);

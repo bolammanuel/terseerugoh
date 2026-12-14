@@ -75,7 +75,7 @@ export function embedUrl(value: string): string | null {
 
 export function isPreviewClip(value:unknown):value is string {
   if(typeof value!=="string"||value.length>3000)return false;
-  if(value==="/videos/sample-preview.mp4")return true;
+  if(value==="/videos/sample-preview.mp4"||value==="/videos/showreel-preview.mp4")return true;
   try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password&&/\.(mp4|webm)$/i.test(u.pathname);}catch{return false;}
 }
 
