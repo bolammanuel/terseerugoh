@@ -368,3 +368,23 @@
 @media(max-width:359px){.detail-photo-grid{grid-template-columns:1fr}.detail-photo-grid .detail-photo{max-width:280px;justify-self:center}}
 
 .instagram-basic-shell{width:100%;min-width:0}.basic-player-actions{display:flex;justify-content:flex-end;padding:4px 8px;background:#10160f}.basic-player-actions button{display:grid;place-items:center;width:44px;height:44px;color:var(--text);border:1px solid var(--line);border-radius:4px}
+
+/* The mobile disclosure stays mounted so opening, closing and quick reversals stay smooth. */
+.menu-toggle-glyph{position:relative;display:block;width:22px;height:22px}
+.menu-toggle-glyph>span{position:absolute;left:0;top:calc(50% - 1px);width:100%;height:2px;border-radius:2px;background:currentColor;transform:translateY(-4px);transition:transform 300ms cubic-bezier(.22,1,.36,1)}
+.menu-toggle-glyph>span+span{transform:translateY(4px)}
+.menu-toggle[aria-expanded=true] .menu-toggle-glyph>span{transform:rotate(45deg)}
+.menu-toggle[aria-expanded=true] .menu-toggle-glyph>span+span{transform:rotate(-45deg)}
+@media(max-width:800px){
+  .site-header #main-navigation{display:flex;position:absolute;top:100%;left:0;right:0;margin:0;padding:18px 6%;gap:8px;flex-direction:column;align-items:stretch;background:#111311fc;border-bottom:1px solid var(--line);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 30px #00000018;opacity:0;transform:translateY(-12px);visibility:hidden;pointer-events:none;transition:opacity 180ms ease,transform 240ms cubic-bezier(.4,0,.6,1),visibility 0s linear 240ms}
+  .site-header #main-navigation.mobile-open{opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto;transition:opacity 260ms ease,transform 360ms cubic-bezier(.22,1,.36,1),visibility 0s}
+  .site-header #main-navigation>a{display:flex;align-items:center;min-height:48px;padding:10px 0;font-size:16px;text-align:left;opacity:0;transform:translateY(8px);transition:opacity 140ms ease,transform 180ms ease,color 200ms ease}
+  .site-header #main-navigation.mobile-open>a{opacity:1;transform:translateY(0);transition:opacity 240ms ease,transform 320ms cubic-bezier(.22,1,.36,1),color 200ms ease;transition-delay:45ms}
+  .site-header #main-navigation.mobile-open>a:nth-child(2){transition-delay:80ms}
+  .site-header #main-navigation.mobile-open>a:nth-child(3){transition-delay:115ms}
+  .site-header #main-navigation.mobile-open>a:nth-child(4){transition-delay:150ms}
+  .site-header #main-navigation>.nav-contact{padding:12px 16px;justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){
+  .menu-toggle-glyph>span,.site-header #main-navigation,.site-header #main-navigation>a{transition:none!important}
+}

@@ -18,7 +18,7 @@ export function useReveal(key:string|number=""){
 }
 
 export default function PortfolioShell({settings,page,children}:{settings:StudioSettings;page:"home"|"work"|"about"|"contact";children:ReactNode}){
-  const [panel,setPanel]=useState<"about"|"contact"|null>(null),[mobileNav,setMobileNav]=useState(false),[footerVisible,setFooterVisible]=useState(false);
+  const [panel,setPanel]=useState<"about"|"contact"|null>(null),[mobileNav,setMobileNav]=useState(false),[compactNav,setCompactNav]=useState(false),[footerVisible,setFooterVisible]=useState(false);
   const footerRef=useRef<HTMLElement>(null);
   useEffect(()=>{const footer=footerRef.current;if(!footer)return;const observer=new IntersectionObserver(([entry])=>setFooterVisible(entry.isIntersecting),{threshold:0});observer.observe(footer);return()=>observer.disconnect();},[]);
   const socials=[
@@ -29,16 +29,25 @@ export default function PortfolioShell({settings,page,children}:{settings:Studio
   const whatsapp=settings.phone?`https://wa.me/${settings.phone.replace(/\D/g,"")}`:"";
   const menuButton=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
-    if(!mobileNav)return;
     const breakpoint=window.matchMedia("(max-width: 800px)");
-    function resize(){if(!breakpoint.matches)setMobileNav(false);}
+    function resize(){setCompactNav(breakpoint.matches);if(!breakpoint.matches)setMobileNav(false);}
+    resize();breakpoint.addEventListener("change",resize);
+    return()=>breakpoint.removeEventListener("change",resize);
+  },[]);
+  useEffect(()=>{
+    if(!mobileNav)return;
     function key(event:KeyboardEvent){if(event.key==="Escape"){setMobileNav(false);menuButton.current?.focus();}}
-    breakpoint.addEventListener("change",resize);document.addEventListener("keydown",key);
-    return()=>{breakpoint.removeEventListener("change",resize);document.removeEventListener("keydown",key);};
+    document.addEventListener("keydown",key);
+    return()=>document.removeEventListener("keydown",key);
   },[mobileNav]);
+  function openPanel(kind:"about"|"contact"){
+    // Restore focus to the visible menu control when a mobile overlay closes.
+    if(compactNav&&mobileNav)menuButton.current?.focus({preventScroll:true});
+    setMobileNav(false);setPanel(kind);
+  }
   return <div id="top" tabIndex={-1}>
     <a className="skip-link" href="#main-content" onClick={()=>document.getElementById("main-content")?.focus()}>Skip to content</a>
-    <header className="site-header"><a className="wordmark" href="/" aria-label={`${settings.name} home`}>{settings.name}</a><div className="header-discipline">{settings.tagline}</div><nav id="main-navigation" className={mobileNav?"mobile-open":""} aria-label="Main navigation"><a href="/" className={page==="home"?"active":""} aria-current={page==="home"?"page":undefined}>Home</a><a href="/work" className={page==="work"?"active":""} aria-current={page==="work"?"page":undefined}>The work</a><a href="/behind-the-lens" aria-current={page==="about"?"page":undefined} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();setPanel("about");setMobileNav(false);}}}>Behind the lens</a><a href="/contact" className="nav-contact" aria-current={page==="contact"?"page":undefined} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();setPanel("contact");setMobileNav(false);}}}>Contact <span className="contact-dot"/></a></nav><button ref={menuButton} aria-controls="main-navigation" className="menu-toggle icon-button" onClick={()=>setMobileNav(!mobileNav)} aria-expanded={mobileNav} aria-label={mobileNav?"Close navigation":"Open navigation"}>{mobileNav?<X/>:<span className="hamburger"/>}</button></header>
+    <header className="site-header"><a className="wordmark" href="/" aria-label={`${settings.name} home`}>{settings.name}</a><div className="header-discipline">{settings.tagline}</div><nav id="main-navigation" className={mobileNav?"mobile-open":""} aria-label="Main navigation" inert={compactNav&&!mobileNav} aria-hidden={compactNav&&!mobileNav?true:undefined}><a href="/" className={page==="home"?"active":""} aria-current={page==="home"?"page":undefined}>Home</a><a href="/work" className={page==="work"?"active":""} aria-current={page==="work"?"page":undefined}>The work</a><a href="/behind-the-lens" aria-current={page==="about"?"page":undefined} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();openPanel("about");}}}>Behind the lens</a><a href="/contact" className="nav-contact" aria-current={page==="contact"?"page":undefined} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();openPanel("contact");}}}>Contact <span className="contact-dot"/></a></nav><button ref={menuButton} aria-controls="main-navigation" className="menu-toggle icon-button" onClick={()=>setMobileNav(open=>!open)} aria-expanded={mobileNav} aria-label={mobileNav?"Close navigation":"Open navigation"}><span className="menu-toggle-glyph" aria-hidden="true"><span/><span/></span></button></header>
     <main id="main-content" tabIndex={-1}>{children}</main>
     <footer ref={footerRef} className="site-footer"><a href="/" className="wordmark">{settings.name}</a><nav className="footer-links" aria-label="Footer navigation"><a href="/work">Work</a><a href="/contact" onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();setPanel("contact");}}}>Contact</a></nav><p className="footer-copyright">© 2026</p>{socials.length>0&&<nav className="footer-socials" aria-label="Social profiles">{socials.map(social=><a className="footer-social-link" key={social.label} href={social.url} target="_blank" rel="noreferrer" aria-label={social.label} title={social.label}>{social.icon}</a>)}</nav>}</footer>
     {footerVisible&&<a className="back-to-top floating-back-to-top" href="#top" onClick={()=>document.getElementById("top")?.focus({preventScroll:true})} aria-label="Back to top" title="Back to top"><ChevronUp size={24} aria-hidden="true"/></a>}
