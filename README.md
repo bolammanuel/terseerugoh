@@ -1,55 +1,56 @@
-# TerseerUgoh — Photography & Film Portfolio
+# TerseerUgoh — Photography & Film
 
-Portfolio source for DIRECTOR TEE MEDIA, with a private admin for projects, photos, films and studio settings. Includes the client's submitted profile and headshot; other media remains placeholder work pending delivery.
+Portfolio for DIRECTOR TEE MEDIA. React, TypeScript, Vinext and a local Cloudflare D1 database. Client branding, profile and headshot are included; project media is still sample content.
 
-## Run on your laptop
+## First setup on your laptop
 
-Install Git and Node.js 22.13+ (Node.js 24 recommended), then run:
+Install **Node.js 24 LTS** and Git, then open this folder in VS Code.
 
 ```sh
 git clone https://github.com/bolammanuel/terseerugoh.git
 cd terseerugoh
 npm ci
 npm run setup:local
-npm run dev
 ```
 
-Open [localhost:5173](http://localhost:5173). The setup command applies local database migrations and adds the current portfolio content. Rerunning it preserves existing local records. It does not connect to or change the live database.
+Already cloned? Run `git pull --ff-only` from the repository folder, then `npm ci`.
 
-For the local admin, open [the local sign-in page](http://localhost:5173/signin-with-chatgpt?return_to=/admin). The starter simulates sign-in as a development-only owner on localhost. This simulated sign-in is excluded from production builds.
-
-Local database changes are stored in the ignored `.wrangler/state/` folder. Git pushes save source changes; they do not upload local database edits. `data/local-portfolio.json` contains the initial content snapshot used on a fresh setup.
-
-## Check and build
+## Present without internet
 
 ```sh
+npm run present
+```
+
+Open **http://localhost:5173**. Keep the terminal running. The command prepares the local database, builds the offline version and serves it. Run it once while online to finish setup before the meeting; the installed project can then run without internet.
+
+Photos, fonts, navigation, galleries, showreel samples and admin edits work locally. Original social-platform videos and Cloudinary uploads require internet; offline players use clearly marked bundled playback samples. Provider links are preserved.
+
+**Admin:** http://localhost:5173/admin. Your unique local username/password are in `.local/admin-access.txt` after setup. That ignored file and the local database are never committed. There is no ChatGPT sign-in requirement for local review.
+
+## Develop and check
+
+```sh
+npm run dev           # edit with live reload; external video players need internet
+npm run dev:offline   # live reload with the offline playback samples
 npm run typecheck
 npm test
-npm run build
+npm run test:local    # check the built offline app, login, edits and bundled assets
 ```
 
-## Media and admin
+VS Code also has **Portfolio: presentation**, **Portfolio: develop** and **Portfolio: check** tasks. GitHub **Code → Codespaces → Create codespace on main** installs dependencies and prepares the local database; run `npm run present`, then open forwarded port **5173**. Codespaces itself requires internet. Use the laptop clone for a disconnected meeting.
 
-- Manage collections under `/admin`; edit the profile and homepage showreel in studio settings.
-- Photos can use secure image URLs. For direct Cloudinary uploads, copy `.dev.vars.example` to `.dev.vars` and enter the client's Cloudinary credentials. Keep that file out of Git.
-- Films support YouTube, Vimeo, Instagram and LinkedIn's official embed URLs. Availability depends on the provider and the post's privacy settings.
-- Hover previews use a separate direct HTTPS MP4/WebM clip. Social-post links belong in the full-film field. The bundled sample preview is demo footage.
-- Video covers are automatic when the provider supplies a thumbnail, with an optional custom cover. Some providers may not supply thumbnails.
+## Files you will use
 
-## Source and deployment
+| Folder | Purpose |
+|---|---|
+| `app/` | Pages, portfolio components, styles and admin |
+| `lib/` | Portfolio queries, media, authentication and SEO |
+| `public/` | Local images, fonts and sample clips |
+| `data/` | Initial local content snapshot |
+| `db/`, `drizzle/` | Database schema and migrations |
+| `scripts/`, `tests/` | Local setup, presentation and verification |
+| `docs/` | Review, accessibility, SEO and handover notes |
 
-The current hosted review is at [the portfolio preview](https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site). This GitHub repository is a source snapshot; pushing here does not automatically publish that preview.
+See [local review instructions](docs/LOCAL-REVIEW.md) and [handover notes](HANDOVER.md). Media source/licence notes are retained under `public/videos/` and `docs/`.
 
-The current application uses React, Vinext, a Cloudflare Worker and D1, with hosted ChatGPT authentication. It is not a static HTML export. Hosting the complete application on Namecheap shared hosting will require a compatible backend/database and authentication migration; uploading the source files alone is not a production deployment.
-
-The intended domain is `terseerugoh.com`. This repository does not purchase or connect the domain.
-
-After editing locally:
-
-```sh
-git add .
-git commit -m "Update portfolio"
-git push origin main
-```
-
-Runtime state, dependencies, builds and real credentials are excluded by `.gitignore`. The original framework notes are in [docs/SITES-STARTER.md](docs/SITES-STARTER.md).
+The [hosted review](https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site) is separate. Pushing to GitHub does not publish it or sync either database. This repository uses standard `wrangler.jsonc` configuration; the Cloudflare backend still requires adaptation before deployment to Namecheap shared hosting.

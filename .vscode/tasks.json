@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label": "Portfolio: presentation", "type": "shell", "command": "npm run present", "isBackground": true, "problemMatcher": [], "presentation": {"reveal": "always"}},
+    {"label": "Portfolio: develop", "type": "shell", "command": "npm run dev", "isBackground": true, "problemMatcher": [], "presentation": {"reveal": "always"}},
+    {"label": "Portfolio: check", "type": "shell", "command": "npm run typecheck && npm test", "problemMatcher": []}
+  ]
+}

@@ -42,11 +42,10 @@
   ],
   "exclude": [
     "node_modules",
-    "examples",
     "dist",
     ".vinext",
     ".wrangler",
-    ".sites-runtime",
+    ".local",
     "outputs",
     "work"
   ]

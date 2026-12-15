@@ -1,5 +1,7 @@
 # Portfolio admin access
 
+These notes describe the existing hosted review. For the standalone GitHub project and its local password login, follow [LOCAL-REVIEW.md](LOCAL-REVIEW.md).
+
 The client enters the portfolio origin followed by `/admin`, then signs in with a username and password. `/admin/login` always displays the sign-in screen for review. The public navigation does not link to the admin.
 
 ## Initial setup

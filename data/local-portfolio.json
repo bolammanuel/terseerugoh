@@ -13,8 +13,8 @@
     "location": "",
     "showreelEnabled": true,
     "showreelUrl": "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1",
-    "showreelCover": "",
-    "showreelPreview": ""
+    "showreelCover": "/images/conference.jpg",
+    "showreelPreview": "/videos/showreel-preview.mp4"
   },
   "projects": [
     {
@@ -117,16 +117,17 @@
       "cover": "/images/landscape.jpg",
       "images": [
         "/images/landscape.jpg",
-        "https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site/images/conference.jpg",
-        "https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site/images/portrait2.jpg",
-        "https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site/images/event.jpg"
+        "/images/conference.jpg",
+        "/images/portrait2.jpg",
+        "/images/event.jpg"
       ],
       "videos": [
         "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1",
         "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
       ],
       "filmPreviews": {
-        "https://www.youtube.com/watch?v=aqz-KE-bpKQ": "/videos/sample-preview.mp4"
+        "https://www.youtube.com/watch?v=aqz-KE-bpKQ": "/videos/sample-preview.mp4",
+        "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1": "/videos/showreel-preview.mp4"
       },
       "published": true,
       "position": 8,

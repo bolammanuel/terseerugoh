@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import {env} from "cloudflare:workers";
 
 export type ChatGPTUser = {
   userId: string;
@@ -19,6 +20,9 @@ const SIGN_OUT_PATH = "/signout-with-chatgpt";
 const CALLBACK_PATH = "/callback";
 
 export async function getChatGPTUser(): Promise<ChatGPTUser | null> {
+  // Standalone/local deployments use password sessions. Only a trusted hosted
+  // identity proxy may explicitly opt into the legacy owner integration.
+  if((env as unknown as Record<string,string>).STUDIO_HOSTED_OWNER_ACCESS!=="true")return null;
   const requestHeaders = await headers();
   const userId = requestHeaders.get(USER_ID_HEADER);
   const email = requestHeaders.get(USER_EMAIL_HEADER);

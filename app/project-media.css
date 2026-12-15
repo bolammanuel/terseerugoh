@@ -26,3 +26,6 @@
 }
 @media(max-width:359px){.project-detail .detail-photo-grid{grid-template-columns:1fr}.project-detail .detail-photo-grid .detail-photo{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.project-media-panel{animation:none}.project-media-switch [role=tab]{transition:none}}
+.offline-film{position:relative;width:100%;height:100%;background:#000}
+.offline-film video{display:block;width:100%;height:100%;object-fit:contain}
+.offline-film>p{position:absolute;top:12px;left:12px;right:12px;pointer-events:none;width:fit-content;padding:5px 9px;background:#111c;color:#fff;font-size:.875rem;border-radius:3px}
