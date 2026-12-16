@@ -1,4 +1,4 @@
-import {projectDisplayTitle} from "./project-titles";
+import {projectDisplayTitle,isCategoryTitle} from "./project-titles";
 import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../app/chatgpt-auth";
 import { demoProjects, defaultSettings, videoDetails, isPreviewClip, type Project, type StudioSettings } from "./portfolio-data";
@@ -92,7 +92,9 @@ export function cleanProject(value:unknown):Project {
   }
   if(v.published===true&&!images.length&&!normalizedVideos.length)throw new HttpError(400,"Add at least one photo or film before publishing.");
   const id=string("id",100,true);if(!/^[a-zA-Z0-9_-]+$/.test(id))throw new HttpError(400,"Invalid project identifier.");
-  return {id,title:string("title",150,true),category:string("category",60,true),description:string("description",5000),location:string("location",120),year:string("year",20),cover:v.cover===undefined||v.cover===""?images[0]||"":imageUrl(v.cover),images,videos:normalizedVideos,filmPreviews,imageDescriptions,filmAccessibility,published:v.published===true,position:Math.max(0,Math.min(10000,Number(v.position)||0)),demo:v.demo===true};
+  const title=string("title",150,true),category=string("category",60,true);
+  if(v.published===true&&isCategoryTitle(title,category))throw new HttpError(400,"Use an event or client name for this project.");
+  return {id,title,category,description:string("description",5000),location:string("location",120),year:string("year",20),cover:v.cover===undefined||v.cover===""?images[0]||"":imageUrl(v.cover),images,videos:normalizedVideos,filmPreviews,imageDescriptions,filmAccessibility,published:v.published===true,position:Math.max(0,Math.min(10000,Number(v.position)||0)),demo:v.demo===true};
 }
 export function cloudinaryConfig(){const e=env as unknown as Record<string,string>;return {connected:!!(e.CLOUDINARY_CLOUD_NAME&&e.CLOUDINARY_API_KEY&&e.CLOUDINARY_API_SECRET),cloudName:e.CLOUDINARY_CLOUD_NAME,apiKey:e.CLOUDINARY_API_KEY,apiSecret:e.CLOUDINARY_API_SECRET};}
 export function errorResponse(e:unknown){return Response.json({error:e instanceof HttpError?e.message:"Unable to save the change. Please try again."},{status:e instanceof HttpError?e.status:500});}

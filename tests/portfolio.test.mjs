@@ -346,5 +346,16 @@ globalThis.__portfolioTest.user=owner;
 assert.equal((await request('DELETE',null,'?id=drive-film-check')).status,200);
 console.log('PASS: Drive embed/share-link validation, resource keys, automatic covers, draft privacy, video-only publication and optional project year.');
 
+// Future projects need individual names; drafts can keep a temporary category label.
+for(const [index,category] of ['Conferences','Summits','Documentaries','Weddings','Concerts','Portraits','Custom category'].entries()){
+ const future={...p,id:`future-title-${index}`,category,title:` ${category.toUpperCase()}. `,published:false};
+ assert.equal((await request('POST',{project:future})).status,200);
+ const rejected=await request('POST',{project:{...future,published:true}});
+ assert.equal(rejected.status,400);assert.equal(rejected.data.error,'Use an event or client name for this project.');
+ assert.equal((await request('POST',{project:{...future,title:`Client event ${index}`,published:true}})).status,200);
+ assert.equal((await request('DELETE',null,`?id=${future.id}`)).status,200);
+}
+console.log('PASS: event names are required for publication across all current and future categories; draft labels and custom project titles remain editable.');
+
 sqlite.close();
 delete globalThis.__portfolioTest;
