@@ -14,8 +14,8 @@ export default function VideoModal({url,title,demo,onClose,instagramFallback=fal
   function close(){if(closingRef.current)return;closingRef.current=true;setClosing(true);timer.current=setTimeout(()=>onCloseRef.current(),window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:240);}
   useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);
   if(!media)return null;
-  return <AccessibleDialog className="cinema-backdrop" labelledBy="cinema-title" state={closing?"closing":"open"} onRequestClose={close} closeOnBackdrop>
-    <div className={`cinema-dialog ${media.provider==="instagram"?"cinema-social":""}`}>
+  return <AccessibleDialog className={`cinema-backdrop${media.provider==="drive"?" cinema-backdrop-drive":""}`} labelledBy="cinema-title" state={closing?"closing":"open"} onRequestClose={close} closeOnBackdrop>
+    <div className={`cinema-dialog ${media.provider==="instagram"?"cinema-social":media.provider==="drive"?"cinema-drive":""}`}>
       <div className="cinema-top"><h2 id="cinema-title">{filmTitle}</h2><button onClick={close} className="cinema-close" aria-label="Close film"><X size={22} aria-hidden="true"/></button></div>
       <div className="cinema-screen"><VideoEmbed key={playUrl} url={playUrl} title={filmTitle} autoplay instagramFallback={instagramFallback}/></div>
       {accessibility.audioDescriptionUrl&&<button type="button" className="audio-description-control" aria-pressed={described} onClick={()=>setDescribed(!described)}>{described?"Original version":"Audio-described version"}</button>}

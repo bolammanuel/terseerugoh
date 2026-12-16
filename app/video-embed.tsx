@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from "react";
 import {RotateCw} from "lucide-react";
 import {videoDetails,instagramEmbedUrl} from "../lib/portfolio-data";
 import {offlinePresentation,offlineFilm} from "../lib/presentation";
@@ -17,6 +17,21 @@ function loadInstagram(){
     document.head.appendChild(script);
   });
   return instagramScript;
+}
+
+function DrivePlayer({children}:{children:ReactNode}){
+  const frame=useRef<HTMLDivElement>(null),[scale,setScale]=useState(1);
+  useEffect(()=>{
+    if(!frame.current)return;
+    // Drive also enforces a 320px inner width. Scale its whole viewport on
+    // smaller cards/screens so neither edge of the film is hidden.
+    const observer=new ResizeObserver(entries=>{
+      const width=entries[0]?.contentRect.width;
+      if(width)setScale(Math.min(1,width/320));
+    });
+    observer.observe(frame.current);return()=>observer.disconnect();
+  },[]);
+  return <div ref={frame} className="drive-video-embed" style={{"--drive-player-scale":scale} as CSSProperties}>{children}</div>;
 }
 
 export default function VideoEmbed({url,title,autoplay=false,instagramFallback=false,immediate=false}:{url:string;title:string;autoplay?:boolean;instagramFallback?:boolean;immediate?:boolean}){
@@ -48,5 +63,8 @@ export default function VideoEmbed({url,title,autoplay=false,instagramFallback=f
     {failed?<div className="embed-failure" role="alert"><p>Instagram is unavailable in this browser right now.</p><button type="button" onClick={retry}>Retry player</button></div>:basic?<div className="instagram-basic-shell"><div className="basic-player-actions"><button type="button" onClick={retry} aria-label="Retry Instagram player" title="Retry player"><RotateCw size={18}/></button></div><iframe key={`${media.url}-${attempt}`} className="instagram-media instagram-basic-player" title={`${title} — Instagram video`} src={instagramEmbedUrl(media.url)!} height={basicHeight} width="100%" loading="eager" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" onError={()=>setFailed(true)}/></div>:visible?<blockquote key={`${media.url}-${attempt}`} className="instagram-media" data-instgrm-permalink={media.url} data-instgrm-version="14"><p className="embed-status" role="status">Loading Instagram…</p></blockquote>:<p className="embed-status" role="status">Loading player…</p>}
   </div>;
   const source=media.src!+(autoplay&&!["linkedin","drive"].includes(media.provider)?`${media.src!.includes("?")?"&":"?"}autoplay=1`:"");
-  return <iframe title={title} src={source} loading={autoplay||immediate?"eager":"lazy"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>;
+  const player=<iframe title={title} src={source} loading={autoplay||immediate?"eager":"lazy"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>;
+  // Drive's inner player has a 300px minimum height. A shorter outer iframe
+  // clips its picture and controls instead of scaling the complete player.
+  return media.provider==="drive"?<DrivePlayer>{player}</DrivePlayer>:player;
 }
