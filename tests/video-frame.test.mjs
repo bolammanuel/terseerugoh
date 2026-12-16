@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-const built=await build({stdin:{contents:"export * from './lib/video-frame'; export * from './lib/project-titles';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
-const {driveFrame,knownVideoAspect,driveAspectThumbnail,projectDisplayTitle}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
+const built=await build({stdin:{contents:"export * from './lib/video-frame'; export * from './lib/project-titles'; export * from './lib/back-navigation';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const {driveFrame,knownVideoAspect,driveAspectThumbnail,projectDisplayTitle,portfolioReturnPath}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
 const near=(a,b)=>assert.ok(Math.abs(a-b)<.001,`${a} should equal ${b}`);
 for(const aspect of [4/3,16/9,9/16,21/9])for(const width of [258,296,328,533,960,1200]){
   const frame=driveFrame(width,aspect);
@@ -21,4 +21,10 @@ assert.ok(Number.isFinite(driveFrame(0,NaN).scale));
 assert.equal(projectDisplayTitle({id:'aminu-wedding-film',title:'Aminu Post'}),'Aminu’s Wedding');
 assert.equal(projectDisplayTitle({id:'aminu-wedding-film',title:'A client-approved title'}),'A client-approved title');
 assert.equal(projectDisplayTitle({id:'another-project',title:'Aminu Post'}),'Aminu Post');
+const origin='https://portfolio.example.com',fallback='/work';
+assert.equal(portfolioReturnPath(origin+'/work?category=Conferences&page=2#selected-work',origin,fallback),'/work?category=Conferences&page=2#selected-work');
+assert.equal(portfolioReturnPath(origin+'/work/event-1/films/2',origin,fallback),'/work/event-1/films/2');
+assert.equal(portfolioReturnPath(origin+'/',origin,fallback),'/');
+for(const source of ['',origin+'/admin',origin+'/api/studio','https://evil.example/work','javascript:alert(1)'])assert.equal(portfolioReturnPath(source,origin,fallback),fallback);
 console.log('PASS: native film proportions, complete Drive viewports at mobile and desktop widths, safe automatic aspect lookup, and preserved custom project titles.');
+console.log('PASS: return links preserve portfolio filters and pagination without linking back to external sites or admin routes.');

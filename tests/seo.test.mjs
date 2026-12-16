@@ -90,6 +90,12 @@ const about=mod.renderToStaticMarkup(mod.createElement(mod.ProfilePage,{settings
 assert.match(about,/<h1>About\.<\/h1>/);assert.ok(!about.includes('Abuja'));assert.match(about,/A photographer and cinematographer\./);
 const detail=mod.renderToStaticMarkup(mod.createElement(mod.ProjectDetail,{project,settings,related:[]}));
 assert.match(detail,/href="\/work\/real-conference\/films\/1"/);assert.match(detail,/alt="Client conference/);assert.match(detail,/hidden=""/);
+assert.match(detail,/aria-label="Back to projects"/);
+assert.match(detail,/aria-label="Enter fullscreen"/);
+assert.match(detail,/<iframe[^>]*src="https:\/\/www.youtube-nocookie.com\/embed\//);
+assert.match(detail,/allow="[^"]*fullscreen[^"]*"/);
+assert.doesNotMatch(detail,/event-film-play|cinema-backdrop|autoplay=1/);
+assert.match(rendered,/aria-label="Back to project"/);
 for(const [index,category] of ['Conferences','Summits','Documentaries','Weddings','Concerts','Portraits','Future category'].entries()){
  const future={...project,id:`future-layout-${index}`,title:`Client event ${index}`,category,location:'',year:''};
  const page=mod.renderToStaticMarkup(mod.createElement(mod.ProjectDetail,{project:future,settings,related:[]}));
@@ -99,9 +105,13 @@ for(const [index,category] of ['Conferences','Summits','Documentaries','Weddings
  assert.doesNotMatch(heading,/eyebrow|project-byline/);
  assert.doesNotMatch(page,/class="back-to-work"/);
  assert.match(page,new RegExp(`/work/${future.id}/films/1`));
+ assert.match(page,/aria-label="Back to projects"/);
+ assert.match(page,/aria-label="Enter fullscreen"/);
+ assert.doesNotMatch(page,/event-film-play|cinema-backdrop/);
 }
 assert.doesNotMatch(rendered,/class="back-to-work"/);
 console.log('PASS: concise project headings and film navigation are shared by every current category and newly added categories.');
+console.log('PASS: project films render the provider player directly with icon navigation, explicit fullscreen permission and no duplicate poster play step.');
 await assert.rejects(()=>mod.FilmPage({params:Promise.resolve({id:project.id,number:'999'})}),/Not found/);
 await assert.rejects(()=>mod.FilmPage({params:Promise.resolve({id:'private-draft',number:'1'})}),/Not found/);
 const ctx={props:{}};
