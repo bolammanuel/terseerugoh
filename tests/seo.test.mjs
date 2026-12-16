@@ -19,6 +19,7 @@ export {generateMetadata as projectMetadataRoute} from './app/work/[id]/page.tsx
 export {default as FilmPage,generateMetadata as filmMetadataRoute} from './app/work/[id]/films/[number]/page.tsx';
 export {default as ProfilePage} from './app/profile-page.tsx';
 export {default as ProjectDetail} from './app/work/[id]/project-detail.tsx';
+export {default as VideoModal} from './app/video-modal.tsx';
 export {default as worker} from './worker/index.ts';
 export {renderToStaticMarkup} from 'react-dom/server';
 export {createElement} from 'react';
@@ -110,6 +111,25 @@ for(const [index,category] of ['Conferences','Summits','Documentaries','Weddings
  assert.doesNotMatch(page,/event-film-play|cinema-backdrop/);
 }
 assert.doesNotMatch(rendered,/class="back-to-work"/);
+// Source proportions must not change the landscape player frame or rewrite the film.
+for(const supplied of JSON.parse(readFileSync('data/client-drive-videos.json','utf8'))){
+ const url=`https://drive.google.com/file/d/${supplied.fileId}/preview`;
+ const p={...project,id:supplied.id,title:supplied.title,category:supplied.category,cover:'',images:[],videos:[url],filmAccessibility:{}};
+ insert(p);
+ const surfaces=[
+  mod.renderToStaticMarkup(mod.createElement(mod.ProjectDetail,{project:p,settings,related:[]})),
+  mod.renderToStaticMarkup(await mod.FilmPage({params:Promise.resolve({id:p.id,number:'1'})})),
+  mod.renderToStaticMarkup(mod.createElement(mod.VideoModal,{url,title:p.title,demo:false,onClose:()=>{}})),
+ ];
+ for(const html of surfaces){
+  const aspects=Array.from(html.matchAll(/--film-aspect:([^;\"]+)/g),match=>Number(match[1]));
+  assert.ok(aspects.length>0,p.id);
+  assert.ok(aspects.every(aspect=>Math.abs(aspect-16/9)<.000001),`${p.id} must use a landscape frame on every surface`);
+  assert.ok(html.includes(`src="${url}"`),`${p.id} must retain the original provider source`);
+  assert.doesNotMatch(html,/event-film-play/);
+ }
+}
+console.log('PASS: all four supplied films use 16:9 project, watch and modal frames while preserving their original Drive sources.');
 console.log('PASS: concise project headings and film navigation are shared by every current category and newly added categories.');
 console.log('PASS: project films render the provider player directly with icon navigation, explicit fullscreen permission and no duplicate poster play step.');
 await assert.rejects(()=>mod.FilmPage({params:Promise.resolve({id:project.id,number:'999'})}),/Not found/);

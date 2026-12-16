@@ -4,13 +4,14 @@ import {Maximize2,Minimize2,FileVideo2} from "lucide-react";
 import {videoDetails} from "../lib/portfolio-data";
 import type {FilmAccessibility} from "../lib/media-accessibility";
 import VideoEmbed from "./video-embed";
-import {useVideoAspect} from "./use-video-aspect";
+import {DEFAULT_VIDEO_ASPECT} from "../lib/video-frame";
 
 export default function FilmPlayer({url,title,watchHref,immediate=false,accessibility={}}:{url:string;title:string;watchHref?:string;immediate?:boolean;accessibility?:FilmAccessibility}){
   const host=useRef<HTMLDivElement>(null),stage=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null);
   const [fullscreen,setFullscreen]=useState(false),[expanded,setExpanded]=useState(false),[described,setDescribed]=useState(false);
   const playUrl=described&&accessibility.audioDescriptionUrl?accessibility.audioDescriptionUrl:url;
-  const filmTitle=accessibility.title||title,aspect=useVideoAspect(playUrl);
+  // Keep the player landscape. The provider fits the original film inside it.
+  const filmTitle=accessibility.title||title,aspect=DEFAULT_VIDEO_ASPECT;
   const provider=videoDetails(playUrl)?.provider;
   useEffect(()=>{
     let wasFullscreen=false;

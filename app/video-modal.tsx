@@ -5,13 +5,13 @@ import {videoDetails} from "../lib/portfolio-data";
 import type {FilmAccessibility} from "../lib/media-accessibility";
 import AccessibleDialog from "./accessible-dialog";
 import VideoEmbed from "./video-embed";
-import {useVideoAspect} from "./use-video-aspect";
+import {DEFAULT_VIDEO_ASPECT} from "../lib/video-frame";
 export default function VideoModal({url,title,demo,onClose,instagramFallback=false,accessibility={}}:{url:string;title:string;demo:boolean;onClose:()=>void;instagramFallback?:boolean;accessibility?:FilmAccessibility}){
   const [closing,setClosing]=useState(false),[described,setDescribed]=useState(false);
   const onCloseRef=useRef(onClose),timer=useRef<ReturnType<typeof setTimeout>|null>(null),closingRef=useRef(false);
   onCloseRef.current=onClose;
   const playUrl=described&&accessibility.audioDescriptionUrl?accessibility.audioDescriptionUrl:url;
-  const aspect=useVideoAspect(playUrl);
+  const aspect=DEFAULT_VIDEO_ASPECT;
   const media=videoDetails(playUrl),filmTitle=accessibility.title||title;
   function close(){if(closingRef.current)return;closingRef.current=true;setClosing(true);timer.current=setTimeout(()=>onCloseRef.current(),window.matchMedia("(prefers-reduced-motion: reduce)").matches?0:240);}
   useEffect(()=>()=>{if(timer.current)clearTimeout(timer.current);},[]);

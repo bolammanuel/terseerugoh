@@ -1,5 +1,5 @@
 "use client";
-import {useRef,useState,type CSSProperties,type KeyboardEvent} from "react";
+import {useRef,useState,type KeyboardEvent} from "react";
 import {Plus,Film,Images} from "lucide-react";
 import {optimizedImage,type Project,type ProjectCardData,type StudioSettings} from "../../../lib/portfolio-data";
 import PortfolioShell,{useReveal} from "../../portfolio-shell";
@@ -10,13 +10,11 @@ import ProjectViewer from "../../project-viewer";
 
 import {photoDescription} from "../../../lib/media-accessibility";
 import {filmPath,filmTitle} from "../../../lib/seo";
-import {useVideoAspect} from "../../use-video-aspect";
 
 type ProjectMedia="films"|"photos";
 
 function ProjectFilm({project,url,index}:{project:Project;url:string;index:number}){
-  const aspect=useVideoAspect(url);
-  return <div className="project-film-item" style={{"--film-aspect":aspect} as CSSProperties}><FilmPlayer url={url} title={filmTitle(project,index)} watchHref={filmPath(project.id,index+1)} immediate={index===0} accessibility={project.filmAccessibility?.[url]}/></div>;
+  return <div className="project-film-item"><FilmPlayer url={url} title={filmTitle(project,index)} watchHref={filmPath(project.id,index+1)} immediate={index===0} accessibility={project.filmAccessibility?.[url]}/></div>;
 }
 
 export default function ProjectDetail({project,related,settings}:{project:Project;related:ProjectCardData[];settings:StudioSettings}){

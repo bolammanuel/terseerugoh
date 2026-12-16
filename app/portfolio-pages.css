@@ -14,7 +14,7 @@
 .showreel-intro h2{font-family:var(--serif);font-size:70px;line-height:1.03;font-weight:400;letter-spacing:-1.5px;margin-top:15px}
 .showreel-intro h2 em{font-weight:400;color:var(--gold)}
 .showreel-intro p{font-size:16px;color:var(--muted);line-height:1.9;padding-bottom:6px}
-.showreel-cover{display:block;position:relative;width:100%;aspect-ratio:16/8.3;overflow:hidden;border-radius:6px;padding:0;background:#1b2119;text-align:left}
+.showreel-cover{display:block;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;padding:0;background:#1b2119;text-align:left}
 .showreel-cover>img{width:100%;height:100%;object-fit:cover;filter:saturate(.55) brightness(.8);transition:transform 900ms cubic-bezier(.2,.7,.25,1),filter 600ms}
 .showreel-cover:hover>img{transform:scale(1.025);filter:saturate(.75) brightness(.9)}
 .showreel-shade{position:absolute;inset:0;background:linear-gradient(0deg,#071007b8,transparent 55%)}
@@ -85,7 +85,7 @@
 .homepage-showreel-toggle input{accent-color:var(--gold);width:18px;height:18px;flex-shrink:0}
 .studio-homepage-controls p{font-size:14px;line-height:1.8;color:var(--muted)}
 @media(max-width:1100px){.site-header{gap:23px}.site-header nav{gap:21px}.site-header .header-discipline{padding-left:16px;max-width:115px}.showreel-intro h2{font-size:62px}.project-heading h1{font-size:72px}.project-caption h3{font-size:34px}}
-@media(max-width:900px){.site-header .header-discipline{display:none}.project-heading h1{font-size:65px}.work-index .work-intro h1{font-size:72px}.work-pagination{align-items:flex-start;flex-direction:column}.showreel-cover{aspect-ratio:16/10}}
+@media(max-width:900px){.site-header .header-discipline{display:none}.project-heading h1{font-size:65px}.work-index .work-intro h1{font-size:72px}.work-pagination{align-items:flex-start;flex-direction:column}.showreel-cover{aspect-ratio:16/9}}
 @media(max-width:760px){.site-header nav{gap:18px}.home-showreel{padding-top:52px}.showreel-intro{gap:22px;align-items:flex-start;flex-direction:column;margin-bottom:23px}.showreel-intro h2{font-size:53px}.showreel-intro h2 br{display:none}.showreel-intro h2 em{margin-left:8px}.showreel-intro p{font-size:16px}.showreel-play{width:72px;height:72px}.showreel-label{bottom:20px;left:20px;font-size:16px}.showreel-format{display:none}.showreel-demo{font-size:12px}.home-selected .project-grid{margin-top:28px}.all-work-link{margin-top:48px}.work-index{padding-top:50px}.work-index .work-intro h1{font-size:62px}.work-index .work-intro{gap:22px}.work-index .filter-bar{align-items:flex-start;flex-direction:column}.filters a{font-size:14px;padding:7px 13px}.catalog-total{font-size:13px}.project-under{font-size:13px}.project-category{font-size:12px}.project-caption>span:first-child{font-size:13px}.project-caption h3{font-size:35px}.work-pagination{margin-top:45px;font-size:14px;gap:15px}.work-pagination>div{flex-wrap:wrap;gap:20px}.project-detail{padding:30px 6.2% 0}.project-heading{padding:42px 0 31px}.project-heading h1{font-size:57px;margin:15px 0 22px}.project-byline{font-size:13px;gap:8px 17px}.project-story{display:block;margin:28px auto 40px;padding:25px 0}.project-story>p{margin-top:13px;font-size:16px}.detail-section-heading h2{font-size:42px}.detail-section-heading>span{font-size:13px}.detail-photo-grid{gap:15px}.detail-photo{aspect-ratio:3/4}.detail-photo:first-child,.detail-photo:last-child:nth-child(even){aspect-ratio:4/3}.detail-photo>span{bottom:12px;right:12px;width:35px;height:35px}.more-work{padding-top:65px;padding-bottom:0}.more-work .work-intro{align-items:flex-start;gap:20px}.cinema-backdrop{padding:16px}.cinema-demo{font-size:12px;max-width:300px;margin:13px auto 0}.cinema-top{font-size:14px}.cinema-close{font-size:14px}.cinema-dialog{width:100%}.cinema-screen{max-height:calc(100dvh - 160px)}.studio-homepage-controls{padding:20px}.site-footer .concept-note{font-size:12px}.portfolio-not-found h1{font-size:51px}}
 @media(prefers-reduced-motion:reduce){.cinema-backdrop,.cinema-dialog{animation:none!important}.showreel-cover>img,.showreel-play,.detail-photo img{transition:none!important}}
 
@@ -131,7 +131,7 @@
   .work-index .filter-bar{align-items:flex-start;flex-direction:column;gap:15px}
   .filters{max-width:100%;gap:5px}
   .filters a{padding:9px 13px}
-  .showreel-cover{aspect-ratio:16/10}
+  .showreel-cover{aspect-ratio:16/9}
   .site-footer{gap:20px}
   .footer-links{gap:14px 24px;max-width:100%;flex-wrap:wrap}
   .studio-app input:not([type=checkbox]),.studio-app textarea,.studio-app select{font-size:16px!important}
