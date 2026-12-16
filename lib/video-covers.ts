@@ -20,7 +20,11 @@ export function safeVideoThumbnail(value:unknown,provider:VideoDetails["provider
   if(typeof value!=="string"||value.length>5000)return null;
   try{
     const u=new URL(decodeEntities(value));if(u.protocol!=="https:"||u.username||u.password||u.port)return null;
-    const domain={youtube:["ytimg.com"],vimeo:["vimeocdn.com"],instagram:["cdninstagram.com","fbcdn.net"],linkedin:["licdn.com"]}[provider];
+    if(provider==="drive"&&u.hostname==="drive.google.com"){
+      const id=u.searchParams.get("id");
+      return u.pathname==="/thumbnail"&&id&&/^[a-zA-Z0-9_-]{10,120}$/.test(id)?u.href:null;
+    }
+    const domain={youtube:["ytimg.com"],vimeo:["vimeocdn.com"],instagram:["cdninstagram.com","fbcdn.net"],linkedin:["licdn.com"],drive:["googleusercontent.com"]}[provider];
     return domain.some(host=>u.hostname===host||u.hostname.endsWith(`.${host}`))?u.href:null;
   }catch{return null;}
 }
@@ -43,6 +47,10 @@ async function boundedText(response:Response){
 // Only official, fixed provider endpoints are fetched. No video files are downloaded.
 export async function fetchVideoThumbnail(value:string,fetcher:typeof fetch=fetch):Promise<string|null>{
   const media=videoDetails(value);if(!media)return null;
+  if(media.provider==="drive"){
+    const source=new URL(media.src!),id=source.pathname.split("/")[3],key=source.searchParams.get("resourcekey");
+    return safeVideoThumbnail(`https://drive.google.com/thumbnail?id=${id}&sz=w1200${key?`&resourcekey=${encodeURIComponent(key)}`:""}`,"drive");
+  }
   if(media.provider==="youtube"){
     const id=new URL(media.src!).pathname.split("/").at(-1);
     return safeVideoThumbnail(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,"youtube");

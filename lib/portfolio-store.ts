@@ -62,7 +62,7 @@ export function cleanProject(value:unknown):Project {
   const images=Array.isArray(v.images)?v.images.map(imageUrl):[];
   const videos=Array.isArray(v.videos)?v.videos.map(String).map(s=>s.trim()).filter(Boolean):[];
   if(images.length>300||videos.length>20)throw new HttpError(400,"Use up to 300 photos and 20 films per project.");
-  if(videos.some(s=>!videoDetails(s)))throw new HttpError(400,"Use a YouTube, Vimeo or Instagram link, or LinkedIn’s official video embed code.");
+  if(videos.some(s=>!videoDetails(s)))throw new HttpError(400,"Use a YouTube, Vimeo, Google Drive or Instagram link, or an official video embed code.");
   const normalizedVideos=videos.map(s=>videoDetails(s)!.url);
   const imageDescriptions:Record<string,string>={},filmAccessibility:Record<string,FilmAccessibility>={};
   for(const key of ["imageDescriptions","filmAccessibility"] as const){
@@ -91,7 +91,7 @@ export function cleanProject(value:unknown):Project {
   }
   if(v.published===true&&!images.length&&!normalizedVideos.length)throw new HttpError(400,"Add at least one photo or film before publishing.");
   const id=string("id",100,true);if(!/^[a-zA-Z0-9_-]+$/.test(id))throw new HttpError(400,"Invalid project identifier.");
-  return {id,title:string("title",150,true),category:string("category",60,true),description:string("description",5000),location:string("location",120),year:string("year",20,true),cover:v.cover===undefined||v.cover===""?images[0]||"":imageUrl(v.cover),images,videos:normalizedVideos,filmPreviews,imageDescriptions,filmAccessibility,published:v.published===true,position:Math.max(0,Math.min(10000,Number(v.position)||0)),demo:v.demo===true};
+  return {id,title:string("title",150,true),category:string("category",60,true),description:string("description",5000),location:string("location",120),year:string("year",20),cover:v.cover===undefined||v.cover===""?images[0]||"":imageUrl(v.cover),images,videos:normalizedVideos,filmPreviews,imageDescriptions,filmAccessibility,published:v.published===true,position:Math.max(0,Math.min(10000,Number(v.position)||0)),demo:v.demo===true};
 }
 export function cloudinaryConfig(){const e=env as unknown as Record<string,string>;return {connected:!!(e.CLOUDINARY_CLOUD_NAME&&e.CLOUDINARY_API_KEY&&e.CLOUDINARY_API_SECRET),cloudName:e.CLOUDINARY_CLOUD_NAME,apiKey:e.CLOUDINARY_API_KEY,apiSecret:e.CLOUDINARY_API_SECRET};}
 export function errorResponse(e:unknown){return Response.json({error:e instanceof HttpError?e.message:"Unable to save the change. Please try again."},{status:e instanceof HttpError?e.status:500});}

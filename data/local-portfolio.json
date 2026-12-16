@@ -18,6 +18,82 @@
   },
   "projects": [
     {
+      "id": "asw-recap",
+      "title": "ASW Recap",
+      "category": "Conferences",
+      "year": "",
+      "location": "",
+      "description": "",
+      "cover": "",
+      "images": [],
+      "videos": [
+        "https://drive.google.com/file/d/1FNKju9x8pzJCRCBwt7IWngJhCmtIp1gM/preview"
+      ],
+      "filmPreviews": {},
+      "imageDescriptions": {},
+      "filmAccessibility": {},
+      "published": true,
+      "position": 0,
+      "demo": false
+    },
+    {
+      "id": "payf-2026-highlights",
+      "title": "PAYF 2026 Highlights",
+      "category": "Conferences",
+      "year": "2026",
+      "location": "",
+      "description": "",
+      "cover": "",
+      "images": [],
+      "videos": [
+        "https://drive.google.com/file/d/1H0ZU723TGLEZQ2vZrjhcNVi50BzRVdxj/preview"
+      ],
+      "filmPreviews": {},
+      "imageDescriptions": {},
+      "filmAccessibility": {},
+      "published": true,
+      "position": 1,
+      "demo": false
+    },
+    {
+      "id": "nsitf-film",
+      "title": "NSITF",
+      "category": "Conferences",
+      "year": "",
+      "location": "",
+      "description": "",
+      "cover": "",
+      "images": [],
+      "videos": [
+        "https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview"
+      ],
+      "filmPreviews": {},
+      "imageDescriptions": {},
+      "filmAccessibility": {},
+      "published": true,
+      "position": 2,
+      "demo": false
+    },
+    {
+      "id": "aminu-wedding-film",
+      "title": "Aminu Post",
+      "category": "Weddings",
+      "year": "",
+      "location": "",
+      "description": "",
+      "cover": "",
+      "images": [],
+      "videos": [
+        "https://drive.google.com/file/d/1I5Rfy1oIZW-2n2nLzzyJUekwByIY3dXf/preview"
+      ],
+      "filmPreviews": {},
+      "imageDescriptions": {},
+      "filmAccessibility": {},
+      "published": true,
+      "position": 3,
+      "demo": false
+    },
+    {
       "id": "a-little-closer",
       "title": "A little closer",
       "category": "Weddings",
@@ -33,7 +109,7 @@
       "videos": [],
       "filmPreviews": {},
       "published": true,
-      "position": 6,
+      "position": 10,
       "demo": true
     },
     {
@@ -51,7 +127,7 @@
       "videos": [],
       "filmPreviews": {},
       "published": true,
-      "position": 5,
+      "position": 9,
       "demo": true
     },
     {
@@ -68,7 +144,7 @@
       "videos": [],
       "filmPreviews": {},
       "published": true,
-      "position": 0,
+      "position": 4,
       "demo": true
     },
     {
@@ -86,7 +162,7 @@
       "videos": [],
       "filmPreviews": {},
       "published": true,
-      "position": 2,
+      "position": 6,
       "demo": true
     },
     {
@@ -104,7 +180,7 @@
       "videos": [],
       "filmPreviews": {},
       "published": true,
-      "position": 4,
+      "position": 8,
       "demo": true
     },
     {
@@ -130,7 +206,7 @@
         "https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7444369047179124736?compact=1": "/videos/showreel-preview.mp4"
       },
       "published": true,
-      "position": 8,
+      "position": 12,
       "demo": true
     },
     {
@@ -147,7 +223,7 @@
       "videos": [],
       "filmPreviews": {},
       "published": true,
-      "position": 1,
+      "position": 5,
       "demo": true
     },
     {
@@ -165,7 +241,7 @@
       "videos": [],
       "filmPreviews": {},
       "published": true,
-      "position": 7,
+      "position": 11,
       "demo": true
     },
     {
@@ -184,7 +260,7 @@
       "videos": [],
       "filmPreviews": {},
       "published": true,
-      "position": 3,
+      "position": 7,
       "demo": true
     }
   ]

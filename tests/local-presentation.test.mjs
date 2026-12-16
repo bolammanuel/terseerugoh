@@ -30,7 +30,7 @@ try{
   const hash=`scrypt-v1:${salt.toString('hex')}:${scryptSync(password,salt,32,{N:16384,r:8,p:5,maxmem:32*1024*1024}).toString('hex')}`;
   await db.prepare("INSERT INTO studio_credentials (key,username,password_hash,updated_at) VALUES ('client','test-review',?,?)").bind(hash,Date.now()).run();
   const assets=new Set(['/fonts/manrope.ttf','/fonts/manrope-semibold.ttf','/fonts/cormorant.ttf','/fonts/cormorant-italic.ttf','/videos/showreel-preview.mp4','/videos/sample-preview.mp4']);
-  const paths=['/','/work','/work?page=2','/work?category=Conferences','/work/somewhere-in-between','/work/somewhere-in-between/films/1','/work/somewhere-in-between/films/2','/behind-the-lens','/contact','/admin'];
+  const paths=['/','/work','/work?page=2','/work?category=Conferences','/work/somewhere-in-between','/work/somewhere-in-between/films/1','/work/somewhere-in-between/films/2','/behind-the-lens','/contact','/admin',...seed.projects.filter(p=>p.videos.some(v=>v.includes('drive.google.com'))).flatMap(p=>[`/work/${p.id}`,`/work/${p.id}/films/1`])];
   for(const path of paths){
     const response=await runtime.dispatchFetch(origin+path);assert.equal(response.status,200,path);
     const html=await response.text();assert.match(html,/TerseerUgoh/,path);

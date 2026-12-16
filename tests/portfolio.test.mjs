@@ -318,5 +318,33 @@ assert.equal((await request('DELETE',null,'?id=accessibility-check')).status,200
 console.log('PASS: photo descriptions, transcripts, safe audio-described video links, captions settings, draft privacy, metadata bounds, and showreel accessibility persistence.');
 console.log('PASS: persistence, drafts, publication, project order, profile settings, deletion, ownership, origin restrictions, media validation disconnected uploads, bounded public pagination, 2,400 additional photos, project pages, related work, draft privacy combined category/media filters, optional showreel settings, event isolation, preview persistence/validation, a mixed homepage, owner-only admin page rendering, shuffled homepage selection, reserved video spots, stable hero/showreel, small-catalogue fallbacks, persisted/validated showreel hover clips, exact-source homepage playback previews, preview settings isolation, owner-only preview access, video-only publishing without covers, photo-only publishing, empty draft support, validated Instagram fallback URLs, automatic video cover parsing, provider allowlists, metadata bounds, private draft covers, cached/expiring thumbnails, and independent video-only galleries.');
 
+// Drive URLs and pasted iframes are canonicalised without accepting arbitrary hosts.
+const driveId='1FNKju9x8pzJCRCBwt7IWngJhCmtIp1gM';
+const drive=`https://drive.google.com/file/d/${driveId}/preview`;
+const driveInput=`<iframe src="${drive}" width="640" height="480"></iframe>`;
+assert.deepEqual(mod.videoDetails(driveInput),{provider:'drive',url:drive,src:drive});
+assert.equal(mod.videoDetails(`https://drive.google.com/file/d/${driveId}/view?usp=sharing`).url,drive);
+assert.equal(mod.embedUrl(`https://drive.google.com/open?id=${driveId}`),drive);
+assert.equal(mod.videoDetails(`${drive}?resourcekey=0-test_key&tracking=discard`).src,`${drive}?resourcekey=0-test_key`);
+for(const bad of [`http://drive.google.com/file/d/${driveId}/preview`,`https://drive.google.com.evil.test/file/d/${driveId}/preview`,`https://user:pass@drive.google.com/file/d/${driveId}/preview`,`https://drive.google.com:8443/file/d/${driveId}/preview`,`https://drive.google.com/drive/folders/${driveId}`,`${drive}?resourcekey=https://evil.test`])assert.equal(mod.videoDetails(bad),null);
+const driveCover=`https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
+assert.equal(await mod.fetchVideoThumbnail(drive),driveCover);
+assert.equal(mod.safeVideoThumbnail(`https://lh3.googleusercontent.com/d/${driveId}=w1200`,'drive'),`https://lh3.googleusercontent.com/d/${driveId}=w1200`);
+assert.equal(mod.safeVideoThumbnail('https://drive.google.com/uc?export=download&id='+driveId,'drive'),null);
+assert.equal(mod.safeVideoThumbnail('https://googleusercontent.com.evil.test/image.jpg','drive'),null);
+const driveProject={...p,id:'drive-film-check',title:'Drive conference',category:'Conferences',year:'',cover:'',images:[],videos:[driveInput],filmPreviews:{},published:false,demo:false};
+assert.equal((await request('POST',{project:driveProject})).status,200);
+globalThis.__portfolioTest.user={...owner,userId:'different-owner'};
+assert.equal((await coverRequest(drive)).status,403);
+globalThis.__portfolioTest.user=owner;
+assert.equal((await request('POST',{project:{...driveProject,published:true}})).status,200);
+globalThis.__portfolioTest.user=null;
+const drivePublished=(await mod.readPublicProject('drive-film-check')).project;
+assert.equal(drivePublished.cover,'');assert.deepEqual(drivePublished.images,[]);assert.deepEqual(drivePublished.videos,[drive]);assert.equal(drivePublished.year,'');
+const driveResponse=await coverRequest(drive);assert.equal(driveResponse.status,302);assert.equal(driveResponse.headers.get('location'),driveCover);
+globalThis.__portfolioTest.user=owner;
+assert.equal((await request('DELETE',null,'?id=drive-film-check')).status,200);
+console.log('PASS: Drive embed/share-link validation, resource keys, automatic covers, draft privacy, video-only publication and optional project year.');
+
 sqlite.close();
 delete globalThis.__portfolioTest;

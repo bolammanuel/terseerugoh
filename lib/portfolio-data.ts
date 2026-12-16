@@ -37,12 +37,27 @@ export function normalizeVideoInput(value:string):string {
     ||input.match(/<blockquote\b[^>]*\bdata-instgrm-permalink\s*=\s*["']([^"']+)["']/i)?.[1];
   return (source||input).replace(/&amp;/g,"&");
 }
-export type VideoDetails={provider:"youtube"|"vimeo"|"linkedin"|"instagram";url:string;src:string|null};
+export type VideoDetails={provider:"youtube"|"vimeo"|"linkedin"|"instagram"|"drive";url:string;src:string|null};
+export function driveVideoUrl(value:string):string|null {
+  try{
+    const u=new URL(normalizeVideoInput(value));
+    if(u.protocol!=="https:"||u.hostname!=="drive.google.com"||u.username||u.password||u.port)return null;
+    const id=u.pathname.match(/^\/file\/d\/([a-zA-Z0-9_-]{10,120})(?:\/(?:view|preview|edit))?\/?$/)?.[1]
+      ||(/^\/(?:open|uc)$/.test(u.pathname)?u.searchParams.get("id"):null);
+    if(!id||!/^[a-zA-Z0-9_-]{10,120}$/.test(id))return null;
+    const key=u.searchParams.get("resourcekey");
+    if(key&&!/^[a-zA-Z0-9_-]{1,200}$/.test(key))return null;
+    return `https://drive.google.com/file/d/${id}/preview${key?`?resourcekey=${encodeURIComponent(key)}`:""}`;
+  }catch{return null;}
+}
 export function videoDetails(value:string):VideoDetails|null {
   try {
     const input=normalizeVideoInput(value),u=new URL(input);
     if(u.protocol!=="https:"||u.username||u.password||u.port)return null;
     const host=u.hostname.replace(/^www\./,"");
+    if(host==="drive.google.com"){
+      const src=driveVideoUrl(input);return src?{provider:"drive",url:src,src}:null;
+    }
     if(host==="instagram.com") {
       const match=u.pathname.match(/^\/(p|reel|tv)\/([a-zA-Z0-9_-]{3,100})\/?$/);
       return match?{provider:"instagram",url:`https://www.instagram.com/${match[1]}/${match[2]}/`,src:null}:null;
@@ -56,6 +71,7 @@ export function embedUrl(value: string): string | null {
   try {
     const u = new URL(value); if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
     const host = u.hostname.replace(/^www\./, "");
+    if(host==="drive.google.com")return driveVideoUrl(value);
     if (["youtu.be","youtube.com","youtube-nocookie.com"].includes(host)) {
       const id = host === "youtu.be" ? u.pathname.slice(1).split("/")[0] : u.searchParams.get("v") || u.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1];
       if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) return null;

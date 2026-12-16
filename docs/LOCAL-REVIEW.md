@@ -27,7 +27,7 @@ This resets only the local login, signs out local sessions and writes a new pass
 
 Local data lives in `.wrangler/state/`; stop the server before copying that folder for a local backup. Deleting it deletes your local project/account edits. `data/local-portfolio.json` is only the initial seed. It is not automatically updated by admin edits. Git commits save source files, not the database.
 
-Fresh local content includes the supplied profile/headshot, nine sample projects, four photos and two films in the sample film project. The showreel and hover clips are bundled samples. Media titles, descriptions and originals remain editable in admin. The app has no public admin navigation link.
+Fresh local content includes the supplied profile/headshot, three real conference films and one real wedding film from Drive, plus nine sample projects. The sample film project includes four photos and two films. The showreel and hover clips are bundled samples. Media titles, descriptions and originals remain editable in admin. The app has no public admin navigation link.
 
 ## Commands
 
