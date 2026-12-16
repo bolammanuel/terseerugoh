@@ -36,7 +36,7 @@
 .cinema-drive .cinema-screen{aspect-ratio:16/9}
 .cinema-drive{width:min(1200px,100%,calc((100dvh - 100px)*var(--film-aspect,1.777778)));flex-shrink:0}
 .project-detail .event-film:only-child{max-width:min(960px,calc(60svh * var(--film-aspect,1.777778)))}
-/* Direct provider players have one play action and a separate fullscreen tool. */
+/* Direct provider players keep their own playback and fullscreen controls. */
 .project-back-row{display:flex;align-items:center;min-height:44px}
 .project-back-icon,.film-tool{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;border:1px solid #c5ce9c55;border-radius:50%;background:var(--bg);color:var(--gold)}
 .project-back-icon:hover,.film-tool:hover{background:#c5ce9c12;border-color:var(--gold)}
@@ -50,9 +50,3 @@
 .film-player-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;min-height:44px}
 .film-watch-link{margin-right:auto}
 .film-player[data-provider=instagram] .film-player-screen{aspect-ratio:auto;background:transparent}
-.film-player-stage:fullscreen,.film-player.is-expanded .film-player-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:calc(100dvh - 24px);background:#000}
-.film-player-stage:fullscreen{width:100vw;height:100dvh;padding:12px}
-.film-player-stage:fullscreen .film-player-screen,.film-player-stage:fullscreen .film-player-tools,.film-player.is-expanded .film-player-screen,.film-player.is-expanded .film-player-tools{width:min(100%,calc((100dvh - 84px)*var(--film-aspect,1.777778)));flex:none;margin-top:0}
-.film-player.is-expanded{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;z-index:200;background:#000;padding:12px;overflow:auto;overscroll-behavior:contain}
-.film-player-stage:fullscreen .film-tool,.film-player.is-expanded .film-tool{background:#111;border-color:#b4bd9680}
-.film-player[data-provider=instagram] .film-player-stage:fullscreen .film-player-screen,.film-player.is-expanded[data-provider=instagram] .film-player-screen{max-height:calc(100dvh - 84px);overflow:auto}

@@ -92,7 +92,7 @@ assert.match(about,/<h1>About\.<\/h1>/);assert.ok(!about.includes('Abuja'));asse
 const detail=mod.renderToStaticMarkup(mod.createElement(mod.ProjectDetail,{project,settings,related:[]}));
 assert.match(detail,/href="\/work\/real-conference\/films\/1"/);assert.match(detail,/alt="Client conference/);assert.match(detail,/hidden=""/);
 assert.match(detail,/aria-label="Back to projects"/);
-assert.match(detail,/aria-label="Enter fullscreen"/);
+assert.doesNotMatch(detail,/aria-label="(?:Enter|Exit) fullscreen"|film-fullscreen|is-expanded/);
 assert.match(detail,/<iframe[^>]*src="https:\/\/www.youtube-nocookie.com\/embed\//);
 assert.match(detail,/allow="[^"]*fullscreen[^"]*"/);
 assert.doesNotMatch(detail,/event-film-play|cinema-backdrop|autoplay=1/);
@@ -107,7 +107,7 @@ for(const [index,category] of ['Conferences','Summits','Documentaries','Weddings
  assert.doesNotMatch(page,/class="back-to-work"/);
  assert.match(page,new RegExp(`/work/${future.id}/films/1`));
  assert.match(page,/aria-label="Back to projects"/);
- assert.match(page,/aria-label="Enter fullscreen"/);
+ assert.doesNotMatch(page,/aria-label="(?:Enter|Exit) fullscreen"|film-fullscreen|is-expanded/);
  assert.doesNotMatch(page,/event-film-play|cinema-backdrop/);
 }
 assert.doesNotMatch(rendered,/class="back-to-work"/);
@@ -127,6 +127,8 @@ for(const supplied of JSON.parse(readFileSync('data/client-drive-videos.json','u
   assert.ok(aspects.every(aspect=>Math.abs(aspect-16/9)<.000001),`${p.id} must use a landscape frame on every surface`);
   assert.ok(html.includes(`src="${url}"`),`${p.id} must retain the original provider source`);
   assert.doesNotMatch(html,/event-film-play/);
+  assert.doesNotMatch(html,/aria-label="(?:Enter|Exit) fullscreen"|film-fullscreen|is-expanded/);
+  assert.match(html,/allow="[^"]*fullscreen[^"]*"/);
  }
 }
 console.log('PASS: all four supplied films use 16:9 project, watch and modal frames while preserving their original Drive sources.');
