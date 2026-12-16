@@ -3,6 +3,8 @@ import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from "react
 import {RotateCw} from "lucide-react";
 import {videoDetails,instagramEmbedUrl} from "../lib/portfolio-data";
 import {offlinePresentation,offlineFilm} from "../lib/presentation";
+import {driveFrame} from "../lib/video-frame";
+import {useVideoAspect} from "./use-video-aspect";
 
 type InstagramWindow=Window & {instgrm?:{Embeds:{process:()=>void}}};
 let instagramScript:Promise<void>|null=null;
@@ -19,23 +21,24 @@ function loadInstagram(){
   return instagramScript;
 }
 
-function DrivePlayer({children}:{children:ReactNode}){
+function DrivePlayer({children,aspect}:{children:ReactNode;aspect:number}){
   const frame=useRef<HTMLDivElement>(null),[scale,setScale]=useState(1);
   useEffect(()=>{
     if(!frame.current)return;
-    // Drive also enforces a 320px inner width. Scale its whole viewport on
-    // smaller cards/screens so neither edge of the film is hidden.
+    // Give Drive its minimum 320×300 viewport at the film's own aspect ratio,
+    // then scale the entire viewport. A tall minimum on only one side adds bars.
     const observer=new ResizeObserver(entries=>{
       const width=entries[0]?.contentRect.width;
-      if(width)setScale(Math.min(1,width/320));
+      if(width)setScale(driveFrame(width,aspect).scale);
     });
     observer.observe(frame.current);return()=>observer.disconnect();
-  },[]);
-  return <div ref={frame} className="drive-video-embed" style={{"--drive-player-scale":scale} as CSSProperties}>{children}</div>;
+  },[aspect]);
+  return <div ref={frame} className="drive-video-embed" style={{"--drive-player-scale":scale,"--film-aspect":aspect} as CSSProperties}>{children}</div>;
 }
 
-export default function VideoEmbed({url,title,autoplay=false,instagramFallback=false,immediate=false}:{url:string;title:string;autoplay?:boolean;instagramFallback?:boolean;immediate?:boolean}){
+export default function VideoEmbed({url,title,autoplay=false,instagramFallback=false,immediate=false,aspectRatio}:{url:string;title:string;autoplay?:boolean;instagramFallback?:boolean;immediate?:boolean;aspectRatio?:number}){
   const media=videoDetails(url),container=useRef<HTMLDivElement>(null);
+  const aspect=useVideoAspect(url,aspectRatio);
   const [visible,setVisible]=useState(immediate),[basic,setBasic]=useState(instagramFallback||immediate),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0),[basicHeight,setBasicHeight]=useState(800);
   useEffect(()=>{
     if(offlinePresentation||media?.provider!=="instagram"||!container.current)return;
@@ -66,5 +69,5 @@ export default function VideoEmbed({url,title,autoplay=false,instagramFallback=f
   const player=<iframe title={title} src={source} loading={autoplay||immediate?"eager":"lazy"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>;
   // Drive's inner player has a 300px minimum height. A shorter outer iframe
   // clips its picture and controls instead of scaling the complete player.
-  return media.provider==="drive"?<DrivePlayer>{player}</DrivePlayer>:player;
+  return media.provider==="drive"?<DrivePlayer aspect={aspect}>{player}</DrivePlayer>:player;
 }

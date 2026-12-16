@@ -4,7 +4,7 @@ dialog.a11y-dialog:not([open]){display:none!important}
 dialog.a11y-dialog::backdrop{background:transparent}
 dialog.a11y-dialog.overlay{padding:0}
 .a11y-dialog .cinema-dialog{max-height:calc(100dvh - 48px);overflow-y:auto;overflow-x:hidden;padding:4px;scrollbar-gutter:stable}
-.a11y-dialog .cinema-dialog.cinema-drive{max-height:calc(100dvh - 24px)}
+.a11y-dialog .cinema-dialog.cinema-drive{max-height:calc(100dvh - 24px);padding:0;scrollbar-gutter:auto}
 .cinema-top h2{font:inherit;font-weight:400;overflow-wrap:anywhere}
 .a11y-dialog .confirm-dialog{width:min(460px,100%);max-height:calc(100dvh - 48px);overflow:auto;overflow-wrap:anywhere}
 .a11y-dialog .project-editor{min-width:0;height:100dvh}

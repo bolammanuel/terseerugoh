@@ -24,7 +24,7 @@ export default async function FilmPage({params}:Props){
   const data=await readFilm(params);if(!data)notFound();
   const {project,settings,index}=data,url=project.videos[index],title=filmTitle(project,index),info=project.filmAccessibility?.[url];
   return <PortfolioShell settings={settings} page="work"><StructuredData data={videoGraph(project,index,readSearchConfig())}/>
-    <article className="project-detail film-watch"><a className="back-to-work" href={`/work/${project.id}`}>{project.title}</a>
+    <article className="project-detail film-watch">
       <header className="project-heading"><h1>{title}<span className="gold">.</span></h1>{info?.uploadDate&&<time className="film-upload-date" dateTime={info.uploadDate}>{info.uploadDate}</time>}</header>
       <div className="project-film"><VideoEmbed url={url} title={title} immediate/></div>
       {info?.transcript&&<details className="film-transcript"><summary>Transcript</summary><div>{info.transcript}</div></details>}

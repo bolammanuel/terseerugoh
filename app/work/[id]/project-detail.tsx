@@ -1,5 +1,5 @@
 "use client";
-import {useRef,useState,type KeyboardEvent} from "react";
+import {useRef,useState,type CSSProperties,type KeyboardEvent} from "react";
 import {Plus,Play,Film,Images} from "lucide-react";
 import {optimizedImage,type Project,type ProjectCardData,type StudioSettings} from "../../../lib/portfolio-data";
 import PortfolioShell,{useReveal} from "../../portfolio-shell";
@@ -11,8 +11,19 @@ import ProjectPoster from "../../project-poster";
 
 import {photoDescription} from "../../../lib/media-accessibility";
 import {filmPath} from "../../../lib/seo";
+import {useVideoAspect} from "../../use-video-aspect";
 
 type ProjectMedia="films"|"photos";
+
+function ProjectFilm({project,url,index,onOpen}:{project:Project;url:string;index:number;onOpen:()=>void}){
+  const aspect=useVideoAspect(url);
+  return <a className="event-film project-image" style={{aspectRatio:aspect,"--film-aspect":aspect} as CSSProperties} href={filmPath(project.id,index+1)} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();onOpen();}}} aria-label={`Play ${project.title}${project.videos.length>1?` — film ${index+1}`:""}`}>
+    <ProjectPoster cover={index===0?project.cover:undefined} videoUrl={url} fallbackCover={project.cover} width={1200}/>
+    <HoverPreview src={project.filmPreviews?.[url]}/>
+    <span className="event-film-play"><Play size={25} fill="currentColor"/></span>
+    {project.videos.length>1&&<span className="event-film-number">Film {index+1}</span>}
+  </a>;
+}
 
 export default function ProjectDetail({project,related,settings}:{project:Project;related:ProjectCardData[];settings:StudioSettings}){
   const [photo,setPhoto]=useState<number|null>(null),[film,setFilm]=useState<number|null>(null);
@@ -39,8 +50,7 @@ export default function ProjectDetail({project,related,settings}:{project:Projec
 
   return <PortfolioShell settings={settings} page="work">
     <article className="project-detail">
-      <a className="back-to-work" href={project.category==="Films"?"/work":`/work?category=${encodeURIComponent(project.category)}`}>{project.category==="Films"?"All work":project.category}</a>
-      <header className="project-heading"><span className="eyebrow gold">{project.category}</span><h1>{project.title}<span className="gold">.</span></h1><div className="project-byline"><span>{project.location}</span><span>{project.year}</span></div></header>
+      <header className="project-heading"><h1>{project.title}<span className="gold">.</span></h1>{(project.location||project.year)&&<div className="project-byline">{project.location&&<span>{project.location}</span>}{project.year&&<span>{project.year}</span>}</div>}</header>
       {hasBoth&&<div className="project-media-switch" role="tablist" aria-label="Project media">
         {mediaTypes.map(type=><button key={type} ref={node=>{tabs.current[type]=node;}} type="button" role="tab" id={`${mediaId}-${type}-tab`} aria-controls={`${mediaId}-${type}-panel`} aria-selected={activeMedia===type} tabIndex={activeMedia===type?0:-1} onClick={()=>setActiveMedia(type)} onKeyDown={navigateMedia}>
           {type==="films"?<Film size={17} aria-hidden="true"/>:<Images size={17} aria-hidden="true"/>}
@@ -49,12 +59,7 @@ export default function ProjectDetail({project,related,settings}:{project:Projec
       </div>}
       {hasFilms&&<section className="project-media-panel event-films" id={`${mediaId}-films-panel`} role={hasBoth?"tabpanel":"region"} aria-labelledby={hasBoth?`${mediaId}-films-tab`:undefined} aria-label={hasBoth?undefined:`Films from ${project.title}`} hidden={activeMedia!=="films"} tabIndex={hasBoth?0:undefined}>
         {activeMedia==="films"&&<>
-          <div className="event-film-grid">{project.videos.slice(0,filmLimit).map((url,i)=><a className="event-film project-image" href={filmPath(project.id,i+1)} key={url+i} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();setFilm(i);}}} aria-label={`Play ${project.title}${project.videos.length>1?` — film ${i+1}`:""}`}>
-            <ProjectPoster cover={i===0?project.cover:undefined} videoUrl={url} fallbackCover={project.cover} width={1200}/>
-            <HoverPreview src={project.filmPreviews?.[url]}/>
-            <span className="event-film-play"><Play size={25} fill="currentColor"/></span>
-            {project.videos.length>1&&<span className="event-film-number">Film {i+1}</span>}
-          </a>)}</div>
+          <div className="event-film-grid">{project.videos.slice(0,filmLimit).map((url,i)=><ProjectFilm key={url+i} project={project} url={url} index={i} onOpen={()=>setFilm(i)}/>)}</div>
           {project.videos.length>filmLimit&&<div className="detail-load-more"><button className="contact-button" onClick={()=>setFilmLimit(n=>n+3)}>More films</button></div>}
         </>}
       </section>}

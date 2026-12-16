@@ -1,3 +1,4 @@
+import {projectDisplayTitle} from "./project-titles";
 import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../app/chatgpt-auth";
 import { demoProjects, defaultSettings, videoDetails, isPreviewClip, type Project, type StudioSettings } from "./portfolio-data";
@@ -6,7 +7,7 @@ import {db,HttpError,checkStudioOrigin} from "./studio-security";
 import {readStudioSession} from "./studio-session";
 export {db,HttpError} from "./studio-security";
 type Row = {id:string;title:string;category:string;description:string;location:string;year:string;cover:string;images:string;videos:string;film_previews:string;accessibility:string;published:number;position:number;demo:number};
-function fromRow(row:Row):Project {const {film_previews,accessibility,...fields}=row;return {...fields,...JSON.parse(accessibility||"{}"),images:JSON.parse(row.images),videos:JSON.parse(row.videos),filmPreviews:JSON.parse(film_previews||"{}"),published:!!row.published,demo:!!row.demo};}
+function fromRow(row:Row):Project {const {film_previews,accessibility,...fields}=row;return {...fields,...JSON.parse(accessibility||"{}"),title:projectDisplayTitle(row),images:JSON.parse(row.images),videos:JSON.parse(row.videos),filmPreviews:JSON.parse(film_previews||"{}"),published:!!row.published,demo:!!row.demo};}
 export async function readPortfolio(includeDrafts=false) {
   if(!env.DB) return {projects:demoProjects,settings:defaultSettings,initialized:false};
   const s=await db().prepare("SELECT key,value FROM studio_settings").all<{key:string;value:string}>();

@@ -1,6 +1,42 @@
 [
-  {"id":"asw-recap","title":"ASW Recap","category":"Conferences","year":"","fileId":"1FNKju9x8pzJCRCBwt7IWngJhCmtIp1gM","poster":"/images/asw-recap-poster.jpg"},
-  {"id":"payf-2026-highlights","title":"PAYF 2026 Highlights","category":"Conferences","year":"2026","fileId":"1H0ZU723TGLEZQ2vZrjhcNVi50BzRVdxj","poster":"/images/payf-2026-poster.jpg"},
-  {"id":"nsitf-film","title":"NSITF","category":"Conferences","year":"","fileId":"1WJTfqthdODitWq-KYQcjqjLSK_pf978f","poster":"/images/nsitf-poster.jpg"},
-  {"id":"aminu-wedding-film","title":"Aminu Post","category":"Weddings","year":"","fileId":"1I5Rfy1oIZW-2n2nLzzyJUekwByIY3dXf","poster":"/images/aminu-wedding-poster.jpg"}
+  {
+    "id": "asw-recap",
+    "title": "ASW Recap",
+    "category": "Conferences",
+    "year": "",
+    "fileId": "1FNKju9x8pzJCRCBwt7IWngJhCmtIp1gM",
+    "poster": "/images/asw-recap-poster.jpg",
+    "aspectWidth": 4,
+    "aspectHeight": 3
+  },
+  {
+    "id": "payf-2026-highlights",
+    "title": "PAYF 2026 Highlights",
+    "category": "Conferences",
+    "year": "2026",
+    "fileId": "1H0ZU723TGLEZQ2vZrjhcNVi50BzRVdxj",
+    "poster": "/images/payf-2026-poster.jpg",
+    "aspectWidth": 4,
+    "aspectHeight": 3
+  },
+  {
+    "id": "nsitf-film",
+    "title": "NSITF",
+    "category": "Conferences",
+    "year": "",
+    "fileId": "1WJTfqthdODitWq-KYQcjqjLSK_pf978f",
+    "poster": "/images/nsitf-poster.jpg",
+    "aspectWidth": 16,
+    "aspectHeight": 9
+  },
+  {
+    "id": "aminu-wedding-film",
+    "title": "Aminu’s Wedding",
+    "category": "Weddings",
+    "year": "",
+    "fileId": "1I5Rfy1oIZW-2n2nLzzyJUekwByIY3dXf",
+    "poster": "/images/aminu-wedding-poster.jpg",
+    "aspectWidth": 4,
+    "aspectHeight": 3
+  }
 ]
