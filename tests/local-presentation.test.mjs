@@ -34,7 +34,12 @@ try{
   for(const path of paths){
     const response=await runtime.dispatchFetch(origin+path);assert.equal(response.status,200,path);
     const html=await response.text();assert.match(html,/TerseerUgoh/,path);
-    if(path.includes('/films/')){assert.match(html,/<video\b/);assert.match(html,/Offline sample/);assert.doesNotMatch(html,/<iframe\b/);}
+    if(path.includes('/films/')){
+      const ownFilm=seed.projects.some(p=>p.videos.some(v=>v.includes('drive.google.com'))&&path.startsWith(`/work/${p.id}/films/`));
+      if(ownFilm){assert.doesNotMatch(html,/<video\b|Offline sample/);assert.match(html,/Full film needs internet/);}
+      else{assert.match(html,/<video\b/);assert.match(html,/Offline sample/);}
+      assert.doesNotMatch(html,/<iframe\b/);
+    }
     for(const [,source] of html.matchAll(/(?:src|href)="(\/(?:_next|images|fonts|videos)\/[^"?]+)(?:\?[^"']*)?"/g))assets.add(source.replaceAll('&amp;','&'));
   }
   for(const p of seed.projects)for(const src of [p.cover,...p.images])if(src.startsWith('/'))assets.add(src);

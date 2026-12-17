@@ -357,5 +357,31 @@ for(const [index,category] of ['Conferences','Summits','Documentaries','Weddings
 }
 console.log('PASS: event names are required for publication across all current and future categories; draft labels and custom project titles remain editable.');
 
+// Replace the client's unchanged starter reel in both public and studio reads,
+// without touching contact details or a later owner-selected reel.
+sqlite.exec('SAVEPOINT client_reel_replacement');
+const ownReel=JSON.parse(readFileSync('data/client-showreel.json','utf8'));
+const priorProfile=JSON.parse(sqlite.prepare("SELECT value FROM studio_settings WHERE key='profile'").get().value);
+const oldClientProfile={...priorProfile,domain:ownReel.domain,email:'keep@example.test',showreelEnabled:true,showreelUrl:ownReel.replacesUrl,showreelPreview:ownReel.replacesPreview,showreelCover:''};
+sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(oldClientProfile));
+const actualReel=await mod.readHomepage();
+assert.equal(actualReel.showreel.url,ownReel.url);
+assert.equal(actualReel.showreel.cover,ownReel.cover);
+assert.equal(actualReel.showreel.previewClip,undefined);
+const savedOwnProfile=JSON.parse(sqlite.prepare("SELECT value FROM studio_settings WHERE key='profile'").get().value);
+assert.equal(savedOwnProfile.email,'keep@example.test');
+assert.equal(savedOwnProfile.showreelPreview,'');
+assert.equal((await mod.readPortfolio(true)).settings.showreelUrl,ownReel.url);
+const later={...savedOwnProfile,showreelUrl:'https://vimeo.com/123456789',showreelPreview:'https://media.example.test/client-preview.mp4'};
+sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(later));
+assert.equal((await mod.readHomepage()).showreel.url,later.showreelUrl);
+assert.equal((await mod.readHomepage()).showreel.previewClip,later.showreelPreview);
+for(const untouched of [{...oldClientProfile,domain:'another.example'},{...oldClientProfile,showreelPreview:'https://media.example.test/real-preview.mp4'}]){
+ sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(untouched));
+ assert.equal((await mod.readPortfolio(true)).settings.showreelUrl,untouched.showreelUrl);
+}
+sqlite.exec('ROLLBACK TO client_reel_replacement');sqlite.exec('RELEASE client_reel_replacement');
+console.log('PASS: client showreel uses the supplied NSITF film, removes the foreign preview, preserves contact details and respects later studio choices.');
+
 sqlite.close();
 delete globalThis.__portfolioTest;

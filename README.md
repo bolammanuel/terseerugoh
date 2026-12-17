@@ -23,7 +23,7 @@ npm run present
 
 Open **http://localhost:5173**. Keep the terminal running. The command prepares the local database, builds the offline version and serves it. Run it once while online to finish setup before the meeting; the installed project can then run without internet.
 
-Photos, fonts, navigation, galleries, showreel samples and admin edits work locally. Original social-platform videos and Cloudinary uploads require internet; offline players use clearly marked bundled playback samples. Provider links are preserved.
+Photos, fonts, navigation, galleries and admin edits work locally. Original Drive films show their own covers offline and need internet for playback; they never play stock footage as a substitute. Demonstration collections retain labelled samples. Cloudinary uploads also require internet.
 
 **Admin:** http://localhost:5173/admin. Your unique local username/password are in `.local/admin-access.txt` after setup. That ignored file and the local database are never committed. There is no ChatGPT sign-in requirement for local review.
 
@@ -32,6 +32,8 @@ Photos, fonts, navigation, galleries, showreel samples and admin edits work loca
 After pulling the update, run `npm run setup:local` and `npm run dev`. Open http://localhost:5173/work. The three conference films and wedding film are separate projects, with automatic video covers and no required photographs. Their titles are based on the supplied filenames. Unknown event years are left blank.
 
 Drive films play inside the portfolio and require internet and visitor-accessible sharing permissions. You can paste a Drive sharing link or iframe into the Films tab or the full-showreel field. Silent hover/autoplay previews still need a separate direct MP4/WebM clip. Offline presentation uses labelled sample playback.
+
+The homepage showreel is the client's NSITF conference film. Its cover and full player use that film. A short direct MP4/WebM from the same film is still needed for the silent automatic preview.
 
 ## Develop and check
 

@@ -6,6 +6,7 @@ import {configureLocalEnvironment,root,state,local} from './local-env.mjs';
 
 configureLocalEnvironment();
 const seed=JSON.parse(readFileSync(resolve(root,'data/local-portfolio.json'),'utf8'));
+const reel=JSON.parse(readFileSync(resolve(root,'data/client-showreel.json'),'utf8'));
 const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
 const statements=[
   "INSERT OR IGNORE INTO studio_settings (key,value) VALUES ('initialized','true');",
@@ -18,6 +19,8 @@ const statements=[
     return `INSERT OR IGNORE INTO projects (id,title,category,description,location,year,cover,images,videos,film_previews,published,position,demo,accessibility) VALUES (${values.map(quote).join(',')});`;
   }),
 ];
+// Content updates stay outside schema migrations and preserve later studio edits.
+statements.push(`UPDATE studio_settings SET value=json_set(value,'$.showreelUrl',${quote(reel.url)},'$.showreelCover',CASE WHEN COALESCE(json_extract(value,'$.showreelCover'),'')='' THEN ${quote(reel.cover)} ELSE json_extract(value,'$.showreelCover') END,'$.showreelPreview','','$.showreelEnabled',json('true'),'$.showreelAccessibility',json('{}')) WHERE key='profile' AND json_extract(value,'$.domain')=${quote(reel.domain)} AND json_extract(value,'$.showreelUrl')=${quote(reel.replacesUrl)} AND COALESCE(json_extract(value,'$.showreelPreview'),'') IN ('',${quote(reel.replacesPreview)});`);
 const seedPath=resolve(local,'local-seed.sql');
 writeFileSync(seedPath,statements.join('\n')+'\n',{mode:0o600});
 if(process.argv.includes('--dry-run')){

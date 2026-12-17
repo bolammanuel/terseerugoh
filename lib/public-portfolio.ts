@@ -1,4 +1,5 @@
 import {projectDisplayTitle} from "./project-titles";
+import {refreshClientShowreel} from "./client-showreel";
 import {env} from "cloudflare:workers";
 import {db} from "./portfolio-store";
 import {defaultSettings,demoProjects,videoDetails,sortCategories,type Project,type ProjectCardData,type StudioSettings} from "./portfolio-data";
@@ -16,6 +17,7 @@ async function context():Promise<Context>{
   if(!env.DB)return {settings:defaultSettings,initialized:false};
   const result=await db().prepare("SELECT key,value FROM studio_settings").all<{key:string;value:string}>();
   const values=Object.fromEntries(result.results.map(r=>[r.key,r.value]));
+  values.profile=await refreshClientShowreel(db(),values.profile||"{}");
   return {settings:{...defaultSettings,...JSON.parse(values.profile||"{}")} as StudioSettings,initialized:!!values.initialized};
 }
 
