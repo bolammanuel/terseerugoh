@@ -9,10 +9,6 @@
 .studio-account-form .gold-button{justify-content:center;align-self:flex-start;min-height:48px}
 .studio-login .gold-button{width:100%}
 .studio-login-back{display:inline-flex;align-items:center;min-height:44px;margin-top:24px;color:var(--muted);font-size:.875rem}
-.studio-login-help{margin-top:16px;font-size:.875rem;color:var(--muted)}
-.studio-login-help summary{min-height:44px;align-content:center;cursor:pointer}
-.studio-login-help p{font-size:1rem;margin:8px 0}
-.studio-login-help a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline}
 .studio-access-note{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:1rem;line-height:1.7}
 .studio-access-note svg{flex-shrink:0;margin-top:4px}
 .studio-field-help{font-size:.875rem;line-height:1.6;color:var(--muted);margin-top:-16px}
