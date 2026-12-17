@@ -9,8 +9,8 @@ export const samplePhotoDescriptions:Record<string,string>={
   "/images/landscape.jpg":"Mist drifts over green mountain ridges and a winding road beneath a glowing sunset.",
   "/images/portrait.jpg":"A close-up portrait lit with blue and violet light against a plain background.",
   "/images/portrait2.jpg":"A person wearing a dark knitted sweater faces the camera against a black background.",
-  "/images/wedding.jpg":"A wedding couple stands together holding a bouquet in warm sunlight.",
-  "/images/wedding2.jpg":"A wedding couple embraces by the sea, with a long veil spread over the pebbled shore.",
+  "/images/wedding.jpg":"A close-up of a couple holding hands, with an engagement ring and turquoise embroidered wedding attire.",
+  "/images/wedding2.jpg":"A close-up of a couple holding hands, with an engagement ring and turquoise embroidered wedding attire.",
   "/images/wedding3.jpg":"A wedding couple releases white balloons above an outdoor celebration decorated with red flowers."
 };
 export function photoDescription(project:Pick<Project,"title"|"imageDescriptions">,src:string,index:number){
