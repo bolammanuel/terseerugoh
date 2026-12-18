@@ -272,13 +272,12 @@
 .editor-video>a{min-width:0}
 @media(max-width:800px){
   .work-index .filters{display:none}
-  .mobile-category-filter{display:grid;width:100%;min-width:0;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;align-items:center}
+  .mobile-category-filter{display:grid;width:100%;min-width:0;grid-template-columns:minmax(0,1fr);gap:9px;align-items:center}
   .mobile-category-filter>label{grid-column:1/-1;font-size:14px;color:var(--muted)}
   .category-select{position:relative;min-width:0}
   .category-select select{display:block;width:100%;min-width:0;min-height:48px;appearance:none;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--text);font:inherit;font-size:16px;padding:11px 42px 11px 14px}
   .category-select svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--gold)}
   .category-select option{background:#151a12;color:var(--text)}
-  .mobile-category-filter>button{min-width:64px;min-height:48px;padding:10px 16px;background:var(--gold);color:#182014;border-radius:5px;font-size:14px}
   .work-pagination{align-items:center}
   .work-pagination>span{overflow-wrap:anywhere;text-align:center}
   .studio-app{padding-top:72px}

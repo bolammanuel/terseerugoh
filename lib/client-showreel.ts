@@ -3,9 +3,14 @@ import reel from "../data/client-showreel.json";
 // Upgrade only this client's unchanged starter reel. Later studio edits win.
 export function clientShowreelProfile(raw:string):string {
   let profile:Record<string,unknown>;try{profile=JSON.parse(raw);}catch{return raw;}
-  if(!profile||profile.domain!==reel.domain||profile.showreelUrl!==reel.replacesUrl)return raw;
-  if(profile.showreelPreview&&profile.showreelPreview!==reel.replacesPreview)return raw;
-  return JSON.stringify({...profile,showreelUrl:reel.url,showreelCover:profile.showreelCover||reel.cover,showreelPreview:"",showreelEnabled:true,showreelAccessibility:{}});
+  if(!profile||profile.domain!==reel.domain)return raw;
+  const staleCover=!profile.showreelCover||profile.showreelCover===reel.replacesCover;
+  if(profile.showreelUrl===reel.replacesUrl){
+    if(profile.showreelPreview&&profile.showreelPreview!==reel.replacesPreview)return raw;
+    return JSON.stringify({...profile,showreelUrl:reel.url,showreelCover:staleCover?reel.cover:profile.showreelCover,showreelPreview:"",showreelEnabled:true,showreelAccessibility:{}});
+  }
+  if(profile.showreelUrl===reel.url&&staleCover&&!profile.showreelPreview&&profile.showreelEnabled!==false)return JSON.stringify({...profile,showreelCover:reel.cover});
+  return raw;
 }
 
 export async function refreshClientShowreel(database:D1Database,raw:string):Promise<string>{

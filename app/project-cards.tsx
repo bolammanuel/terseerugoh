@@ -4,9 +4,9 @@ import {optimizedImage,type ProjectCardData} from "../lib/portfolio-data";
 import HoverPreview from "./hover-preview";
 import ProjectPoster from "./project-poster";
 
-export default function ProjectCards({projects,headingLevel=3}:{projects:ProjectCardData[];headingLevel?:2|3}){
+export default function ProjectCards({projects,headingLevel=3,animate=true}:{projects:ProjectCardData[];headingLevel?:2|3;animate?:boolean}){
   const Heading=headingLevel===2?"h2":"h3";
-  return <div className="project-grid compact-projects">{projects.map((project,i)=><article className={`project-card reveal ${i%2?"offset":""}`} key={project.id} style={{"--delay":`${(i%2)*100}ms`} as React.CSSProperties}>
+  return <div className="project-grid compact-projects">{projects.map((project,i)=><article className={`project-card ${animate?"reveal":""} ${i%2?"offset":""}`} key={project.id} style={animate?{"--delay":`${(i%2)*100}ms`} as React.CSSProperties:undefined}>
     <a className="project-open" href={`/work/${encodeURIComponent(project.id)}`}>
       <div className="project-image">
         <ProjectPoster cover={project.cover} videoUrl={project.filmUrl} alt=""/>

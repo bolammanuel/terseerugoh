@@ -20,7 +20,8 @@ const statements=[
   }),
 ];
 // Content updates stay outside schema migrations and preserve later studio edits.
-statements.push(`UPDATE studio_settings SET value=json_set(value,'$.showreelUrl',${quote(reel.url)},'$.showreelCover',CASE WHEN COALESCE(json_extract(value,'$.showreelCover'),'')='' THEN ${quote(reel.cover)} ELSE json_extract(value,'$.showreelCover') END,'$.showreelPreview','','$.showreelEnabled',json('true'),'$.showreelAccessibility',json('{}')) WHERE key='profile' AND json_extract(value,'$.domain')=${quote(reel.domain)} AND json_extract(value,'$.showreelUrl')=${quote(reel.replacesUrl)} AND COALESCE(json_extract(value,'$.showreelPreview'),'') IN ('',${quote(reel.replacesPreview)});`);
+statements.push(`UPDATE studio_settings SET value=json_set(value,'$.showreelUrl',${quote(reel.url)},'$.showreelCover',CASE WHEN COALESCE(json_extract(value,'$.showreelCover'),'') IN ('',${quote(reel.replacesCover)}) THEN ${quote(reel.cover)} ELSE json_extract(value,'$.showreelCover') END,'$.showreelPreview','','$.showreelEnabled',json('true'),'$.showreelAccessibility',json('{}')) WHERE key='profile' AND json_extract(value,'$.domain')=${quote(reel.domain)} AND json_extract(value,'$.showreelUrl')=${quote(reel.replacesUrl)} AND COALESCE(json_extract(value,'$.showreelPreview'),'') IN ('',${quote(reel.replacesPreview)});`);
+statements.push(`UPDATE studio_settings SET value=json_set(value,'$.showreelCover',${quote(reel.cover)}) WHERE key='profile' AND json_extract(value,'$.domain')=${quote(reel.domain)} AND json_extract(value,'$.showreelUrl')=${quote(reel.url)} AND COALESCE(json_extract(value,'$.showreelCover'),'') IN ('',${quote(reel.replacesCover)}) AND COALESCE(json_extract(value,'$.showreelPreview'),'')='' AND COALESCE(json_extract(value,'$.showreelEnabled'),1)!=0;`);
 const seedPath=resolve(local,'local-seed.sql');
 writeFileSync(seedPath,statements.join('\n')+'\n',{mode:0o600});
 if(process.argv.includes('--dry-run')){

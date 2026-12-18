@@ -33,7 +33,7 @@ After pulling the update, run `npm run setup:local` and `npm run dev`. Open http
 
 Drive films play inside the portfolio and require internet and visitor-accessible sharing permissions. You can paste a Drive sharing link or iframe into the Films tab or the full-showreel field. Silent hover/autoplay previews still need a separate direct MP4/WebM clip. Offline presentation uses labelled sample playback.
 
-The homepage showreel is the client's NSITF conference film. Its cover and full player use that film. A short direct MP4/WebM from the same film is still needed for the silent automatic preview.
+The homepage showreel embeds the client's NSITF conference film directly when no short preview clip is set. A short direct MP4/WebM from the same film enables the silent automatic preview.
 
 ## Develop and check
 

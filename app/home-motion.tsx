@@ -4,6 +4,7 @@ import {useEffect,useRef,useState,type RefObject} from "react";
 import {optimizedImage} from "../lib/portfolio-data";
 import type {HeroData,ShowreelData} from "../lib/public-portfolio";
 import ProjectPoster from "./project-poster";
+import VideoEmbed from "./video-embed";
 import {useMotionPreference} from "./motion-preferences";
 import {samplePhotoDescriptions} from "../lib/media-accessibility";
 
@@ -61,13 +62,13 @@ export function AmbientShowreel({showreel,suspended,onOpen}:{showreel:ShowreelDa
     motion.setPaused(paused=>!paused);
   }
   return <section ref={host} id="showreel" className="home-showreel reveal" aria-label="Showreel" data-preview-state={playing?"playing":"paused"}>
-    <div className={`showreel-stage ${ready&&!failed?"preview-ready":""}`} onPointerEnter={event=>{if(event.pointerType==="mouse")setHovered(true);}} onPointerLeave={()=>setHovered(false)}>
-      <button type="button" className="showreel-cover" onClick={onOpen} aria-label="Watch the showreel">
+    <div className={`showreel-stage ${clip?"":"showreel-stage-player"} ${ready&&!failed?"preview-ready":""}`} onPointerEnter={event=>{if(event.pointerType==="mouse")setHovered(true);}} onPointerLeave={()=>setHovered(false)}>
+      {clip?<button type="button" className="showreel-cover" onClick={onOpen} aria-label="Watch the showreel">
         <ProjectPoster cover={showreel.cover} videoUrl={showreel.url} width={1400}/>
-        {clip&&<span className={`ambient-preview ${ready&&!failed?"is-ready":""}`} aria-hidden="true">
+        <span className={`ambient-preview ${ready&&!failed?"is-ready":""}`} aria-hidden="true">
           {started&&!failed&&<video ref={video} src={clip} autoPlay muted loop playsInline preload="metadata" tabIndex={-1} onPlaying={()=>{setReady(true);setPlaying(true);}} onPause={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false);}}/>}
-        </span>}
-      </button>
+        </span>
+      </button>:<VideoEmbed url={showreel.url} title="Showreel" immediate instagramFallback={showreel.instagramFallback} aspectRatio={16/9}/>}
       {clip&&motion.allowed&&!failed&&<button type="button" className="showreel-keyboard-control sr-only" aria-label={motion.paused?"Resume automatic preview":"Pause automatic preview"} aria-pressed={motion.paused} onClick={togglePreview}>{motion.paused?"Resume preview":"Pause preview"}</button>}
     </div>
   </section>;

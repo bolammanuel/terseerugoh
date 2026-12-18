@@ -59,6 +59,28 @@ export async function readPublicCatalog(options:{page?:number;pageSize?:number;c
   return {...ctx,projects:result.results.map(fromCard),categories:sortCategories(cats.results.map(c=>c.category)).filter(c=>c!=="Films"),total,totalPages,page,pageSize,category,media};
 }
 
+// The work index receives lightweight card summaries once, then filters and
+// paginates in the browser so changing category does not reload the document.
+export async function readPublicWorkIndex(options:{page?:number;category?:string}={}){
+  const ctx=await context();
+  const pageSize=WORK_PAGE_SIZE;
+  const requestedPage=Number.isFinite(options.page)?Math.max(1,Math.floor(options.page!)):1;
+  const category=options.category==="Films"?"":(options.category||"").slice(0,60);
+  let allProjects:ProjectCardData[],categories:string[];
+  if(!ctx.initialized){
+    const published=demoProjects.filter(p=>p.published).sort((a,b)=>a.position-b.position);
+    allProjects=published.map(card);
+    categories=sortCategories(published.map(p=>p.category)).filter(c=>c!=="Films");
+  }else{
+    const result=await db().prepare(`SELECT ${cardColumns} FROM projects WHERE published=1 ORDER BY position ASC,id ASC`).all<CardRow>();
+    allProjects=result.results.map(fromCard);
+    categories=sortCategories(allProjects.map(p=>p.category)).filter(c=>c!=="Films");
+  }
+  const filtered=category?allProjects.filter(p=>p.category===category):allProjects;
+  const total=filtered.length,totalPages=Math.max(1,Math.ceil(total/pageSize)),page=Math.min(requestedPage,totalPages);
+  return {...ctx,projects:filtered.slice((page-1)*pageSize,page*pageSize),allProjects,categories,total,totalPages,page,pageSize,category,media:""};
+}
+
 export type ShowreelData={url:string;cover:string;demo:boolean;previewClip?:string;instagramFallback?:boolean;accessibility?:import("./media-accessibility").FilmAccessibility};
 export type HeroData={cover:string;title:string;description?:string};
 
