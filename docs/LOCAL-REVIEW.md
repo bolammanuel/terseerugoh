@@ -11,7 +11,7 @@ Use Node.js 24. First clone/install needs internet. All commands run from the re
 5. Check Home, The work, a project's Films/Photos tabs, image modal, Behind the lens and Contact.
 6. Disconnect Wi-Fi and refresh those pages. Keep the terminal running during the presentation.
 
-The offline build serves its JavaScript, fonts, existing sample photographs and two sample clips from this laptop. Opening a film shows a labelled offline sample; it is not a download of the linked client's film. Connected mode (`npm run dev` or `npm run build` then `npm start`) uses the original provider players. Web links, social profiles, WhatsApp, email delivery and Cloudinary uploads still need their respective online service.
+The offline build serves its JavaScript, fonts, existing sample photographs and two sample clips from this laptop. Client films show their own cover while offline; their full Drive players need internet. The explicitly labelled sample projects retain bundled sample playback. Connected mode (`npm run dev` or `npm run build` then `npm start`) uses the original provider players. Web links, social profiles, WhatsApp, email delivery and Cloudinary uploads still need their respective online service.
 
 ## Local admin and persistence
 
@@ -27,7 +27,7 @@ This resets only the local login, signs out local sessions and writes a new pass
 
 Local data lives in `.wrangler/state/`; stop the server before copying that folder for a local backup. Deleting it deletes your local project/account edits. `data/local-portfolio.json` is only the initial seed. It is not automatically updated by admin edits. Git commits save source files, not the database.
 
-Fresh local content includes the supplied profile/headshot, three real conference films and one real wedding film from Drive, plus nine sample projects. The sample film project includes four photos and two films. The showreel and hover clips are bundled samples. Media titles, descriptions and originals remain editable in admin. The app has no public admin navigation link.
+Fresh local content includes the supplied profile/headshot, three real conference films and one real wedding film from Drive, plus nine sample projects. The sample film project includes four photos and two films. The showreel uses the supplied NSITF film and its own cover. Automatic playback needs a separate short MP4/WebM excerpt of that film. Media titles, descriptions and originals remain editable in admin. The app has no public admin navigation link.
 
 ## Commands
 
@@ -43,6 +43,8 @@ Fresh local content includes the supplied profile/headshot, three real conferenc
 | `npm run test:local` | Run the built offline app in an isolated Worker; check pages, local login, a saved/restored edit, logout, assets and video delivery |
 
 Use Ctrl+C to stop a server. If port 5173 is busy, stop the older terminal session first.
+
+After pulling updates, stop the old server and rerun `npm run present` to update local content and rebuild the presentation, or run `npm run setup:local` followed by `npm run dev` for connected playback. `npm start` alone serves the previous build. Existing admin credentials and project edits are preserved. The update also replaces the old hero photo used as the NSITF showreel cover.
 
 ## GitHub Codespaces
 

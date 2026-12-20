@@ -1,16 +1,15 @@
 import reel from "../data/client-showreel.json";
 
-// Upgrade only this client's unchanged starter reel. Later studio edits win.
+// Replace this client's starter reel and its reused hero cover. Other custom media stays intact.
 export function clientShowreelProfile(raw:string):string {
   let profile:Record<string,unknown>;try{profile=JSON.parse(raw);}catch{return raw;}
   if(!profile||profile.domain!==reel.domain)return raw;
-  const staleCover=!profile.showreelCover||profile.showreelCover===reel.replacesCover;
-  if(profile.showreelUrl===reel.replacesUrl){
-    if(profile.showreelPreview&&profile.showreelPreview!==reel.replacesPreview)return raw;
-    return JSON.stringify({...profile,showreelUrl:reel.url,showreelCover:staleCover?reel.cover:profile.showreelCover,showreelPreview:"",showreelEnabled:true,showreelAccessibility:{}});
-  }
-  if(profile.showreelUrl===reel.url&&staleCover&&!profile.showreelPreview&&profile.showreelEnabled!==false)return JSON.stringify({...profile,showreelCover:reel.cover});
-  return raw;
+  const starterCover=!profile.showreelCover||profile.showreelCover===reel.replacesCover;
+  // Existing local databases may already have the right film and the old hero cover.
+  if(profile.showreelUrl===reel.url)return starterCover?JSON.stringify({...profile,showreelCover:reel.cover}):raw;
+  if(profile.showreelUrl!==reel.replacesUrl)return raw;
+  if(profile.showreelPreview&&profile.showreelPreview!==reel.replacesPreview)return raw;
+  return JSON.stringify({...profile,showreelUrl:reel.url,showreelCover:starterCover?reel.cover:profile.showreelCover,showreelPreview:"",showreelEnabled:true,showreelAccessibility:{}});
 }
 
 export async function refreshClientShowreel(database:D1Database,raw:string):Promise<string>{

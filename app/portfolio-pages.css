@@ -257,7 +257,7 @@
 @media(max-width:600px){.event-film-grid{grid-template-columns:1fr;gap:18px}.event-films{margin-bottom:42px}.event-film-play{width:54px;height:54px}}
 @media(prefers-reduced-motion:reduce){.hover-preview{display:none}.event-film-play{transition:none}}
 
-/* One category control on phones; explicit submit avoids unexpected navigation. */
+/* One category control on phones; selection updates the work in place. */
 .mobile-category-filter{display:none}
 .work-pagination .pagination-controls{gap:16px;flex-wrap:nowrap}
 .work-pagination .pagination-icon,.footer-links .back-to-top{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;border:1px solid #c5ce9c55;border-radius:50%;color:var(--text)}

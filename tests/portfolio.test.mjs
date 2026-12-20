@@ -9,7 +9,7 @@ const database={
  async batch(statements){sqlite.exec('BEGIN');try{const result=[];for(const s of statements)result.push(await s.run());sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}
 };
 globalThis.__portfolioTest={env:{DB:database,STUDIO_PRIVATE_BOOTSTRAP:'true'},user:null};
-const result=await build({stdin:{contents:"export {default as adminPage} from './app/admin/page.tsx'; export {default as homePage} from './app/page.tsx'; export {default as workPage} from './app/work/page.tsx'; export * as coverRoute from './app/api/video-cover/route.ts'; export {fetchVideoThumbnail,resolveVideoThumbnail,safeVideoThumbnail,openGraphThumbnail,videoCoverKey} from './lib/video-covers.ts'; export * as routes from './app/api/studio/route.ts'; export * as uploads from './app/api/studio/upload-signature/route.ts'; export {readPortfolio} from './lib/portfolio-store.ts'; export {embedUrl,videoDetails,instagramEmbedUrl} from './lib/portfolio-data.ts'; export {readPublicCatalog,readPublicProject,readHomepage,shuffleProjects} from './lib/public-portfolio.ts';",resolveDir:process.cwd()},bundle:true,jsx:'automatic',write:false,format:'esm',platform:'node',plugins:[{name:'test-context',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onResolve({filter:/^next\/headers$/},()=>({path:'headers',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^\.\/studio$/},({importer})=>importer.endsWith('/app/admin/page.tsx')?({path:'studio',namespace:'test'}):undefined);b.onLoad({filter:/.*/,namespace:'test'},({path})=>({contents:path==='env'?'export const env=globalThis.__portfolioTest.env;':path==='headers'?'export async function headers(){return new Headers({host:"portfolio.example"});}':path==='navigation'?'export function redirect(path){const error=new Error("Redirect");error.redirectTo=path;throw error;}':path==='studio'?'export default function StudioMock(){return null;}':'export async function getChatGPTUser(){return globalThis.__portfolioTest.user;} export async function requireChatGPTUser(returnTo){const user=globalThis.__portfolioTest.user;if(!user){const error=new Error("Sign in");error.redirectTo="/signin-with-chatgpt?return_to="+encodeURIComponent(returnTo);throw error;}return user;}'}));}}]});
+const result=await build({stdin:{contents:"export {default as adminPage} from './app/admin/page.tsx'; export {default as homePage} from './app/page.tsx'; export {default as workPage} from './app/work/page.tsx'; export * as coverRoute from './app/api/video-cover/route.ts'; export {fetchVideoThumbnail,resolveVideoThumbnail,safeVideoThumbnail,openGraphThumbnail,videoCoverKey} from './lib/video-covers.ts'; export * as routes from './app/api/studio/route.ts'; export * as uploads from './app/api/studio/upload-signature/route.ts'; export {readPortfolio} from './lib/portfolio-store.ts'; export {embedUrl,videoDetails,instagramEmbedUrl} from './lib/portfolio-data.ts'; export {readPublicCatalog,readPublicWorkIndex,readPublicProject,readHomepage,shuffleProjects} from './lib/public-portfolio.ts';",resolveDir:process.cwd()},bundle:true,jsx:'automatic',write:false,format:'esm',platform:'node',plugins:[{name:'test-context',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onResolve({filter:/^next\/headers$/},()=>({path:'headers',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^\.\/studio$/},({importer})=>importer.endsWith('/app/admin/page.tsx')?({path:'studio',namespace:'test'}):undefined);b.onLoad({filter:/.*/,namespace:'test'},({path})=>({contents:path==='env'?'export const env=globalThis.__portfolioTest.env;':path==='headers'?'export async function headers(){return new Headers({host:"portfolio.example"});}':path==='navigation'?'export function redirect(path){const error=new Error("Redirect");error.redirectTo=path;throw error;}':path==='studio'?'export default function StudioMock(){return null;}':'export async function getChatGPTUser(){return globalThis.__portfolioTest.user;} export async function requireChatGPTUser(returnTo){const user=globalThis.__portfolioTest.user;if(!user){const error=new Error("Sign in");error.redirectTo="/signin-with-chatgpt?return_to="+encodeURIComponent(returnTo);throw error;}return user;}'}));}}]});
 const mod=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
 const owner={userId:'test-owner',email:'owner@example.test',displayName:'Test owner'};
 async function request(method='GET',body=null,id='',origin='https://portfolio.example'){
@@ -357,12 +357,25 @@ for(const [index,category] of ['Conferences','Summits','Documentaries','Weddings
 }
 console.log('PASS: event names are required for publication across all current and future categories; draft labels and custom project titles remain editable.');
 
+// Browser-side category filtering must receive summaries of published work only.
+const indexDraft={...p,id:'index-private-draft',title:'Private work index draft',published:false};
+assert.equal((await request('POST',{project:indexDraft})).status,200);
+const workIndex=await mod.readPublicWorkIndex({category:'Conferences',page:999});
+assert.ok(workIndex.allProjects.length>0);
+assert.ok(!workIndex.allProjects.some(project=>project.id===indexDraft.id));
+assert.ok(workIndex.projects.every(project=>project.category==='Conferences'));
+assert.equal(workIndex.page,workIndex.totalPages);
+assert.ok(workIndex.allProjects.every(project=>!('images' in project)&&!('videos' in project)&&!('description' in project)));
+assert.equal((await mod.readPublicWorkIndex({category:'Films'})).category,'');
+assert.equal((await request('DELETE',null,'?id='+indexDraft.id)).status,200);
+console.log('PASS: the immediate work filter receives published card summaries, preserves category pagination and excludes private drafts and full galleries.');
+
 // Replace the client's unchanged starter reel in both public and studio reads,
 // without touching contact details or a later owner-selected reel.
 sqlite.exec('SAVEPOINT client_reel_replacement');
 const ownReel=JSON.parse(readFileSync('data/client-showreel.json','utf8'));
 const priorProfile=JSON.parse(sqlite.prepare("SELECT value FROM studio_settings WHERE key='profile'").get().value);
-const oldClientProfile={...priorProfile,domain:ownReel.domain,email:'keep@example.test',showreelEnabled:true,showreelUrl:ownReel.replacesUrl,showreelPreview:ownReel.replacesPreview,showreelCover:''};
+const oldClientProfile={...priorProfile,domain:ownReel.domain,email:'keep@example.test',showreelEnabled:true,showreelUrl:ownReel.replacesUrl,showreelPreview:ownReel.replacesPreview,showreelCover:ownReel.replacesCover};
 sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(oldClientProfile));
 const actualReel=await mod.readHomepage();
 assert.equal(actualReel.showreel.url,ownReel.url);
@@ -372,6 +385,19 @@ const savedOwnProfile=JSON.parse(sqlite.prepare("SELECT value FROM studio_settin
 assert.equal(savedOwnProfile.email,'keep@example.test');
 assert.equal(savedOwnProfile.showreelPreview,'');
 assert.equal((await mod.readPortfolio(true)).settings.showreelUrl,ownReel.url);
+for(const cover of ['',ownReel.replacesCover]){
+ const stored={...savedOwnProfile,showreelCover:cover,showreelPreview:'https://media.example.test/nsitf-preview.mp4',showreelAccessibility:{title:'NSITF conference film'}};
+ sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(stored));
+ const repaired=await mod.readHomepage();
+ assert.equal(repaired.showreel.cover,ownReel.cover);
+ assert.equal(repaired.showreel.previewClip,stored.showreelPreview);
+ assert.equal(repaired.showreel.accessibility.title,stored.showreelAccessibility.title);
+ const persisted=JSON.parse(sqlite.prepare("SELECT value FROM studio_settings WHERE key='profile'").get().value);
+ assert.deepEqual(persisted,{...stored,showreelCover:ownReel.cover});
+}
+const customCover={...savedOwnProfile,showreelCover:'/images/custom-showreel.jpg'};
+sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(customCover));
+assert.equal((await mod.readHomepage()).showreel.cover,customCover.showreelCover);
 const later={...savedOwnProfile,showreelUrl:'https://vimeo.com/123456789',showreelPreview:'https://media.example.test/client-preview.mp4'};
 sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(later));
 assert.equal((await mod.readHomepage()).showreel.url,later.showreelUrl);

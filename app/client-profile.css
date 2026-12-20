@@ -13,6 +13,7 @@
 .wordmark{display:inline-block;line-height:1.4;padding-block:.1em}
 .info-image .owner-portrait{filter:none;object-position:50% 18%}
 .info-image .wedding-portrait{filter:none;object-position:50% 50%}
+.contact-page>.site-footer{margin-top:0}
 /* Two balanced desktop rows; a centered stack only on mobile. */
 .site-footer{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand navigation" "copyright socials";align-items:center;text-align:left;padding:36px 6.2% 30px;gap:16px 28px}
 .site-footer .wordmark{grid-area:brand;justify-self:start;max-width:100%;overflow-wrap:anywhere}
