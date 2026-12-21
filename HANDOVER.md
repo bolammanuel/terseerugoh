@@ -1,23 +1,71 @@
-# Handover status
+# TerseerUgoh: Codex handover
 
-The portfolio is ready for design review with the client's name, biography, contact links and headshot. Project photographs and films remain sample content pending delivery.
+Updated 21 December 2026. This existing portfolio is in final review and launch preparation. Continue from the current implementation and the decisions in [AGENTS.md](AGENTS.md).
 
-## Review on a laptop
+## Current baseline
 
-Follow [README.md](README.md) and [docs/LOCAL-REVIEW.md](docs/LOCAL-REVIEW.md). Use `npm run present` for a local offline review. The local admin uses its own random username/password, stored in the ignored `.local/admin-access.txt`. Local edits stay in `.wrangler/state/`; neither GitHub nor the hosted database is modified by local admin changes.
+- Private source repository: https://github.com/bolammanuel/terseerugoh.
+- Functional baseline before this documentation handover: `670c7cf4a2e14603acb3a3ace0a0ae97c0195c2b` (20 December 2026). It includes the 18 December instant-filter/inline-showreel update.
+- Hosted review: https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site, version **52** when checked for this handover. This is an owner-private review, not the final custom-domain deployment.
+- Brand: **TerseerUgoh**, business **DIRECTOR TEE MEDIA**, intended domain **terseerugoh.com**. The supplied biography, contact links and headshot are populated. Visible location copy was intentionally omitted.
+- Four real Drive films are connected: **ASW Recap**, **PAYF 2026 Highlights**, **NSITF** and **Aminu's Wedding**. Other collections and much of the photography remain demonstration content.
+- The selected wedding photograph appears in work cards and both Contact views. Contact's desktop photo meets the footer without a blank gap.
+- The mobile picker and desktop categories filter immediately in place. The View button and work-card reveal delay were removed; pagination, history/Back and screen-reader result announcements remain.
+- The homepage showreel renders the NSITF Drive player directly when no short preview is set. Old local settings that reused the hero photo are corrected to the NSITF cover. This does not create an autoplay clip.
+- Public navigation has no admin link or Contact dot. The admin login has no unnecessary sign-in-help disclosure.
 
-## Before public delivery
+## Run the existing project
 
-- Resolve deployment: the application is a Cloudflare Worker with D1. Namecheap can hold the domain, but Namecheap shared hosting cannot run this backend unchanged.
-- Replace/unpublish sample projects; obtain the client's approved images, films and real showreel.
-- Connect the client's Cloudinary account and verify permitted video embeds. External services need internet; social links are not downloadable hover clips.
-- Create/test the client's production admin account on the final HTTPS domain. Local review credentials are not production credentials.
-- Connect `terseerugoh.com`; confirm canonical host, HTTPS, indexing and sitemap submission. See [SEO readiness](docs/SEO-READINESS.md).
-- Review final alt text, captions, transcripts, contrast, keyboard/screen-reader behaviour and mobile performance. See [accessibility notes](docs/ACCESSIBILITY.md).
-- Agree database/media backup, recovery and account ownership. GitHub only backs up committed source/assets.
+Use Node.js 24. On a first clone:
 
-## Secrets
+```sh
+npm ci
+npm run setup:local
+npm run dev
+```
 
-Copy `.dev.vars.example` to `.dev.vars` for optional local Cloudinary credentials. Never commit `.dev.vars`, `.env*`, `.local/`, `.wrangler/`, real access credentials or production database exports.
+Open http://localhost:5173 and http://localhost:5173/admin. Connected mode is the appropriate review mode for the original Drive films. On an existing clone, stop the old server and pull with `git pull --ff-only` before setup/development; preserve any uncommitted edits.
 
-The existing hosted review remains at https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site. This GitHub cleanup does not change its audience or publish a new hosted version. Source and database updates must be deployed/synchronised deliberately.
+`npm run present` prepares local data, builds an offline presentation and serves it. Fonts, photos, navigation and admin run locally. Original client films show their own cover offline; their provider playback needs connected mode and internet. Explicit sample collections retain labelled sample playback. `npm start` serves the last build, so use a fresh build when reviewing source changes.
+
+Commands and backup steps: [README.md](README.md), [LOCAL-REVIEW.md](docs/LOCAL-REVIEW.md). Admin behaviour: [ADMIN-ACCESS.md](docs/ADMIN-ACCESS.md).
+
+## Data and account boundaries
+
+| Item | Location and behaviour |
+|---|---|
+| Source, bundled assets, tests | Committed GitHub files |
+| Initial local content | `data/local-portfolio.json`; a seed, not a live database export |
+| Laptop's projects, settings, accounts and sessions | Ignored `.wrangler/state/`; separate from the hosted review |
+| Generated local login note | Ignored `.local/admin-access.txt`; a later admin password change can make this note stale |
+| Optional local media/launch configuration | Ignored `.dev.vars`; use `.dev.vars.example` as the blank template |
+| Hosted review content and access | Separate managed Site database and outer ChatGPT access gate |
+
+Local admin changes do not update the hosted database. A GitHub push does not publish the review or sync either database. Local credentials do not establish a production client login. Back up the laptop's actual state before moving folders; this handover does not contain that backup or its credentials.
+
+## Remaining launch work
+
+1. **Finish approved content.** Obtain and organise the remaining real photographs, project names and featured films, then replace or unpublish sample collections. The agreed initial target was seven featured films and at least 50 approved photos, with conferences, summits and documentaries as the main focus. Keep descriptions optional and short.
+2. **Decide whether automatic previews are still needed.** Reliable silent autoplay/hover previews need direct HTTPS MP4/WebM excerpts of the matching films. Drive/LinkedIn/Instagram player links are not direct video files. Current Drive playback is user-initiated; do not claim an embed alone provides a controllable autoplay loop.
+3. **Resolve production hosting.** The application is a Cloudflare Worker with D1. Namecheap can manage the domain, but shared PHP/cPanel hosting cannot run this backend unchanged. Configure a compatible production Workers/D1 deployment or plan and verify a backend/database adaptation for the chosen host. Do not assume a production database, purchased hosting or domain connection from the local configuration.
+4. **Complete client-owned services and access.** Connect the client's media/upload settings, verify visitor access to every embed, create/test the production studio credentials on HTTPS, and agree account ownership and recovery.
+5. **Launch on the final domain.** Connect `terseerugoh.com`, settle canonical host/HTTPS, confirm the production database and backups, and explicitly enable search indexing only for the approved public portfolio.
+6. **Verify final production behaviour.** Check real-device layouts, keyboard/dialog/screen-reader behaviour, image descriptions, captions/transcripts, performance, metadata, sitemap and contact links. Use [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) and [SEO-READINESS.md](docs/SEO-READINESS.md). Search placement cannot be guaranteed by a score or metadata alone.
+
+## Verification already completed
+
+For the 20 December functional baseline, TypeScript, portfolio/authentication/Workers/SEO/video regression checks, production and offline builds, and offline presentation checks passed. Browser checks confirmed immediate category selection, Back navigation, the NSITF player and zero gap between Contact's photo and footer. These are baseline checks, not certification of the final deployment or client media accessibility.
+
+For new changes, run relevant checks from `package.json`. Offline app verification requires `npm run build:offline` before `npm run test:local`.
+
+## First prompt in Codex
+
+```text
+Read AGENTS.md, HANDOVER.md, README.md and docs/LOCAL-REVIEW.md.
+Continue this existing TerseerUgoh portfolio from the current main branch.
+Preserve the approved design, real NSITF showreel, immediate work filters,
+Contact layout, accessibility behaviour and existing local database/admin data.
+Review the pending launch work and report the current state before changing code.
+Treat production hosting and the Workers/D1 versus Namecheap decision as an
+explicit task. Do not redesign the site or reset data as part of onboarding.
+```

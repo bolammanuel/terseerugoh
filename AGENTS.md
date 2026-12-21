@@ -1,0 +1,56 @@
+# Working on TerseerUgoh
+
+Read [HANDOVER.md](HANDOVER.md) and [README.md](README.md) before the first task. Continue the existing portfolio and preserve approved behaviour. Keep changes focused on the user's current request.
+
+## Project and commands
+
+- Private repository: `bolammanuel/terseerugoh`.
+- Stack: React, TypeScript, Vinext/Vite, Cloudflare Workers and D1; Drizzle migrations and Wrangler local persistence.
+- Use Node.js 24 and the committed npm lockfile. First install: `npm ci`.
+- Local setup: `npm run setup:local`. It adds missing initial content and preserves existing projects and credentials.
+- Connected development: `npm run dev`, then `http://localhost:5173`. Original provider videos require internet.
+- Offline presentation: `npm run present`. Client films show their own covers; their full provider playback requires internet. Only explicit demonstration projects use bundled sample clips.
+- `npm start` serves the last build. Rebuild when changing a built presentation; restarting an old build does not pick up source changes.
+- Validation: `npm run typecheck`, `npm test`, `npm run build`; for changes affecting offline behaviour use `npm run build:offline` followed by `npm run test:local`.
+- Run checks appropriate to the change. Do not add tests that merely repeat a low-impact style or text edit. Report checks actually completed and any verification limits.
+
+## Approved design and interactions
+
+- Brand wordmark: **TerseerUgoh**. Keep the lowercase g's descender visible. Use the supplied owner headshot on Behind the lens.
+- Public navigation: **Home / The work / Behind the lens / Contact**. No public Studio/admin link and no decorative dot beside Contact.
+- Keep copy brief. Do not add demo explanations, long marketing paragraphs or technical implementation details to public pages.
+- Keep the existing dark palette, typography, overlay titles, compact work cards and responsive layout unless the current task changes them.
+- The homepage mixes selected project cards and shuffles them on reload, reserving up to two film projects where available. Its hero and showreel remain stable.
+- The hero photograph has subtle motion that pauses on mouse hover and resumes on pointer exit. Respect reduced-motion and data-saving preferences.
+- The showreel uses the client's **NSITF** Drive film. Without a short preview clip it renders the provider player directly. A direct MP4/WebM excerpt of that same film enables the silent looping preview.
+- Never substitute foreign stock footage for an actual client film or reuse the hero photograph as its showreel cover.
+- Do not add persistent public play/pause labels or decorative controls over the ambient preview. Preserve accessible keyboard controls and reduced-motion behaviour.
+- Work categories filter in place immediately, including the mobile picker. No extra View button. Preserve history/Back navigation, pagination and screen-reader result announcements.
+- Group work by event/project within categories. Projects use Films/Photos tabs when both exist; photos and multiple films use responsive grids.
+- Videos and photos can be published independently. A video does not require a gallery photo. Covers are automatic when available, with an optional custom cover.
+- Keep full video frames at responsive 16:9 by default and retain the provider's complete player viewport and captions. Preserve explicit aspect overrides where supported. Do not crop full playback to fill a thumbnail.
+- Keep one provider play step and its native fullscreen control. Do not restore the duplicate external fullscreen button.
+- Keep the Contact wedding photo in colour, filling its desktop column down to the footer without a blank gap.
+- Center the footer only on mobile. Preserve the desktop two-row alignment, social brand icons, concise copyright and floating back-to-top button.
+
+## Accessibility and content
+
+- Preserve semantic headings, visible focus, keyboard operation, dialog focus management, labelled icon controls, touch targets and narrow-screen reflow.
+- Category labels must be available without horizontal-only scrolling. Keep the mobile select labelled.
+- Update photo descriptions when imagery changes. Keep captions/transcript/audio-description support in the admin and players.
+- Public copy stays concise. Abuja/Nigeria search metadata may describe the confirmed base; keep visible location text omitted as requested.
+- Do not invent clients, completed projects, testimonials, event dates, location details or search-ranking guarantees.
+- Preserve the distinction between real client work and demonstration projects; sample work must not become a claimed client credential or enter public search indexing as original work.
+
+## Data, access and deployment
+
+- Local project/admin data lives in ignored `.wrangler/state/`. `.local/admin-access.txt` holds generated local review credentials; those can be stale after a password change in admin.
+- Back up local state before moving a workspace or changing database behaviour. See [local backup instructions](docs/LOCAL-REVIEW.md#back-up-before-moving-to-codex-or-another-folder).
+- Do not delete/reset local state or run `setup:local -- --reset-admin` unless the current request specifically calls for that action.
+- Do not print or commit credentials, secret values, session tokens, `.dev.vars`, `.env*`, `.local/`, `.wrangler/` or production database exports. Keep `.dev.vars.example` blank.
+- Public visitors must not gain studio access. Preserve authentication, ownership checks, origin checks, secure production cookies, rate limits and draft privacy.
+- The GitHub checkout, laptop database and ChatGPT-hosted review database are separate. Git pushes do not sync data or publish the hosted review.
+- The standalone repository uses `wrangler.jsonc`. Do not add back hosted-workspace scaffolding or unrelated generated folders as a routine change.
+- Production hosting is unresolved: Namecheap can manage the domain, while the backend needs Workers/D1-compatible deployment. Namecheap shared hosting requires an intentional backend/database adaptation.
+- Keep deployment and access settings intact during incidental edits. Address hosting, account ownership, backups and the final public domain as explicit launch work.
+- Use [HANDOVER.md](HANDOVER.md) for pending work. Update relevant documentation when behaviour or setup commands change.

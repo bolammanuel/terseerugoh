@@ -46,6 +46,32 @@ Use Ctrl+C to stop a server. If port 5173 is busy, stop the older terminal sessi
 
 After pulling updates, stop the old server and rerun `npm run present` to update local content and rebuild the presentation, or run `npm run setup:local` followed by `npm run dev` for connected playback. `npm start` alone serves the previous build. Existing admin credentials and project edits are preserved. The update also replaces the old hero photo used as the NSITF showreel cover.
 
+## Back up before moving to Codex or another folder
+
+Run this on the laptop containing your actual admin edits, from the repository root, after stopping all local development/presentation servers with Ctrl+C. It creates a private sibling folder outside Git and preserves credentials.
+
+```sh
+backup_dir="../terseerugoh-local-backup-$(date +%Y%m%d-%H%M%S)"
+umask 077
+mkdir -p "$backup_dir/.wrangler"
+if [ -d .wrangler/state ]; then
+  cp -R .wrangler/state "$backup_dir/.wrangler/"
+fi
+if [ -d .local ]; then
+  cp -R .local "$backup_dir/"
+fi
+if [ -f .dev.vars ]; then
+  cp .dev.vars "$backup_dir/"
+fi
+echo "Local backup folder: $backup_dir"
+```
+
+Keep this backup private: it contains account/database information and may contain secrets. Privately copy any other ignored environment files you use as well. Save or commit source/assets separately after checking `git status`; the commands above back up runtime state, not uncommitted source files or the remote hosted database.
+
+Opening the same folder in Codex keeps using the same local files. For a fresh clone/worktree, restore the saved `.wrangler/state/`, `.local/` and `.dev.vars` to matching paths while the server is stopped. Back up existing destination state before restoring. Run `npm ci` as needed, then `npm run setup:local` and `npm run dev`. Setup preserves an existing account and project edits; do not use `--reset-admin` simply to move a project.
+
+The hosted review needs its own backup/recovery process; copying laptop state does not back it up.
+
 ## GitHub Codespaces
 
 The dev container pins Node 24, runs `npm ci` and `npm run setup:local`, and forwards port 5173. Run `npm run present`, then open port 5173 in the Ports panel. Keep port visibility private. Use the same `.local/admin-access.txt` in that codespace for its own local login.

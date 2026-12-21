@@ -61,4 +61,6 @@ VS Code also has **Portfolio: presentation**, **Portfolio: develop** and **Portf
 
 See [local review instructions](docs/LOCAL-REVIEW.md) and [handover notes](HANDOVER.md). Media source/licence notes are retained under `public/videos/` and `docs/`.
 
+For continued development in Codex, start with [AGENTS.md](AGENTS.md) and the first prompt in [HANDOVER.md](HANDOVER.md#first-prompt-in-codex). Back up existing laptop data using the [local backup steps](docs/LOCAL-REVIEW.md#back-up-before-moving-to-codex-or-another-folder) before moving to a fresh folder.
+
 The [hosted review](https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site) is separate. Pushing to GitHub does not publish it or sync either database. This repository uses standard `wrangler.jsonc` configuration; the Cloudflare backend still requires adaptation before deployment to Namecheap shared hosting.
