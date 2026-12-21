@@ -6,14 +6,14 @@ Updated 21 December 2026. This existing portfolio is in final review and launch 
 
 - Private source repository: https://github.com/bolammanuel/terseerugoh.
 - Functional baseline before this documentation handover: `670c7cf4a2e14603acb3a3ace0a0ae97c0195c2b` (20 December 2026). It includes the 18 December instant-filter/inline-showreel update.
-- Hosted review: https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site, version **53** before the lens/film-first update. This is an owner-private review, not the final custom-domain deployment.
+- Hosted review: https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site. This is an owner-private review, not the final custom-domain deployment.
 - Brand: **TerseerUgoh**, business **DIRECTOR TEE MEDIA**, intended domain **terseerugoh.com**. The supplied biography, contact links and headshot are populated. Visible location copy was intentionally omitted.
 - Four real Drive films are connected: **ASW Recap**, **PAYF 2026 Highlights**, **NSITF** and **Aminu's Wedding**. Nine starter photo collections are retained as studio drafts. The four actual films lead Home, Work and related projects; empty categories are omitted until work is published.
 - The selected wedding photograph appears in work cards and both Contact views. Contact's desktop photo meets the footer without a blank gap.
 - The mobile picker and desktop categories filter immediately in place. The View button and work-card reveal delay were removed; pagination, history/Back and screen-reader result announcements remain.
 - The homepage showreel uses the supplied 15-second NSITF excerpt at `/videos/nsitf-preview.mp4` (1920×1080, about 4.3 MB, silent, fast-start MP4). It autoplays only while visible; the matching NSITF work card loads its hover clip on demand. Full playback remains on Drive. Existing settings receive a one-time content update outside schema migrations; later owner changes are preserved.
-- The hero uses the supplied dark-lens direction, with optimized WebP artwork (about 31 KB/9 KB) in `data/client-hero.json`. It is independent of project covers, with left-aligned copy, right-aligned lens, a stacked mobile layout and hover-paused subtle motion.
-- The showreel keeps playing when hovered. Project previews start on hover/keyboard focus and stay still on touch screens; ASW, PAYF and the wedding film still need matching short excerpts. Full project players mount near visibility; dedicated watch pages retain their searchable embeds.
+- The hero uses the supplied dark-lens direction, with optimized WebP artwork (about 31 KB/9 KB) in `data/client-hero.json`. It is independent of project covers, with left-aligned copy, right-aligned lens, a stacked mobile layout and hover-paused subtle motion. Desktop copy/lens placement shares an 80rem composition to prevent excessive separation on wide screens.
+- The showreel keeps playing when hovered. Project previews start on hover/keyboard focus and stay still on touch screens; ASW, PAYF and the wedding film also have matching silent bundled excerpts. All four films have hover clips; the smaller ASW replacement supplied on 21 December is the encoded source. Full project players mount near visibility; dedicated watch pages retain their searchable embeds.
 - Public navigation has no admin link or Contact dot. The admin login has no unnecessary sign-in-help disclosure.
 
 ## Run the existing project
@@ -48,7 +48,7 @@ Local admin changes do not update the hosted database. A GitHub push does not pu
 ## Remaining launch work
 
 1. **Finish approved content.** Obtain and organise the remaining real photographs, project names and featured films, then publish approved projects. Starter collections are already kept as drafts. The agreed initial target was seven featured films and at least 50 approved photos, with conferences, summits and documentaries as the main focus. Keep descriptions optional and short.
-2. **Complete matching previews.** The NSITF showreel/card has the supplied direct MP4 excerpt. Other films still need their own short excerpts for hover playback. Keep filenames/source identities matched; never use the NSITF excerpt for a different film. A later R2 migration only needs a new direct HTTPS MP4/WebM URL.
+2. **Complete matching previews.** NSITF, ASW, PAYF and the wedding film now have their own supplied excerpts. Future films need matching short excerpts for hover playback. Keep filenames/source identities matched; never use the NSITF excerpt for a different film. A later R2 migration only needs a new direct HTTPS MP4/WebM URL.
 3. **Set up the selected production host.** The user selected Cloudflare for both domain registration and Workers/D1 hosting. Create the client-owned account/deployment when ready, then move preview assets to R2 if desired. Account setup and the final domain are pending; do not assume they are connected.
 4. **Complete client-owned services and access.** Connect the client's media/upload settings, verify visitor access to every embed, create/test the production studio credentials on HTTPS, and agree account ownership and recovery.
 5. **Launch on the final domain.** Connect `terseerugoh.com`, settle canonical host/HTTPS, confirm the production database and backups, and explicitly enable search indexing only for the approved public portfolio.

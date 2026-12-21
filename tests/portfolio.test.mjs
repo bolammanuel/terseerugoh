@@ -433,6 +433,14 @@ assert.equal(filmHomepage.hero.cover,'/images/lens-hero.webp');
 assert.equal((await mod.readPublicCatalog()).total,4);
 assert.deepEqual((await mod.readPublicWorkIndex()).categories,['Conferences','Weddings']);
 const storedClient=await mod.readPortfolio(true);
+const filmPreviewUpdate=JSON.parse(readFileSync('data/client-film-previews.json','utf8'));
+for(const preview of filmPreviewUpdate.previews){
+ const project=storedClient.projects.find(project=>project.id===preview.projectId);
+ assert.equal(project.filmPreviews[preview.filmUrl],preview.preview);
+ assert.deepEqual(project.videos,[preview.filmUrl],'The original full film remains unchanged.');
+ assert.equal(filmHomepage.projects.find(project=>project.id===preview.projectId).previewClip,preview.preview);
+ assert.equal((await request('POST',{project})).status,200,'Bundled client clips remain valid when the owner saves a project.');
+}
 assert.equal(storedClient.projects.length,13);
 assert.equal(storedClient.projects.filter(project=>project.demo&&!project.published).length,9);
 assert.equal(await mod.readPublicProject(clientSeed.projects.find(project=>project.demo).id),null);

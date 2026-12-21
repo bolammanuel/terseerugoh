@@ -35,6 +35,11 @@
 @keyframes lens-reflection{from{opacity:.12;transform:translate3d(-2%,-1%,0)}to{opacity:.36;transform:translate3d(2%,1%,0)}}
 @media(hover:hover) and (pointer:fine){.lens-hero:hover .lens-reflection{animation-play-state:paused}}
 .lens-hero:focus-within .lens-reflection{animation-play-state:paused}
+@media(min-width:761px){
+  .lens-hero .hero-content{width:100%;max-width:80rem;margin-inline:auto;padding-inline:2rem}
+  .lens-hero .hero-photo{right:max(0px,calc((100% - 80rem)/2 + 5rem))}
+  .lens-hero .lens-reflection{left:auto;width:min(34rem,44%);right:max(0px,calc((100% - 80rem)/2 + 5rem))}
+}
 @media(max-width:760px){
   .hero.lens-hero{height:37rem;min-height:35rem}
   .lens-hero .hero-photo{width:100%;height:60%;object-fit:cover;object-position:right center;transform-origin:78% 48%}

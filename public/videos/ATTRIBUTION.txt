@@ -29,3 +29,33 @@ Changes: retained the complete 16:9 frame and duration; resized from 3840x2160
 to 1920x1080, removed audio for silent ambient playback, encoded H.264/yuv420p
 with fast-start metadata. The supplied source and full Drive film are unchanged.
 Used for the client's homepage showreel and matching NSITF project preview.
+
+asw-preview.mp4
+Client-supplied ASW excerpt (smaller replacement), supplied 21 December 2026.
+Source: https://drive.google.com/file/d/1khQdE6jMHbuhu4fmbry48Gr6t0fCgtt-/view
+Original full film: https://drive.google.com/file/d/1FNKju9x8pzJCRCBwt7IWngJhCmtIp1gM/view
+Changes: first 15 seconds; retained the complete 4:3 frame, resized from
+2880x2160 to 1440x1080, audio removed, H.264/yuv420p, 25 fps, fast-start MP4.
+Used only for the matching ASW project's silent hover preview.
+
+payf-preview.mp4
+Client-supplied PAYF excerpt, supplied 21 December 2026.
+Source: https://drive.google.com/file/d/1ZbVVRa52Sb5eYzDoRhLlhFwi0nyDYfa1/view
+Original full film: https://drive.google.com/file/d/1H0ZU723TGLEZQ2vZrjhcNVi50BzRVdxj/view
+Changes: trimmed to 15 seconds starting at 00:01 to skip the initial black frame;
+retained the complete 4:3 frame, resized from 2880x2160 to 1440x1080,
+audio removed, H.264/yuv420p, 25 fps, fast-start MP4.
+Used only for the matching PAYF project's silent hover preview.
+
+wedding-preview.mp4
+Client-supplied Aminu wedding excerpt, supplied 21 December 2026.
+Source: https://drive.google.com/file/d/1AK8Raohup5_9Zl4TnB5xHbX-hpRZsyHq/view
+Original full film: https://drive.google.com/file/d/1I5Rfy1oIZW-2n2nLzzyJUekwByIY3dXf/view
+Changes: retained the complete 4:3 frame and supplied duration (about 15 seconds);
+resized from 2880x2160 to 1440x1080, audio removed, H.264/yuv420p,
+25 fps, fast-start MP4.
+Used only for the matching wedding project's silent hover preview.
+
+These preview encodings do not replace or change any original full film.
+Card previews fill the existing cover area. Full playback uses the original
+Drive player and its complete viewport, including captions and native controls.

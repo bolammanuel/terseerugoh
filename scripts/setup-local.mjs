@@ -26,6 +26,8 @@ const previewUpdate=JSON.parse(readFileSync(resolve(root,'data/client-preview-up
 statements.push(...previewUpdate.statements.map(sql=>sql+';'));
 const collectionUpdate=JSON.parse(readFileSync(resolve(root,'data/client-collection-update.json'),'utf8'));
 statements.push(...collectionUpdate.statements.map(sql=>sql+';'));
+const filmPreviews=JSON.parse(readFileSync(resolve(root,'data/client-film-previews.json'),'utf8'));
+statements.push(...filmPreviews.previews.flatMap(preview=>preview.statements.map(sql=>sql+';')));
 const seedPath=resolve(local,'local-seed.sql');
 writeFileSync(seedPath,statements.join('\n')+'\n',{mode:0o600});
 if(process.argv.includes('--dry-run')){

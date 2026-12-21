@@ -29,7 +29,7 @@ try{
   const password='Disposable offline review test passphrase 52',salt=randomBytes(16);
   const hash=`scrypt-v1:${salt.toString('hex')}:${scryptSync(password,salt,32,{N:16384,r:8,p:5,maxmem:32*1024*1024}).toString('hex')}`;
   await db.prepare("INSERT INTO studio_credentials (key,username,password_hash,updated_at) VALUES ('client','test-review',?,?)").bind(hash,Date.now()).run();
-  const assets=new Set(['/fonts/manrope.ttf','/fonts/manrope-semibold.ttf','/fonts/cormorant.ttf','/fonts/cormorant-italic.ttf','/videos/showreel-preview.mp4','/videos/sample-preview.mp4','/videos/nsitf-preview.mp4','/images/lens-hero.webp','/images/lens-hero-small.webp']);
+  const assets=new Set(['/fonts/manrope.ttf','/fonts/manrope-semibold.ttf','/fonts/cormorant.ttf','/fonts/cormorant-italic.ttf','/videos/showreel-preview.mp4','/videos/sample-preview.mp4','/videos/nsitf-preview.mp4','/videos/asw-preview.mp4','/videos/payf-preview.mp4','/videos/wedding-preview.mp4','/images/lens-hero.webp','/images/lens-hero-small.webp']);
   const paths=['/','/work','/work?page=2','/work?category=Conferences','/behind-the-lens','/contact','/admin',...seed.projects.filter(p=>p.published&&p.videos.some(v=>v.includes('drive.google.com'))).flatMap(p=>[`/work/${p.id}`,`/work/${p.id}/films/1`])];
   for(const path of paths){
     const response=await runtime.dispatchFetch(origin+path);assert.equal(response.status,200,path);
