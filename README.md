@@ -1,6 +1,6 @@
 # TerseerUgoh — Photography & Film
 
-Portfolio for DIRECTOR TEE MEDIA. React, TypeScript, Vinext and a local Cloudflare D1 database. Client branding, profile and headshot are included, alongside three conference films and one wedding film from Google Drive. Other projects remain sample content.
+Portfolio for DIRECTOR TEE MEDIA. React, TypeScript, Vinext and a local Cloudflare D1 database. Client branding, profile and headshot are included, alongside three conference films and one wedding film from Google Drive. The four supplied films lead the public portfolio; starter photo collections remain editable drafts.
 
 ## First setup on your laptop
 
@@ -13,7 +13,7 @@ npm ci
 npm run setup:local
 ```
 
-Already cloned? Run `git pull --ff-only` from the repository folder, then `npm ci`.
+Already cloned? Run `git pull --ff-only origin main` from the repository folder, then `npm ci`.
 
 ## Present without internet
 
@@ -31,17 +31,19 @@ Photos, fonts, navigation, galleries and admin edits work locally. Original Driv
 
 After pulling the update, run `npm run setup:local` and `npm run dev`. Open http://localhost:5173/work. The three conference films and wedding film are separate projects, with automatic video covers and no required photographs. Their titles are based on the supplied filenames. Unknown event years are left blank.
 
-Drive films play inside the portfolio and require internet and visitor-accessible sharing permissions. You can paste a Drive sharing link or iframe into the Films tab or the full-showreel field. Silent hover/autoplay previews still need a separate direct MP4/WebM clip. Offline presentation uses labelled sample playback.
+Drive films play inside the portfolio and require internet and visitor-accessible sharing permissions. You can paste a Drive sharing link or iframe into the Films tab or the full-showreel field. Silent hover/autoplay previews still need a separate direct MP4/WebM clip. Offline presentation keeps the supplied NSITF excerpt and client film covers available; full Drive films still need internet.
 
-The homepage showreel now uses the client-supplied 15-second NSITF excerpt for silent automatic playback. Its 1920×1080 MP4 is about 4.3 MB and starts loading only when the showreel is visible; the matching NSITF work card loads it on hover. Reduced-motion/data-saving preferences keep the cover still. The excerpt also works offline; the full Drive film needs internet.
+The homepage showreel now uses the client-supplied 15-second NSITF excerpt for silent automatic playback. Its 1920×1080 MP4 is about 4.3 MB and starts loading only when the showreel is visible; the matching NSITF work card loads it on hover. The showreel keeps playing when hovered and pauses offscreen. Project cards play matching excerpts only on desktop hover/keyboard focus and keep still covers on touch screens. Reduced-motion/data-saving preferences keep the cover still. The excerpt also works offline; the full Drive film needs internet.
 
-Edit or replace it under **Admin → Studio details → Homepage showreel → Automatic showreel preview → Video file URL**. The bundled path is `/videos/nsitf-preview.mp4`; a later direct HTTPS MP4/WebM URL from Cloudflare R2 works in the same field. Full films in project pages retain their provider controls.
+Edit or replace it under **Admin → Studio details → Homepage showreel → Automatic showreel preview → Video file URL**. The bundled path is `/videos/nsitf-preview.mp4`; a later direct HTTPS MP4/WebM URL from Cloudflare R2 works in the same field. Full films in project pages retain their provider controls and load their players only near visibility; dedicated watch pages keep their searchable provider embeds. ASW, PAYF and the wedding film still need their own short excerpts for hover playback.
+
+The hero now uses lightweight WebP lens artwork based on the supplied references, with the headline on the left, lens on the right and a stacked phone layout. Its subtle animation pauses on hover; the hero image remains independent of project covers.
 
 ## Develop and check
 
 ```sh
 npm run dev           # edit with live reload; external video players need internet
-npm run dev:offline   # live reload with the offline playback samples
+npm run dev:offline   # live reload for the offline review
 npm run typecheck
 npm test
 npm run test:local    # check the built offline app, login, edits and bundled assets

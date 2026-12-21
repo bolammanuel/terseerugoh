@@ -14,7 +14,7 @@ import {filmPath,filmTitle} from "../../../lib/seo";
 type ProjectMedia="films"|"photos";
 
 function ProjectFilm({project,url,index}:{project:Project;url:string;index:number}){
-  return <div className="project-film-item"><FilmPlayer url={url} title={filmTitle(project,index)} watchHref={filmPath(project.id,index+1)} immediate={index===0} accessibility={project.filmAccessibility?.[url]}/></div>;
+  return <div className="project-film-item"><FilmPlayer url={url} title={filmTitle(project,index)} watchHref={filmPath(project.id,index+1)} defer cover={project.cover} accessibility={project.filmAccessibility?.[url]}/></div>;
 }
 
 export default function ProjectDetail({project,related,settings}:{project:Project;related:ProjectCardData[];settings:StudioSettings}){

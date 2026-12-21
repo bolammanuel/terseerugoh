@@ -93,8 +93,9 @@ const detail=mod.renderToStaticMarkup(mod.createElement(mod.ProjectDetail,{proje
 assert.match(detail,/href="\/work\/real-conference\/films\/1"/);assert.match(detail,/alt="Client conference/);assert.match(detail,/hidden=""/);
 assert.match(detail,/aria-label="Back to projects"/);
 assert.doesNotMatch(detail,/aria-label="(?:Enter|Exit) fullscreen"|film-fullscreen|is-expanded/);
-assert.match(detail,/<iframe[^>]*src="https:\/\/www.youtube-nocookie.com\/embed\//);
-assert.match(detail,/allow="[^"]*fullscreen[^"]*"/);
+assert.doesNotMatch(detail,/<iframe\b/);
+assert.match(detail,/deferred-film-cover/);
+assert.match(rendered,/allow="[^"]*fullscreen[^"]*"/);
 assert.doesNotMatch(detail,/event-film-play|cinema-backdrop|autoplay=1/);
 assert.match(rendered,/aria-label="Back to project"/);
 for(const [index,category] of ['Conferences','Summits','Documentaries','Weddings','Concerts','Portraits','Future category'].entries()){
@@ -121,19 +122,20 @@ for(const supplied of JSON.parse(readFileSync('data/client-drive-videos.json','u
   mod.renderToStaticMarkup(await mod.FilmPage({params:Promise.resolve({id:p.id,number:'1'})})),
   mod.renderToStaticMarkup(mod.createElement(mod.VideoModal,{url,title:p.title,demo:false,onClose:()=>{}})),
  ];
- for(const html of surfaces){
+ for(const [surface,html] of surfaces.entries()){
   const aspects=Array.from(html.matchAll(/--film-aspect:([^;\"]+)/g),match=>Number(match[1]));
   assert.ok(aspects.length>0,p.id);
   assert.ok(aspects.every(aspect=>Math.abs(aspect-16/9)<.000001),`${p.id} must use a landscape frame on every surface`);
-  assert.ok(html.includes(`src="${url}"`),`${p.id} must retain the original provider source`);
+  if(surface===0){assert.doesNotMatch(html,/<iframe\b/);assert.match(html,/deferred-film-cover/);}
+  else assert.ok(html.includes(`src="${url}"`),`${p.id} must retain the original provider source`);
   assert.doesNotMatch(html,/event-film-play/);
   assert.doesNotMatch(html,/aria-label="(?:Enter|Exit) fullscreen"|film-fullscreen|is-expanded/);
-  assert.match(html,/allow="[^"]*fullscreen[^"]*"/);
+  if(surface!==0)assert.match(html,/allow="[^"]*fullscreen[^"]*"/);
  }
 }
 console.log('PASS: all four supplied films use 16:9 project, watch and modal frames while preserving their original Drive sources.');
 console.log('PASS: concise project headings and film navigation are shared by every current category and newly added categories.');
-console.log('PASS: project films render the provider player directly with icon navigation, explicit fullscreen permission and no duplicate poster play step.');
+console.log('PASS: project players wait for visibility, dedicated watch pages retain searchable provider players, native fullscreen and one provider play step.');
 await assert.rejects(()=>mod.FilmPage({params:Promise.resolve({id:project.id,number:'999'})}),/Not found/);
 await assert.rejects(()=>mod.FilmPage({params:Promise.resolve({id:'private-draft',number:'1'})}),/Not found/);
 const ctx={props:{}};

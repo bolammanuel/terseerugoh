@@ -1,0 +1,7 @@
+{
+  "key": "client-film-first-v1",
+  "statements": [
+    "UPDATE projects SET published=0 WHERE demo=1 AND id IN ('a-little-closer','after-the-sun-goes-down','conference-notes','documentary-notes','in-her-own-light','somewhere-in-between','summit-notes','the-art-of-being','the-way-we-love') AND EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM projects WHERE published=1 AND demo=0) AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-film-first-v1')",
+    "INSERT OR IGNORE INTO studio_settings (key,value) SELECT 'client-film-first-v1','true' WHERE EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM projects WHERE published=1 AND demo=0)"
+  ]
+}

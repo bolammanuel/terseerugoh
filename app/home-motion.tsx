@@ -37,8 +37,9 @@ function useAmbientMotion(target:RefObject<HTMLElement|null>,suspended=false){
 export function MotionHero({hero}:{hero:HeroData|null}){
   const host=useRef<HTMLElement>(null);
   const motion=useAmbientMotion(host);
-  return <section ref={host} className="hero motion-hero" aria-label="Introduction" data-motion={motion.active?"playing":"paused"}>
-    <img className="hero-photo" src={optimizedImage(hero?.cover||"/images/conference.jpg",1920)} alt={hero?.description||samplePhotoDescriptions[hero?.cover||"/images/conference.jpg"]||hero?.title||"Featured portfolio photograph"} fetchPriority="high"/>
+  return <section ref={host} className={`hero motion-hero ${hero?.kind==="lens"?"lens-hero":""}`} aria-label="Introduction" data-motion={motion.active?"playing":"paused"}>
+    <img className="hero-photo" src={optimizedImage(hero?.cover||"/images/conference.jpg",1920)} srcSet={hero?.smallCover?`${hero.smallCover} 800w, ${hero.cover} 1600w`:undefined} sizes={hero?.smallCover?"(max-width: 760px) 150vw, 100vw":undefined} width={hero?.kind==="lens"?1600:undefined} height={hero?.kind==="lens"?900:undefined} alt={hero?.description||samplePhotoDescriptions[hero?.cover||"/images/conference.jpg"]||hero?.title||"Featured portfolio photograph"} fetchPriority="high"/>
+    {hero?.kind==="lens"&&<span className="lens-reflection" aria-hidden="true"/>}
     <div className="hero-shade"/>
     <div className="hero-content"><h1>For the moments<br/>that <em>stay.</em></h1><div className="hero-bottom"><a href="#selected-work" className="explore-link">View work <span className="scroll-mark"/></a></div></div>
   </section>;
@@ -49,20 +50,19 @@ export function AmbientShowreel({showreel,suspended,onOpen}:{showreel:ShowreelDa
   const motion=useAmbientMotion(host,suspended);
   const [started,setStarted]=useState(false),[ready,setReady]=useState(false);
   const [playing,setPlaying]=useState(false),[failed,setFailed]=useState(false);
-  const [hovered,setHovered]=useState(false);
   const clip=showreel.previewClip;
   useEffect(()=>{if(motion.active&&clip)setStarted(true);},[motion.active,clip]);
   useEffect(()=>{
     const player=video.current;
     if(!player||!started)return;
-    if(motion.active&&!hovered&&!failed){player.muted=true;void player.play().catch(()=>setPlaying(false));}
+    if(motion.active&&!failed){player.muted=true;void player.play().catch(()=>setPlaying(false));}
     else player.pause();
-  },[motion.active,started,failed,clip,hovered]);
+  },[motion.active,started,failed,clip]);
   function togglePreview(){
     motion.setPaused(paused=>!paused);
   }
   return <section ref={host} id="showreel" className="home-showreel reveal" aria-label="Showreel" data-preview-state={playing?"playing":"paused"}>
-    <div className={`showreel-stage ${clip?"":"showreel-stage-player"} ${ready&&!failed?"preview-ready":""}`} onPointerEnter={event=>{if(event.pointerType==="mouse")setHovered(true);}} onPointerLeave={()=>setHovered(false)}>
+    <div className={`showreel-stage ${clip?"":"showreel-stage-player"} ${ready&&!failed?"preview-ready":""}`}>
       {clip?<button type="button" className="showreel-cover" onClick={onOpen} aria-label="Watch the showreel">
         <ProjectPoster cover={showreel.cover} videoUrl={showreel.url} width={1400}/>
         <span className={`ambient-preview ${ready&&!failed?"is-ready":""}`} aria-hidden="true">

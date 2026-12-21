@@ -6,13 +6,14 @@ Updated 21 December 2026. This existing portfolio is in final review and launch 
 
 - Private source repository: https://github.com/bolammanuel/terseerugoh.
 - Functional baseline before this documentation handover: `670c7cf4a2e14603acb3a3ace0a0ae97c0195c2b` (20 December 2026). It includes the 18 December instant-filter/inline-showreel update.
-- Hosted review: https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site, version **52** when checked for this handover. This is an owner-private review, not the final custom-domain deployment.
+- Hosted review: https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site, version **53** before the lens/film-first update. This is an owner-private review, not the final custom-domain deployment.
 - Brand: **TerseerUgoh**, business **DIRECTOR TEE MEDIA**, intended domain **terseerugoh.com**. The supplied biography, contact links and headshot are populated. Visible location copy was intentionally omitted.
-- Four real Drive films are connected: **ASW Recap**, **PAYF 2026 Highlights**, **NSITF** and **Aminu's Wedding**. Other collections and much of the photography remain demonstration content.
+- Four real Drive films are connected: **ASW Recap**, **PAYF 2026 Highlights**, **NSITF** and **Aminu's Wedding**. Nine starter photo collections are retained as studio drafts. The four actual films lead Home, Work and related projects; empty categories are omitted until work is published.
 - The selected wedding photograph appears in work cards and both Contact views. Contact's desktop photo meets the footer without a blank gap.
 - The mobile picker and desktop categories filter immediately in place. The View button and work-card reveal delay were removed; pagination, history/Back and screen-reader result announcements remain.
 - The homepage showreel uses the supplied 15-second NSITF excerpt at `/videos/nsitf-preview.mp4` (1920×1080, about 4.3 MB, silent, fast-start MP4). It autoplays only while visible; the matching NSITF work card loads its hover clip on demand. Full playback remains on Drive. Existing settings receive a one-time content update outside schema migrations; later owner changes are preserved.
-- The next hero direction is a dark lens at the right with existing headline/CTA at the left and responsive mobile composition. This visual change is discussed and still pending.
+- The hero uses the supplied dark-lens direction, with optimized WebP artwork (about 31 KB/9 KB) in `data/client-hero.json`. It is independent of project covers, with left-aligned copy, right-aligned lens, a stacked mobile layout and hover-paused subtle motion.
+- The showreel keeps playing when hovered. Project previews start on hover/keyboard focus and stay still on touch screens; ASW, PAYF and the wedding film still need matching short excerpts. Full project players mount near visibility; dedicated watch pages retain their searchable embeds.
 - Public navigation has no admin link or Contact dot. The admin login has no unnecessary sign-in-help disclosure.
 
 ## Run the existing project
@@ -25,7 +26,7 @@ npm run setup:local
 npm run dev
 ```
 
-Open http://localhost:5173 and http://localhost:5173/admin. Connected mode is the appropriate review mode for the original Drive films. On an existing clone, stop the old server and pull with `git pull --ff-only` before setup/development; preserve any uncommitted edits.
+Open http://localhost:5173 and http://localhost:5173/admin. Connected mode is the appropriate review mode for the original Drive films. On an existing clone, stop the old server and pull with `git pull --ff-only origin main` before setup/development; preserve any uncommitted edits.
 
 `npm run present` prepares local data, builds an offline presentation and serves it. Fonts, photos, navigation and admin run locally. Original client films show their own cover offline; their provider playback needs connected mode and internet. Explicit sample collections retain labelled sample playback. `npm start` serves the last build, so use a fresh build when reviewing source changes.
 
@@ -46,8 +47,8 @@ Local admin changes do not update the hosted database. A GitHub push does not pu
 
 ## Remaining launch work
 
-1. **Finish approved content.** Obtain and organise the remaining real photographs, project names and featured films, then replace or unpublish sample collections. The agreed initial target was seven featured films and at least 50 approved photos, with conferences, summits and documentaries as the main focus. Keep descriptions optional and short.
-2. **Complete matching previews.** The NSITF showreel/card now has the supplied direct MP4 excerpt. Other films still need their own short excerpts for hover playback. Keep filenames/source identities matched; never use the NSITF excerpt for a different film. A later R2 migration only needs a new direct HTTPS MP4/WebM URL.
+1. **Finish approved content.** Obtain and organise the remaining real photographs, project names and featured films, then publish approved projects. Starter collections are already kept as drafts. The agreed initial target was seven featured films and at least 50 approved photos, with conferences, summits and documentaries as the main focus. Keep descriptions optional and short.
+2. **Complete matching previews.** The NSITF showreel/card has the supplied direct MP4 excerpt. Other films still need their own short excerpts for hover playback. Keep filenames/source identities matched; never use the NSITF excerpt for a different film. A later R2 migration only needs a new direct HTTPS MP4/WebM URL.
 3. **Set up the selected production host.** The user selected Cloudflare for both domain registration and Workers/D1 hosting. Create the client-owned account/deployment when ready, then move preview assets to R2 if desired. Account setup and the final domain are pending; do not assume they are connected.
 4. **Complete client-owned services and access.** Connect the client's media/upload settings, verify visitor access to every embed, create/test the production studio credentials on HTTPS, and agree account ownership and recovery.
 5. **Launch on the final domain.** Connect `terseerugoh.com`, settle canonical host/HTTPS, confirm the production database and backups, and explicitly enable search indexing only for the approved public portfolio.

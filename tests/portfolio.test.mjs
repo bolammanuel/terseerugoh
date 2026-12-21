@@ -21,6 +21,7 @@ assert.equal((await mod.adminPage()).type.name,'AdminLogin');
 globalThis.__portfolioTest.user=owner;
 assert.equal((await mod.adminPage()).type.name,'StudioMock');
 let r=await request();assert.equal(r.status,200);assert.equal(r.data.projects.length,9);
+const initialStarterProjects=r.data.projects;
 assert.equal((await mod.readHomepage()).projects.length,4);
 assert.equal((await mod.readHomepage()).showreel.previewClip,'/videos/showreel-preview.mp4');
 assert.equal((await mod.readPublicCatalog({category:'Films'})).total,1);
@@ -410,6 +411,41 @@ for(const untouched of [{...oldClientProfile,domain:'another.example'},{...oldCl
 }
 sqlite.exec('ROLLBACK TO client_reel_replacement');sqlite.exec('RELEASE client_reel_replacement');
 console.log('PASS: client showreel uses the supplied NSITF film, removes the foreign preview, preserves contact details and respects later studio choices.');
+
+// A client review leads with the supplied films; sample albums stay editable
+// drafts, while newly supplied photographs can still be published normally.
+sqlite.exec('SAVEPOINT client_film_first');
+const clientSeed={settings:{...oldClientProfile,showreelUrl:ownReel.url,showreelCover:ownReel.cover,showreelPreview:ownReel.preview},projects:[
+ ...JSON.parse(readFileSync('data/client-drive-videos.json','utf8')).map((film,index)=>({id:film.id,title:film.title,category:film.category,year:film.year,location:'',description:'',cover:film.poster,images:[],videos:[`https://drive.google.com/file/d/${film.fileId}/preview`],published:true,position:index,demo:false})),
+ ...initialStarterProjects,
+]};
+const collectionUpdate=JSON.parse(readFileSync('data/client-collection-update.json','utf8'));
+sqlite.exec('DELETE FROM projects');
+sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(clientSeed.settings));
+sqlite.prepare('DELETE FROM studio_settings WHERE key=?').run(collectionUpdate.key);
+const insertClient=sqlite.prepare('INSERT INTO projects (id,title,category,description,location,year,cover,images,videos,film_previews,published,position,demo,accessibility) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+for(const project of clientSeed.projects)insertClient.run(project.id,project.title,project.category,project.description,project.location,project.year,project.cover,JSON.stringify(project.images),JSON.stringify(project.videos),JSON.stringify(project.filmPreviews||{}),1,project.position,project.demo?1:0,JSON.stringify({imageDescriptions:project.imageDescriptions||{},filmAccessibility:project.filmAccessibility||{}}));
+const filmHomepage=await mod.readHomepage();
+assert.equal(filmHomepage.projects.length,4);
+assert.ok(filmHomepage.projects.every(project=>project.filmCount>0&&!project.demo));
+assert.equal(filmHomepage.hero.kind,'lens');
+assert.equal(filmHomepage.hero.cover,'/images/lens-hero.webp');
+assert.equal((await mod.readPublicCatalog()).total,4);
+assert.deepEqual((await mod.readPublicWorkIndex()).categories,['Conferences','Weddings']);
+const storedClient=await mod.readPortfolio(true);
+assert.equal(storedClient.projects.length,13);
+assert.equal(storedClient.projects.filter(project=>project.demo&&!project.published).length,9);
+assert.equal(await mod.readPublicProject(clientSeed.projects.find(project=>project.demo).id),null);
+assert.ok((await mod.readPublicProject('nsitf-film')).related.every(project=>!project.demo));
+const actualPhoto={...p,id:'client-real-photos',title:'An approved photo story',category:'Portraits',videos:[],images:['https://images.example.test/approved.jpg'],published:true,demo:false};
+assert.equal((await request('POST',{project:actualPhoto})).status,200);
+assert.equal((await mod.readPublicCatalog()).total,5);
+assert.ok((await mod.readPublicProject(actualPhoto.id)).project.images.length>0);
+const restoredSample={...storedClient.projects.find(project=>project.demo),published:true};
+assert.equal((await request('POST',{project:restoredSample})).status,200);
+assert.ok((await mod.readPublicProject(restoredSample.id)).project.published,'A later deliberate owner publication is preserved.');
+sqlite.exec('ROLLBACK TO client_film_first');sqlite.exec('RELEASE client_film_first');
+console.log('PASS: the client homepage and work grid show the four real films first, preserve nine starter drafts, use the independent lens hero and accept later approved photo projects and owner publications.');
 
 sqlite.close();
 delete globalThis.__portfolioTest;

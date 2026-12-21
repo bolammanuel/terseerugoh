@@ -24,6 +24,8 @@ statements.push(`UPDATE studio_settings SET value=json_set(value,'$.showreelUrl'
 statements.push(`UPDATE studio_settings SET value=json_set(value,'$.showreelCover',${quote(reel.cover)}) WHERE key='profile' AND json_extract(value,'$.domain')=${quote(reel.domain)} AND json_extract(value,'$.showreelUrl')=${quote(reel.url)} AND COALESCE(json_extract(value,'$.showreelCover'),'') IN ('',${quote(reel.replacesCover)});`);
 const previewUpdate=JSON.parse(readFileSync(resolve(root,'data/client-preview-update.json'),'utf8'));
 statements.push(...previewUpdate.statements.map(sql=>sql+';'));
+const collectionUpdate=JSON.parse(readFileSync(resolve(root,'data/client-collection-update.json'),'utf8'));
+statements.push(...collectionUpdate.statements.map(sql=>sql+';'));
 const seedPath=resolve(local,'local-seed.sql');
 writeFileSync(seedPath,statements.join('\n')+'\n',{mode:0o600});
 if(process.argv.includes('--dry-run')){
