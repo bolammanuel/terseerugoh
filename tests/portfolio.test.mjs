@@ -6,7 +6,7 @@ const sqlite = new DatabaseSync(':memory:');
 for(const migration of JSON.parse(readFileSync('drizzle/meta/_journal.json','utf8')).entries)sqlite.exec(readFileSync(`drizzle/${migration.tag}.sql`,'utf8'));
 const database={
  prepare(sql){let values=[];return {bind(...args){values=args;return this},async first(){return sqlite.prepare(sql).get(...values)||null},async all(){return {results:sqlite.prepare(sql).all(...values)}},async run(){return sqlite.prepare(sql).run(...values)}}},
- async batch(statements){sqlite.exec('BEGIN');try{const result=[];for(const s of statements)result.push(await s.run());sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}
+ async batch(statements){sqlite.exec('SAVEPOINT d1_batch');try{const result=[];for(const s of statements)result.push(await s.run());sqlite.exec('RELEASE d1_batch');return result}catch(e){sqlite.exec('ROLLBACK TO d1_batch');sqlite.exec('RELEASE d1_batch');throw e}}
 };
 globalThis.__portfolioTest={env:{DB:database,STUDIO_PRIVATE_BOOTSTRAP:'true'},user:null};
 const result=await build({stdin:{contents:"export {default as adminPage} from './app/admin/page.tsx'; export {default as homePage} from './app/page.tsx'; export {default as workPage} from './app/work/page.tsx'; export * as coverRoute from './app/api/video-cover/route.ts'; export {fetchVideoThumbnail,resolveVideoThumbnail,safeVideoThumbnail,openGraphThumbnail,videoCoverKey} from './lib/video-covers.ts'; export * as routes from './app/api/studio/route.ts'; export * as uploads from './app/api/studio/upload-signature/route.ts'; export {readPortfolio} from './lib/portfolio-store.ts'; export {embedUrl,videoDetails,instagramEmbedUrl} from './lib/portfolio-data.ts'; export {readPublicCatalog,readPublicWorkIndex,readPublicProject,readHomepage,shuffleProjects} from './lib/public-portfolio.ts';",resolveDir:process.cwd()},bundle:true,jsx:'automatic',write:false,format:'esm',platform:'node',plugins:[{name:'test-context',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onResolve({filter:/^next\/headers$/},()=>({path:'headers',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^\.\/studio$/},({importer})=>importer.endsWith('/app/admin/page.tsx')?({path:'studio',namespace:'test'}):undefined);b.onLoad({filter:/.*/,namespace:'test'},({path})=>({contents:path==='env'?'export const env=globalThis.__portfolioTest.env;':path==='headers'?'export async function headers(){return new Headers({host:"portfolio.example"});}':path==='navigation'?'export function redirect(path){const error=new Error("Redirect");error.redirectTo=path;throw error;}':path==='studio'?'export default function StudioMock(){return null;}':'export async function getChatGPTUser(){return globalThis.__portfolioTest.user;} export async function requireChatGPTUser(returnTo){const user=globalThis.__portfolioTest.user;if(!user){const error=new Error("Sign in");error.redirectTo="/signin-with-chatgpt?return_to="+encodeURIComponent(returnTo);throw error;}return user;}'}));}}]});
@@ -155,6 +155,8 @@ assert.equal((await mod.readHomepage()).showreel.previewClip,'https://media.exam
 assert.equal((await request('PATCH',{settings:{showreelPreview:'https://media.example.test/reel-preview.mp4'}})).status,200);
 assert.equal((await mod.readHomepage()).showreel.previewClip,'https://media.example.test/reel-preview.mp4');
 assert.equal((await request()).data.settings.showreelPreview,'https://media.example.test/reel-preview.mp4');
+assert.equal((await request('PATCH',{settings:{showreelPreview:'/videos/nsitf-preview.mp4'}})).status,200);
+assert.equal((await request()).data.settings.showreelPreview,'/videos/nsitf-preview.mp4');
 for(const showreelPreview of ['javascript:alert(1)','http://media.example.test/reel.mp4','https://media.example.test/page.html'])assert.equal((await request('PATCH',{settings:{showreelPreview}})).status,400);
 assert.equal((await request('PATCH',{settings:{showreelUrl:'https://vimeo.com/123456789',showreelPreview:''}})).status,200);
 assert.equal((await mod.readHomepage()).showreel.previewClip,undefined);
@@ -380,10 +382,10 @@ sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSO
 const actualReel=await mod.readHomepage();
 assert.equal(actualReel.showreel.url,ownReel.url);
 assert.equal(actualReel.showreel.cover,ownReel.cover);
-assert.equal(actualReel.showreel.previewClip,undefined);
+assert.equal(actualReel.showreel.previewClip,ownReel.preview);
 const savedOwnProfile=JSON.parse(sqlite.prepare("SELECT value FROM studio_settings WHERE key='profile'").get().value);
 assert.equal(savedOwnProfile.email,'keep@example.test');
-assert.equal(savedOwnProfile.showreelPreview,'');
+assert.equal(savedOwnProfile.showreelPreview,ownReel.preview);
 assert.equal((await mod.readPortfolio(true)).settings.showreelUrl,ownReel.url);
 for(const cover of ['',ownReel.replacesCover]){
  const stored={...savedOwnProfile,showreelCover:cover,showreelPreview:'https://media.example.test/nsitf-preview.mp4',showreelAccessibility:{title:'NSITF conference film'}};

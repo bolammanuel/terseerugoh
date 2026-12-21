@@ -20,3 +20,12 @@ License and item Free License status checked 14 December 2026.
 Changes: trimmed to 8 seconds, resized to 960x540, audio removed, H.264 encoded.
 Temporary portfolio stock preview only; this is not Terseer Ugoh's own work.
 The connected full film and its hosting provider remain unchanged.
+
+nsitf-preview.mp4
+Client-supplied 15-second NSITF excerpt, supplied 21 December 2026.
+Source: https://drive.google.com/file/d/103pZeyqD2OvhlhdIVxgGCoquktLNt02K/view
+Original full film: https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/view
+Changes: retained the complete 16:9 frame and duration; resized from 3840x2160
+to 1920x1080, removed audio for silent ambient playback, encoded H.264/yuv420p
+with fast-start metadata. The supplied source and full Drive film are unchanged.
+Used for the client's homepage showreel and matching NSITF project preview.

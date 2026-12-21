@@ -1,0 +1,8 @@
+{
+  "key": "client-nsitf-preview-v1",
+  "statements": [
+    "UPDATE studio_settings SET value=json_set(value,'$.showreelPreview','/videos/nsitf-preview.mp4') WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com' AND json_extract(value,'$.showreelUrl')='https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview' AND COALESCE(json_extract(value,'$.showreelPreview'),'') IN ('','/videos/showreel-preview.mp4') AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-nsitf-preview-v1')",
+    "UPDATE projects SET film_previews=json_set(film_previews,'$.\"https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview\"','/videos/nsitf-preview.mp4') WHERE id='nsitf-film' AND EXISTS (SELECT 1 FROM json_each(projects.videos) WHERE value='https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview') AND COALESCE(json_extract(film_previews,'$.\"https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview\"'),'')='' AND EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-nsitf-preview-v1')",
+    "INSERT OR IGNORE INTO studio_settings (key,value) SELECT 'client-nsitf-preview-v1','true' WHERE EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com')"
+  ]
+}

@@ -44,7 +44,7 @@ Fresh local content includes the supplied profile/headshot, three real conferenc
 
 Use Ctrl+C to stop a server. If port 5173 is busy, stop the older terminal session first.
 
-After pulling updates, stop the old server and rerun `npm run present` to update local content and rebuild the presentation, or run `npm run setup:local` followed by `npm run dev` for connected playback. `npm start` alone serves the previous build. Existing admin credentials and project edits are preserved. The update also replaces the old hero photo used as the NSITF showreel cover.
+After pulling updates, stop the old server and rerun `npm run present` to update local content and rebuild the presentation, or run `npm run setup:local` followed by `npm run dev` for connected playback. `npm start` alone serves the previous build. Existing admin credentials and project edits are preserved. The update also replaces the old hero photo used as the NSITF showreel cover and installs the supplied 15-second excerpt once. The homepage preview and NSITF hover clip work offline; full Drive films still need internet. Later custom preview URLs are preserved.
 
 ## Back up before moving to Codex or another folder
 

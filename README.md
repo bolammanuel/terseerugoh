@@ -33,7 +33,9 @@ After pulling the update, run `npm run setup:local` and `npm run dev`. Open http
 
 Drive films play inside the portfolio and require internet and visitor-accessible sharing permissions. You can paste a Drive sharing link or iframe into the Films tab or the full-showreel field. Silent hover/autoplay previews still need a separate direct MP4/WebM clip. Offline presentation uses labelled sample playback.
 
-The homepage showreel embeds the client's NSITF conference film directly when no short preview clip is set. A short direct MP4/WebM from the same film enables the silent automatic preview.
+The homepage showreel now uses the client-supplied 15-second NSITF excerpt for silent automatic playback. Its 1920×1080 MP4 is about 4.3 MB and starts loading only when the showreel is visible; the matching NSITF work card loads it on hover. Reduced-motion/data-saving preferences keep the cover still. The excerpt also works offline; the full Drive film needs internet.
+
+Edit or replace it under **Admin → Studio details → Homepage showreel → Automatic showreel preview → Video file URL**. The bundled path is `/videos/nsitf-preview.mp4`; a later direct HTTPS MP4/WebM URL from Cloudflare R2 works in the same field. Full films in project pages retain their provider controls.
 
 ## Develop and check
 
@@ -63,4 +65,4 @@ See [local review instructions](docs/LOCAL-REVIEW.md) and [handover notes](HANDO
 
 For continued development in Codex, start with [AGENTS.md](AGENTS.md) and the first prompt in [HANDOVER.md](HANDOVER.md#first-prompt-in-codex). Back up existing laptop data using the [local backup steps](docs/LOCAL-REVIEW.md#back-up-before-moving-to-codex-or-another-folder) before moving to a fresh folder.
 
-The [hosted review](https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site) is separate. Pushing to GitHub does not publish it or sync either database. This repository uses standard `wrangler.jsonc` configuration; the Cloudflare backend still requires adaptation before deployment to Namecheap shared hosting.
+The [hosted review](https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site) is separate. Pushing to GitHub does not publish it or sync either database. This repository uses standard `wrangler.jsonc` configuration. Cloudflare is selected for the final domain and Workers/D1 hosting; the client-owned account and domain connection are still pending.

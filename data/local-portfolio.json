@@ -14,7 +14,7 @@
     "showreelEnabled": true,
     "showreelUrl": "https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview",
     "showreelCover": "/images/nsitf-poster.jpg",
-    "showreelPreview": "",
+    "showreelPreview": "/videos/nsitf-preview.mp4",
     "showreelAccessibility": {}
   },
   "projects": [
@@ -68,7 +68,9 @@
       "videos": [
         "https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview"
       ],
-      "filmPreviews": {},
+      "filmPreviews": {
+        "https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview": "/videos/nsitf-preview.mp4"
+      },
       "imageDescriptions": {},
       "filmAccessibility": {},
       "published": true,

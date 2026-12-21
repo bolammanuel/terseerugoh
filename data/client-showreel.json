@@ -4,5 +4,6 @@
   "replacesPreview": "/videos/showreel-preview.mp4",
   "replacesCover": "/images/conference.jpg",
   "url": "https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview",
-  "cover": "/images/nsitf-poster.jpg"
+  "cover": "/images/nsitf-poster.jpg",
+  "preview": "/videos/nsitf-preview.mp4"
 }

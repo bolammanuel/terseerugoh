@@ -11,7 +11,8 @@ Updated 21 December 2026. This existing portfolio is in final review and launch 
 - Four real Drive films are connected: **ASW Recap**, **PAYF 2026 Highlights**, **NSITF** and **Aminu's Wedding**. Other collections and much of the photography remain demonstration content.
 - The selected wedding photograph appears in work cards and both Contact views. Contact's desktop photo meets the footer without a blank gap.
 - The mobile picker and desktop categories filter immediately in place. The View button and work-card reveal delay were removed; pagination, history/Back and screen-reader result announcements remain.
-- The homepage showreel renders the NSITF Drive player directly when no short preview is set. Old local settings that reused the hero photo are corrected to the NSITF cover. This does not create an autoplay clip.
+- The homepage showreel uses the supplied 15-second NSITF excerpt at `/videos/nsitf-preview.mp4` (1920×1080, about 4.3 MB, silent, fast-start MP4). It autoplays only while visible; the matching NSITF work card loads its hover clip on demand. Full playback remains on Drive. Existing settings receive a one-time content update outside schema migrations; later owner changes are preserved.
+- The next hero direction is a dark lens at the right with existing headline/CTA at the left and responsive mobile composition. This visual change is discussed and still pending.
 - Public navigation has no admin link or Contact dot. The admin login has no unnecessary sign-in-help disclosure.
 
 ## Run the existing project
@@ -46,8 +47,8 @@ Local admin changes do not update the hosted database. A GitHub push does not pu
 ## Remaining launch work
 
 1. **Finish approved content.** Obtain and organise the remaining real photographs, project names and featured films, then replace or unpublish sample collections. The agreed initial target was seven featured films and at least 50 approved photos, with conferences, summits and documentaries as the main focus. Keep descriptions optional and short.
-2. **Decide whether automatic previews are still needed.** Reliable silent autoplay/hover previews need direct HTTPS MP4/WebM excerpts of the matching films. Drive/LinkedIn/Instagram player links are not direct video files. Current Drive playback is user-initiated; do not claim an embed alone provides a controllable autoplay loop.
-3. **Resolve production hosting.** The application is a Cloudflare Worker with D1. Namecheap can manage the domain, but shared PHP/cPanel hosting cannot run this backend unchanged. Configure a compatible production Workers/D1 deployment or plan and verify a backend/database adaptation for the chosen host. Do not assume a production database, purchased hosting or domain connection from the local configuration.
+2. **Complete matching previews.** The NSITF showreel/card now has the supplied direct MP4 excerpt. Other films still need their own short excerpts for hover playback. Keep filenames/source identities matched; never use the NSITF excerpt for a different film. A later R2 migration only needs a new direct HTTPS MP4/WebM URL.
+3. **Set up the selected production host.** The user selected Cloudflare for both domain registration and Workers/D1 hosting. Create the client-owned account/deployment when ready, then move preview assets to R2 if desired. Account setup and the final domain are pending; do not assume they are connected.
 4. **Complete client-owned services and access.** Connect the client's media/upload settings, verify visitor access to every embed, create/test the production studio credentials on HTTPS, and agree account ownership and recovery.
 5. **Launch on the final domain.** Connect `terseerugoh.com`, settle canonical host/HTTPS, confirm the production database and backups, and explicitly enable search indexing only for the approved public portfolio.
 6. **Verify final production behaviour.** Check real-device layouts, keyboard/dialog/screen-reader behaviour, image descriptions, captions/transcripts, performance, metadata, sitemap and contact links. Use [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) and [SEO-READINESS.md](docs/SEO-READINESS.md). Search placement cannot be guaranteed by a score or metadata alone.
@@ -66,6 +67,6 @@ Continue this existing TerseerUgoh portfolio from the current main branch.
 Preserve the approved design, real NSITF showreel, immediate work filters,
 Contact layout, accessibility behaviour and existing local database/admin data.
 Review the pending launch work and report the current state before changing code.
-Treat production hosting and the Workers/D1 versus Namecheap decision as an
-explicit task. Do not redesign the site or reset data as part of onboarding.
+Use the selected Cloudflare domain/Workers/D1 direction; the client account
+and final domain are pending. Do not reset data as part of onboarding.
 ```

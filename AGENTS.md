@@ -22,7 +22,7 @@ Read [HANDOVER.md](HANDOVER.md) and [README.md](README.md) before the first task
 - Keep the existing dark palette, typography, overlay titles, compact work cards and responsive layout unless the current task changes them.
 - The homepage mixes selected project cards and shuffles them on reload, reserving up to two film projects where available. Its hero and showreel remain stable.
 - The hero photograph has subtle motion that pauses on mouse hover and resumes on pointer exit. Respect reduced-motion and data-saving preferences.
-- The showreel uses the client's **NSITF** Drive film. Without a short preview clip it renders the provider player directly. A direct MP4/WebM excerpt of that same film enables the silent looping preview.
+- The showreel uses the client's **NSITF** Drive film, with the supplied 15-second excerpt bundled at `/videos/nsitf-preview.mp4` for silent looping autoplay. The same clip enables hover playback only for the matching NSITF project. Load previews on visibility/hover and respect reduced-motion/data-saving preferences.
 - Never substitute foreign stock footage for an actual client film or reuse the hero photograph as its showreel cover.
 - Do not add persistent public play/pause labels or decorative controls over the ambient preview. Preserve accessible keyboard controls and reduced-motion behaviour.
 - Work categories filter in place immediately, including the mobile picker. No extra View button. Preserve history/Back navigation, pagination and screen-reader result announcements.
@@ -51,6 +51,6 @@ Read [HANDOVER.md](HANDOVER.md) and [README.md](README.md) before the first task
 - Public visitors must not gain studio access. Preserve authentication, ownership checks, origin checks, secure production cookies, rate limits and draft privacy.
 - The GitHub checkout, laptop database and ChatGPT-hosted review database are separate. Git pushes do not sync data or publish the hosted review.
 - The standalone repository uses `wrangler.jsonc`. Do not add back hosted-workspace scaffolding or unrelated generated folders as a routine change.
-- Production hosting is unresolved: Namecheap can manage the domain, while the backend needs Workers/D1-compatible deployment. Namecheap shared hosting requires an intentional backend/database adaptation.
+- Production decision: use Cloudflare for the domain and Workers/D1 hosting. The client-owned account and domain connection are pending; Namecheap is no longer planned. The preview can move from bundled assets to R2 later through its admin URL.
 - Keep deployment and access settings intact during incidental edits. Address hosting, account ownership, backups and the final public domain as explicit launch work.
 - Use [HANDOVER.md](HANDOVER.md) for pending work. Update relevant documentation when behaviour or setup commands change.

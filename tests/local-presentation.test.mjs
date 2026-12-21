@@ -29,7 +29,7 @@ try{
   const password='Disposable offline review test passphrase 52',salt=randomBytes(16);
   const hash=`scrypt-v1:${salt.toString('hex')}:${scryptSync(password,salt,32,{N:16384,r:8,p:5,maxmem:32*1024*1024}).toString('hex')}`;
   await db.prepare("INSERT INTO studio_credentials (key,username,password_hash,updated_at) VALUES ('client','test-review',?,?)").bind(hash,Date.now()).run();
-  const assets=new Set(['/fonts/manrope.ttf','/fonts/manrope-semibold.ttf','/fonts/cormorant.ttf','/fonts/cormorant-italic.ttf','/videos/showreel-preview.mp4','/videos/sample-preview.mp4']);
+  const assets=new Set(['/fonts/manrope.ttf','/fonts/manrope-semibold.ttf','/fonts/cormorant.ttf','/fonts/cormorant-italic.ttf','/videos/showreel-preview.mp4','/videos/sample-preview.mp4','/videos/nsitf-preview.mp4']);
   const paths=['/','/work','/work?page=2','/work?category=Conferences','/work/somewhere-in-between','/work/somewhere-in-between/films/1','/work/somewhere-in-between/films/2','/behind-the-lens','/contact','/admin',...seed.projects.filter(p=>p.videos.some(v=>v.includes('drive.google.com'))).flatMap(p=>[`/work/${p.id}`,`/work/${p.id}/films/1`])];
   for(const path of paths){
     const response=await runtime.dispatchFetch(origin+path);assert.equal(response.status,200,path);
@@ -46,10 +46,10 @@ try{
   for(const asset of assets){
     const response=await runtime.dispatchFetch(origin+asset);assert.equal(response.status,200,asset);assert.ok((await response.arrayBuffer()).byteLength>0,asset);
   }
-  const range=await runtime.dispatchFetch(origin+'/videos/showreel-preview.mp4',{headers:{Range:'bytes=0-31'}});
+  const range=await runtime.dispatchFetch(origin+'/videos/nsitf-preview.mp4',{headers:{Range:'bytes=0-31'}});
   assert.ok([200,206].includes(range.status));
   const delivered=(await range.arrayBuffer()).byteLength;
-  assert.equal(delivered,range.status===206?32:readFileSync('public/videos/showreel-preview.mp4').byteLength);
+  assert.equal(delivered,range.status===206?32:readFileSync('public/videos/nsitf-preview.mp4').byteLength);
   async function api(path='',method='GET',body,cookie='',extra={}){
     const response=await runtime.dispatchFetch(origin+'/api/studio'+path,{method,headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie,...extra},body:body?JSON.stringify(body):undefined});
     return {status:response.status,body:await response.json(),cookie:response.headers.get('set-cookie')?.split(';')[0]};
