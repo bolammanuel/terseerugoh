@@ -45,3 +45,7 @@ html{scrollbar-gutter:stable}
 }
 @media(max-height:540px) and (min-width:761px){.viewer-dialog{height:calc(100dvh - 64px)}}
 @media(prefers-reduced-motion:reduce){.viewer-backdrop,.viewer-dialog,.photo-slide-layer{animation:none!important;transition:none!important;transform:none!important}.photo-slide.is-ready .photo-slide-previous-layer{visibility:hidden}}
+
+/* Shared by the existing film modal. */
+@keyframes viewer-dialog-in{from{opacity:0;transform:translateY(18px) scale(.965)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes viewer-dialog-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(12px) scale(.975)}}
