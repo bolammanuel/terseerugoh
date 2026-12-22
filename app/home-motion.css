@@ -29,13 +29,8 @@
 .lens-hero .hero-shade{background:linear-gradient(90deg,#030706 0%,#030706c0 21%,#03070620 48%,transparent 65%)}
 .lens-hero .hero-content{justify-content:center}
 .lens-hero h1{max-width:64%;font-size:clamp(3.25rem,7.3vw,6.875rem);line-height:1.02}
-/* Only the circular lens turns; its canvas and the hero background stay fixed. */
-.lens-hero[data-motion] .lens-canvas{will-change:auto}
-.lens-rotor{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:contain;transform-origin:75.2% 48.4%;-webkit-mask-image:radial-gradient(circle closest-side at 75.2% 48.4%,#000 88%,transparent 98%);mask-image:radial-gradient(circle closest-side at 75.2% 48.4%,#000 88%,transparent 98%);animation:lens-roll 80s linear infinite;animation-play-state:paused}
-.lens-hero[data-motion=playing] .lens-rotor{animation-play-state:running;will-change:transform}
-@keyframes lens-roll{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@media(hover:hover) and (pointer:fine){.lens-hero:hover .lens-rotor{animation-play-state:paused}}
-.lens-hero:focus-within .lens-rotor{animation-play-state:paused}
+/* The lens is a still image; preserve the approved framing and background blend. */
+.lens-hero[data-motion] .hero-photo{will-change:auto}
 @media(min-width:1025px){
   .hero.lens-hero{height:clamp(31.75rem,calc(50vw + 3.75rem),40rem)}
   .lens-hero .hero-content{width:100%;max-width:80rem;margin-inline:auto;padding-inline:2rem}
@@ -49,4 +44,4 @@
   .lens-hero .hero-content{justify-content:flex-end;padding-top:0;padding-bottom:2.75rem}
   .lens-hero h1{max-width:100%;font-size:clamp(2.75rem,11.6vw,4rem);line-height:1.04;margin-bottom:1.6rem}
 }
-@media(prefers-reduced-motion:reduce){.lens-hero .hero-photo,.lens-hero .lens-rotor{animation:none;transform:none}}
+@media(prefers-reduced-motion:reduce){.lens-hero .hero-photo{animation:none;transform:none}}
