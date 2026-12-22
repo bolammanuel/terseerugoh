@@ -10,8 +10,8 @@ export default function SlidingPhoto({src,previous=null,direction=1,width=800,de
   function failure(){setFailed(true);callbacks.current.onError?.();}
   useEffect(()=>{if(image.current?.complete){if(image.current.naturalWidth)loaded();else failure();}},[]);
   return <span className={`photo-slide ${previous?"has-previous":""} ${ready?"is-ready":""} ${failed?"is-failed":""}`} aria-busy={!ready&&!failed} style={{"--slide-from":`${direction*100}%`,"--slide-to":`${direction*-100}%`} as CSSProperties}>
-    {previous&&<img className="photo-slide-previous" src={optimizedImage(previous,width)} alt="" aria-hidden="true" draggable={false}/>}
-    <img ref={image} className="photo-slide-current" src={optimizedImage(src,width)} alt={description} onLoad={loaded} onError={failure} draggable={false}/>
+    {previous&&<span className="photo-slide-layer photo-slide-previous-layer"><img className="photo-slide-previous" src={optimizedImage(previous,width)} alt="" aria-hidden="true" draggable={false}/></span>}
+    <span className="photo-slide-layer photo-slide-current-layer"><img ref={image} className="photo-slide-current" src={optimizedImage(src,width)} alt={description} onLoad={loaded} onError={failure} draggable={false}/></span>
     {failed&&showError&&<span className="viewer-photo-error" role="status">This photograph couldn’t load. Use the arrows to continue.</span>}
   </span>;
 }

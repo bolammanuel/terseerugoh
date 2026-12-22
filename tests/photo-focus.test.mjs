@@ -41,13 +41,16 @@ try{
  link.dispatchEvent(new Event('pointerleave'));h.flush();assert.equal(slide(h),undefined);assert.equal(timers.size,0);
  for(const [object,key,value] of [[motion,'matches',true],[pointer,'matches',false],[connection,'saveData',true],[document,'hidden',true]]){const old=object[key];object[key]=value;link.dispatchEvent(new Event('pointerenter'));await tick(h,500);assert.equal(loads,1);object[key]=old;}
  link.dispatchEvent(new Event('pointerenter'));await tick(h,200);intersection([{isIntersecting:false}]);h.flush();assert.equal(slide(h),undefined);h.unmount();
- // Modal playback waits for the image, manual navigation pauses, and thumbnails stay bounded.
+ // Modal playback waits for the image; the photograph is the only visible content beyond navigation.
  let closed=false;h=mount(Viewer,{project:album,autoPlay:true,onClose:()=>closed=true});
  assert.ok(button(h,'Pause slideshow'));assert.equal(slide(h).props.src,album.images[0]);await tick(h,6000);assert.equal(slide(h).props.src,album.images[0]);
  slide(h).props.onReady();h.flush();await tick(h,5000);assert.equal(slide(h).props.src,album.images[1]);
  button(h,'Next photograph').props.onClick();h.flush();assert.equal(slide(h).props.src,album.images[2]);assert.ok(button(h,'Play slideshow'));await tick(h,6000);assert.equal(slide(h).props.src,album.images[2]);
- assert.ok(nodes(h.tree,n=>String(n.props?.['aria-label']||'').startsWith('View photograph ')).length<=9);
- const dialog=nodes(h.tree,n=>n.props?.className==='viewer-dialog')[0];dialog.props.onKeyDown({target:{tagName:'DIV'},key:'ArrowLeft',preventDefault(){}});h.flush();assert.equal(slide(h).props.src,album.images[1]);
+ assert.equal(nodes(h.tree,n=>String(n.props?.['aria-label']||'').startsWith('View photograph ')).length,0,'No thumbnail strip');
+ assert.equal(nodes(h.tree,n=>n.props?.className==='viewer-count-divider'||n.props?.className==='viewer-album-title').length,0,'No visible title or numeric counter');
+ const controls=nodes(h.tree,n=>n.props?.className==='viewer-controls')[0];assert.equal(nodes(controls,n=>n.type==='button').length,2,'Only previous and next arrows');
+ assert.equal(button(h,'Play slideshow').props.className,'viewer-motion-control','Playback control is keyboard-focus-only, without an icon');
+ const dialog=nodes(h.tree,n=>n.props?.className==='viewer-surface')[0];dialog.props.onKeyDown({target:{tagName:'DIV'},key:'ArrowLeft',preventDefault(){}});h.flush();assert.equal(slide(h).props.src,album.images[1]);
  const stage=nodes(h.tree,n=>n.props?.className==='viewer-stage')[0];stage.props.onTouchStart({touches:[{clientX:200}]});stage.props.onTouchEnd({changedTouches:[{clientX:80}]});h.flush();assert.equal(slide(h).props.src,album.images[2]);
  button(h,'Play slideshow').props.onClick();h.flush();document.hidden=true;document.dispatchEvent(new Event('visibilitychange'));h.flush();assert.ok(button(h,'Play slideshow'));document.hidden=false;
  button(h,'Close photographs').props.onClick();h.flush();await tick(h,240);assert.ok(closed);h.unmount();assert.equal(timers.size,0);
@@ -59,5 +62,5 @@ try{
  let prevented=false;anchor.props.onClick({button:0,metaKey:true,preventDefault(){prevented=true;}});assert.equal(prevented,false);assert.equal(fetches,0);
  anchor.props.onClick({button:0,preventDefault(){prevented=true;}});h.flush();await Promise.resolve();await Promise.resolve();await Promise.resolve();h.flush();
  assert.ok(prevented);assert.equal(fetches,1);const viewer=nodes(h.tree,n=>n.type?.name==='ProjectViewer')[0];assert.ok(viewer);viewer.props.onClose();h.flush();assert.equal(nodes(h.tree,n=>n.type?.name==='ProjectViewer').length,0);h.unmount();globalThis.fetch=originalFetch;
- console.log('PASS: intentional album-only hover slides, deferred loading, still touch/preferences, in-place modal clicks, autoplay readiness, manual/keyboard/swipe navigation, pause, bounded thumbnails and cleanup.');
+ console.log('PASS: intentional album-only hover slides, deferred loading, still touch/preferences, in-place modal clicks, autoplay readiness, manual/keyboard/swipe navigation, keyboard-only playback control, minimal modal chrome and cleanup.');
 }finally{globalThis.setTimeout=realTimeout;globalThis.clearTimeout=realClear;delete globalThis.__galleryHarness;}
