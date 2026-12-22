@@ -37,8 +37,8 @@
 .lens-hero:focus-within .lens-reflection{animation-play-state:paused}
 @media(min-width:761px){
   .lens-hero .hero-content{width:100%;max-width:80rem;margin-inline:auto;padding-inline:2rem}
-  .lens-hero .hero-photo{right:max(0px,calc((100% - 80rem)/2 + 5rem))}
-  .lens-hero .lens-reflection{left:auto;width:min(34rem,44%);right:max(0px,calc((100% - 80rem)/2 + 5rem))}
+  .lens-hero .hero-photo{right:max(0px,calc((100% - 80rem)/2 + 3rem))}
+  .lens-hero .lens-reflection{left:auto;width:min(34rem,44%);right:max(0px,calc((100% - 80rem)/2 + 3rem))}
 }
 @media(max-width:760px){
   .hero.lens-hero{height:37rem;min-height:35rem}
