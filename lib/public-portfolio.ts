@@ -1,13 +1,14 @@
 import {projectDisplayTitle} from "./project-titles";
 import {clientCollectionSettingKey,clientPreviewSettingKey,refreshClientShowreel} from "./client-showreel";
 import {refreshClientFilmPreviews} from "./client-film-previews";
+import {publicWorkFilters,matchesWorkFilter} from "./work-filters";
 import clientHero from "../data/client-hero.json";
 import {env} from "cloudflare:workers";
 import {db} from "./portfolio-store";
-import {defaultSettings,demoProjects,videoDetails,sortCategories,type Project,type ProjectCardData,type StudioSettings} from "./portfolio-data";
+import {defaultSettings,demoProjects,videoDetails,type Project,type ProjectCardData,type StudioSettings} from "./portfolio-data";
 
 export const WORK_PAGE_SIZE=8;
-const publicCategories=(categories:string[])=>{const present=new Set(categories);return sortCategories(categories).filter(category=>category!=="Films"&&present.has(category));};
+const publicCategories=(categories:string[])=>publicWorkFilters(categories);
 type Context={settings:StudioSettings;initialized:boolean};
 type ProjectRow=Omit<Project,"images"|"videos"|"filmPreviews"|"published"|"demo"> & {images:string;videos:string;film_previews:string;accessibility:string;published:number;demo:number};
 type CardRow=Omit<ProjectCardData,"demo"> & {demo:number};
@@ -50,12 +51,12 @@ export async function readPublicCatalog(options:{page?:number;pageSize?:number;c
   if(!ctx.initialized){
     const published=demoProjects.filter(p=>p.published).sort((a,b)=>a.position-b.position);
     const categories=publicCategories(published.map(p=>p.category));
-    const filtered=published.filter(p=>(!category||p.category===category)&&(!media||(media==="films"?p.videos.length>0:p.images.length>0)));
+    const filtered=published.filter(p=>matchesWorkFilter(card(p),category)&&(!media||(media==="films"?p.videos.length>0:p.images.length>0)));
     const total=filtered.length,totalPages=Math.max(1,Math.ceil(total/pageSize)),page=Math.min(requestedPage,totalPages);
     return {...ctx,projects:filtered.slice((page-1)*pageSize,page*pageSize).map(card),categories,total,totalPages,page,pageSize,category,media};
   }
-  const where=[category?"AND category=?":"",media==="films"?"AND json_array_length(videos)>0":media==="photos"?"AND json_array_length(images)>0":""].join(" ");
-  const values=category?[category]:[];
+  const where=[category==="Pictures"?"AND json_array_length(images)>0":category==="Seminars"?"AND category IN ('Seminars','Summits')":category?"AND category=?":"",media==="films"?"AND json_array_length(videos)>0":media==="photos"?"AND json_array_length(images)>0":""].join(" ");
+  const values=category&&!["Pictures","Seminars"].includes(category)?[category]:[];
   const count=await db().prepare(`SELECT COUNT(*) AS total FROM projects WHERE published=1 ${where}`).bind(...values).first<{total:number}>();
   const total=count?.total||0,totalPages=Math.max(1,Math.ceil(total/pageSize)),page=Math.min(requestedPage,totalPages);
   const result=await db().prepare(`SELECT ${cardColumns} FROM projects WHERE published=1 ${where} ORDER BY position ASC,id ASC LIMIT ? OFFSET ?`).bind(...values,pageSize,(page-1)*pageSize).all<CardRow>();
@@ -80,7 +81,7 @@ export async function readPublicWorkIndex(options:{page?:number;category?:string
     allProjects=result.results.map(fromCard);
     categories=publicCategories(allProjects.map(p=>p.category));
   }
-  const filtered=category?allProjects.filter(p=>p.category===category):allProjects;
+  const filtered=allProjects.filter(p=>matchesWorkFilter(p,category));
   const total=filtered.length,totalPages=Math.max(1,Math.ceil(total/pageSize)),page=Math.min(requestedPage,totalPages);
   return {...ctx,projects:filtered.slice((page-1)*pageSize,page*pageSize),allProjects,categories,total,totalPages,page,pageSize,category,media:""};
 }

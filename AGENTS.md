@@ -16,7 +16,7 @@ Read [HANDOVER.md](HANDOVER.md) and [README.md](README.md) before the first task
 
 ## Approved design and interactions
 
-- Brand wordmark: **TerseerUgoh**. Keep the lowercase g's descender visible. Use the supplied owner headshot on Behind the lens.
+- Public wordmark: **TERSEER UGOH**, separated, uppercase and set in the existing Cormorant serif font. Use the supplied owner headshot on Behind the lens.
 - Public navigation: **Home / The work / Behind the lens / Contact**. No public Studio/admin link and no decorative dot beside Contact.
 - Keep copy brief. Do not add demo explanations, long marketing paragraphs or technical implementation details to public pages.
 - Keep the existing dark palette, typography, overlay titles, compact work cards and responsive layout unless the current task changes them.
@@ -25,12 +25,14 @@ Read [HANDOVER.md](HANDOVER.md) and [README.md](README.md) before the first task
 - The showreel uses the client's **NSITF** Drive film, with the supplied 15-second excerpt bundled at `/videos/nsitf-preview.mp4` for silent looping autoplay. The same clip enables hover playback only for the matching NSITF project; ASW, PAYF and the wedding project each use their own matching bundled excerpt. The showreel continues playing when hovered and pauses offscreen. Project previews start only on hover/keyboard focus, stop on exit and remain still on touch screens. Load provider players only near visibility on project pages, retaining native play controls and dedicated watch-page SEO.
 - Never substitute foreign stock footage for an actual client film or reuse the hero photograph as its showreel cover.
 - Do not add persistent public play/pause labels or decorative controls over the ambient preview. Preserve accessible keyboard controls and reduced-motion behaviour.
-- Work categories filter in place immediately, including the mobile picker. No extra View button. Preserve history/Back navigation, pagination and screen-reader result announcements.
+- Public Work filters: All, Pictures, Conferences, Seminars, Documentaries, then any other published event categories, with Weddings last. Pictures includes only projects with gallery images; Seminars also includes existing Summits projects without renaming stored content. Empty requested sections stay visible. Work categories filter in place immediately, including the mobile picker. No extra View button. Preserve history/Back navigation, pagination and screen-reader result announcements.
 - Group work by event/project within categories. Projects use Films/Photos tabs when both exist; photos and multiple films use responsive grids.
 - Videos and photos can be published independently. A video does not require a gallery photo. Covers are automatic when available, with an optional custom cover.
 - Keep full video frames at responsive 16:9 by default and retain the provider's complete player viewport and captions. Preserve explicit aspect overrides where supported. Do not crop full playback to fill a thumbnail.
 - Keep one provider play step and its native fullscreen control. Do not restore the duplicate external fullscreen button.
 - Keep the Contact wedding photo in colour, filling its desktop column down to the footer without a blank gap.
+- Keep a compact neutral client-logo placeholder strip between the showreel and Selected work until approved logos arrive. Do not invent client affiliations.
+- Contact heading: Terseer Ugoh | Director Tee Media. Personal Instagram comes before business Instagram, followed by LinkedIn across Contact, About and footer. A second contact email is optional and remains hidden until supplied.
 - Center the footer only on mobile. Preserve the desktop two-row alignment, social brand icons, concise copyright and floating back-to-top button.
 
 ## Accessibility and content

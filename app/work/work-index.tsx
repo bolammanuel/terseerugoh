@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useState,type MouseEvent} from "react";
 import {Camera,ChevronDown,ChevronLeft,ChevronRight} from "lucide-react";
 import type {ProjectCardData,StudioSettings} from "../../lib/portfolio-data";
+import {matchesWorkFilter,publicWorkFilters} from "../../lib/work-filters";
 import PortfolioShell from "../portfolio-shell";
 import ProjectCards from "../project-cards";
 
@@ -10,7 +11,7 @@ export function workUrl(category:string,page=1){const params=new URLSearchParams
 function isPlainClick(event:MouseEvent<HTMLAnchorElement>){return !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0;}
 
 export default function WorkIndex({projects,allProjects=projects,settings,categories,category,page,pageSize}:{projects:ProjectCardData[];allProjects?:ProjectCardData[];settings:StudioSettings;categories:string[];category:string;total?:number;page:number;totalPages?:number;pageSize:number}){
-  const filters=useMemo(()=>Array.from(new Set(["",...categories])),[categories]);
+  const filters=useMemo(()=>Array.from(new Set(["",...publicWorkFilters(categories)])),[categories]);
   const [activeCategory,setActiveCategory]=useState(category);
   const [activePage,setActivePage]=useState(page);
   useEffect(()=>{setActiveCategory(category);setActivePage(page);},[category,page]);
@@ -23,7 +24,7 @@ export default function WorkIndex({projects,allProjects=projects,settings,catego
     window.addEventListener("popstate",syncFromLocation);
     return()=>window.removeEventListener("popstate",syncFromLocation);
   },[]);
-  const filtered=useMemo(()=>activeCategory?allProjects.filter(project=>project.category===activeCategory):allProjects,[allProjects,activeCategory]);
+  const filtered=useMemo(()=>allProjects.filter(project=>matchesWorkFilter(project,activeCategory)),[allProjects,activeCategory]);
   const totalCount=filtered.length,pageCount=Math.max(1,Math.ceil(totalCount/pageSize));
   const currentPage=Math.min(Math.max(1,activePage),pageCount);
   const visibleProjects=useMemo(()=>filtered.slice((currentPage-1)*pageSize,currentPage*pageSize),[filtered,currentPage,pageSize]);
@@ -41,10 +42,10 @@ export default function WorkIndex({projects,allProjects=projects,settings,catego
     <section className="work-section work-index">
       <div className="work-intro"><h1>Work<span className="gold">.</span></h1></div>
       <div className="filter-bar">
-        <nav className="filters" aria-label="Project categories">{filters.map(c=><a key={c} className={activeCategory===c?"active":""} href={workUrl(c)} aria-current={activeCategory===c?"page":undefined} onClick={event=>openLink(event,c)}>{c||"All work"}</a>)}</nav>
+        <nav className="filters" aria-label="Project categories">{filters.map(c=><a key={c} className={activeCategory===c?"active":""} href={workUrl(c)} aria-current={activeCategory===c?"page":undefined} onClick={event=>openLink(event,c)}>{c||"All"}</a>)}</nav>
         <div className="mobile-category-filter" role="group" aria-label="Filter work by category">
           <label htmlFor="work-category">Category</label>
-          <div className="category-select"><select id="work-category" value={selectedCategory} onChange={event=>navigate(event.currentTarget.value)}>{filters.map(c=><option key={c} value={c}>{c||"All work"}</option>)}</select><ChevronDown size={18} aria-hidden="true"/></div>
+          <div className="category-select"><select id="work-category" value={selectedCategory} onChange={event=>navigate(event.currentTarget.value)}>{filters.map(c=><option key={c} value={c}>{c||"All"}</option>)}</select><ChevronDown size={18} aria-hidden="true"/></div>
         </div>
       </div>
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{totalCount} projects in {activeCategory||"all work"}.</p>

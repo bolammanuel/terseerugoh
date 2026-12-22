@@ -50,6 +50,13 @@ assert.equal((await request()).data.projects[0].id,order[0]);
 assert.equal((await request('PATCH',{settings:{name:'New studio',email:'hello@example.test',bio:'A new voice'}})).status,200);
 assert.equal((await mod.readPortfolio(false)).settings.name,'New studio');
 assert.equal((await request('PATCH',{settings:{email:'bad-address'}})).status,400);
+assert.equal((await request('PATCH',{settings:{emailSecondary:'personal@example.test'}})).status,200);
+assert.equal((await request()).data.settings.emailSecondary,'personal@example.test');
+assert.equal((await request('PATCH',{settings:{bio:'Keep both addresses'}})).status,200);
+assert.equal((await request()).data.settings.emailSecondary,'personal@example.test');
+assert.equal((await request('PATCH',{settings:{emailSecondary:'bad-address'}})).status,400);
+assert.equal((await request()).data.settings.emailSecondary,'personal@example.test');
+assert.equal((await request('PATCH',{settings:{emailSecondary:''}})).status,200);
 // Profile updates persist business contacts without changing project media.
 const profileMediaBefore=(await request()).data.projects;
 const businessProfile={businessName:'Example Studio',domain:'photographer-example.com',phone:'+234 806 123 4567',instagramSecondary:'https://www.instagram.com/example_person/',linkedin:'https://www.linkedin.com/in/example-person/'};
@@ -131,7 +138,16 @@ assert.equal(await mod.readPublicProject('conference-draft'),null);
 const home=await mod.readHomepage();
 assert.equal(home.projects.length,4);assert.ok(!('films' in home));
 assert.ok(home.projects.every(p=>!('images' in p)&&!('videos' in p)));
-assert.deepEqual((await mod.readPublicCatalog()).categories.slice(0,5),['Conferences','Summits','Documentaries','Weddings','Concerts']);
+assert.deepEqual((await mod.readPublicCatalog()).categories.slice(0,4),['Pictures','Conferences','Seminars','Documentaries']);
+assert.equal((await mod.readPublicCatalog()).categories.at(-1),'Weddings');
+const reviewIndex=await mod.readPublicWorkIndex();
+const pictureIds=reviewIndex.allProjects.filter(p=>p.photoCount>0).map(p=>p.id);
+assert.deepEqual((await mod.readPublicWorkIndex({category:'Pictures'})).allProjects,reviewIndex.allProjects);
+assert.equal((await mod.readPublicCatalog({category:'Pictures'})).total,pictureIds.length);
+assert.ok((await mod.readPublicCatalog({category:'Pictures',pageSize:24})).projects.every(p=>p.photoCount>0));
+const seminarCount=reviewIndex.allProjects.filter(p=>['Summits','Seminars'].includes(p.category)).length;
+assert.equal((await mod.readPublicCatalog({category:'Seminars'})).total,seminarCount);
+assert.equal((await mod.readPublicWorkIndex({category:'Seminars'})).total,seminarCount);
 // Short preview metadata survives saving and remains tied to the correct event/film.
 const previewFilm='https://vimeo.com/987654322';
 const previewProject={...mixed.project,filmPreviews:{[previewFilm]:'https://media.example.test/preview.mp4?version=2'}};
@@ -431,7 +447,9 @@ assert.ok(filmHomepage.projects.every(project=>project.filmCount>0&&!project.dem
 assert.equal(filmHomepage.hero.kind,'lens');
 assert.equal(filmHomepage.hero.cover,'/images/lens-hero.webp');
 assert.equal((await mod.readPublicCatalog()).total,4);
-assert.deepEqual((await mod.readPublicWorkIndex()).categories,['Conferences','Weddings']);
+assert.deepEqual((await mod.readPublicWorkIndex()).categories,['Pictures','Conferences','Seminars','Documentaries','Weddings']);
+assert.equal((await mod.readPublicWorkIndex({category:'Pictures'})).total,0,'Video covers are not gallery photographs.');
+assert.equal((await mod.readPublicCatalog({category:'Pictures'})).total,0);
 const storedClient=await mod.readPortfolio(true);
 const filmPreviewUpdate=JSON.parse(readFileSync('data/client-film-previews.json','utf8'));
 for(const preview of filmPreviewUpdate.previews){

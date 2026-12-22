@@ -19,7 +19,7 @@ export function workPath(category="",page=1){
 export function filmPath(id:string,number:number){return `/work/${encodeURIComponent(id)}/films/${number}`;}
 export function filmTitle(project:Project,index:number){return project.filmAccessibility?.[project.videos[index]]?.title||`${project.title}${project.videos.length>1?` — film ${index+1}`:""}`;}
 export function categorySearchTitle(category:string){
-  return ({Conferences:"Conference Photography & Video",Summits:"Summit Photography & Video",Documentaries:"Documentary Films & Photography",Weddings:"Wedding Photography & Films",Concerts:"Concert Photography & Video",Portraits:"Portrait Photography"} as Record<string,string>)[category]||category;
+  return ({Pictures:"Photography",Seminars:"Seminar Photography & Video",Conferences:"Conference Photography & Video",Summits:"Summit Photography & Video",Documentaries:"Documentary Films & Photography",Weddings:"Wedding Photography & Films",Concerts:"Concert Photography & Video",Portraits:"Portrait Photography"} as Record<string,string>)[category]||category;
 }
 export function robotsPolicy(config:SearchConfig,indexable=true):Metadata["robots"]{
   return {index:config.indexing&&indexable,follow:true,...(config.indexing&&indexable?{googleBot:{index:true,follow:true,"max-image-preview":"large" as const,"max-video-preview":-1,"max-snippet":-1}}:{})};

@@ -88,6 +88,16 @@ const rendered=mod.renderToStaticMarkup(await mod.FilmPage({params:Promise.resol
 assert.match(rendered,/<iframe[^>]*src="https:\/\/www.youtube-nocookie.com\/embed\//);assert.match(rendered,/loading="eager"/);assert.match(rendered,/VideoObject/);assert.match(rendered,/<time[^>]*datetime="2026-12-01"/i);
 assert.match(rendered,/href="\/behind-the-lens"/);assert.match(rendered,/href="\/contact"/);
 const about=mod.renderToStaticMarkup(mod.createElement(mod.ProfilePage,{settings,kind:'about'}));
+const twoContacts={...settings,emailSecondary:'personal@example.test',instagramSecondary:'https://www.instagram.com/personal_example/'};
+for(const kind of ['about','contact']){
+ const html=mod.renderToStaticMarkup(mod.createElement(mod.ProfilePage,{settings:twoContacts,kind}));
+ assert.match(html,/href="mailto:personal@example.test"/);
+ assert.ok(html.indexOf('https://www.instagram.com/personal_example/')<html.indexOf('https://www.instagram.com/example/'),'Personal Instagram comes first in the shared footer.');
+ const profileLinks=html.slice(html.indexOf('class="profile-social-links"'));
+ assert.ok(profileLinks.indexOf('personal_example')<profileLinks.indexOf('instagram.com/example'),'Profile links use the same order.');
+ if(kind==='contact')assert.match(html,/Terseer Ugoh \| Director Tee Media/);
+}
+assert.doesNotMatch(about,/mailto:undefined|mailto:null/);
 assert.match(about,/<h1>About\.<\/h1>/);assert.ok(!about.includes('Abuja'));assert.match(about,/A photographer and cinematographer\./);
 const detail=mod.renderToStaticMarkup(mod.createElement(mod.ProjectDetail,{project,settings,related:[]}));
 assert.match(detail,/href="\/work\/real-conference\/films\/1"/);assert.match(detail,/alt="Client conference/);assert.match(detail,/hidden=""/);

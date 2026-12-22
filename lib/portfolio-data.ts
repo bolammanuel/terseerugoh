@@ -6,18 +6,18 @@ export type Project = {
   published: boolean; position: number; demo: boolean;
 };
 export type ProjectCardData = Pick<Project,"id"|"title"|"category"|"location"|"year"|"cover"|"demo"|"position"> & {photoCount:number;filmCount:number;filmUrl?:string;previewClip?:string;coverDescription?:string};
-export type StudioSettings = { name:string; businessName:string; domain:string; tagline:string; bio:string; email:string; phone:string; instagram:string; instagramSecondary:string; linkedin:string; location:string; showreelEnabled:boolean; showreelUrl:string; showreelCover:string; showreelPreview:string; showreelAccessibility?:FilmAccessibility; };
+export type StudioSettings = { name:string; businessName:string; domain:string; tagline:string; bio:string; email:string; emailSecondary:string; phone:string; instagram:string; instagramSecondary:string; linkedin:string; location:string; showreelEnabled:boolean; showreelUrl:string; showreelCover:string; showreelPreview:string; showreelAccessibility?:FilmAccessibility; };
 export const defaultSettings: StudioSettings = {
   name: "stillframe", businessName:"", domain:"", tagline: "Photography & film",
   bio: "Conferences, summits and documentaries. Photography and film for organisations, people and live events.",
-  email: "", phone:"", instagram: "", instagramSecondary:"", linkedin:"", location: "", showreelEnabled:true, showreelUrl:"", showreelCover:"", showreelPreview:"",
+  email: "", emailSecondary:"", phone:"", instagram: "", instagramSecondary:"", linkedin:"", location: "", showreelEnabled:true, showreelUrl:"", showreelCover:"", showreelPreview:"",
 };
 export function optimizedImage(src:string,width=1600):string {
   try { const u=new URL(src); if(u.hostname==="res.cloudinary.com"&&u.pathname.includes("/image/upload/")) {
     u.pathname=u.pathname.replace("/image/upload/",`/image/upload/f_auto,q_auto,c_limit,w_${width}/`);return u.href;
   }}catch{} return src;
 }
-export const portfolioCategories = ["Conferences", "Summits", "Documentaries", "Weddings", "Concerts"];
+export const portfolioCategories = ["Conferences", "Seminars", "Summits", "Documentaries", "Weddings", "Concerts"];
 export function sortCategories(categories:string[]) { return Array.from(new Set([...portfolioCategories,...categories])); }
 export const demoProjects: Project[] = [
   {id:"conference-notes",title:"In the room",category:"Conferences",year:"2026",location:"",description:"",cover:"/images/conference.jpg",images:["/images/conference.jpg"],videos:[],published:true,position:0,demo:true},
