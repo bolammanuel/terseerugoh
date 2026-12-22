@@ -11,8 +11,10 @@
 .film-watch{padding-bottom:64px}.film-watch .project-heading{padding:36px 0}.film-watch .project-film{max-width:960px;margin:auto}.film-watch .social-video-embed{margin:auto}.film-upload-date{font-size:.875rem;color:var(--muted)}
 /* Allow room for the wordmark's descenders inside the header overflow box. */
 .wordmark{display:inline-block;line-height:1.4;padding-block:.1em}
-.public-wordmark{font-family:var(--serif);font-weight:400;text-transform:uppercase}
-.site-header>.wordmark.public-wordmark{font-size:clamp(1.55rem,2.4vw,2.15rem);letter-spacing:.085em;line-height:1.2;padding-block:.2em}
+.public-wordmark{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;font-family:var(--serif);font-weight:400;text-transform:uppercase}
+.public-wordmark .brand-title{color:var(--text);white-space:nowrap}
+.public-wordmark .brand-subtitle{font-family:var(--sans);font-size:.75rem;line-height:1.5;letter-spacing:.13em;font-weight:400;color:var(--muted);white-space:nowrap}
+.site-header>.wordmark.public-wordmark{font-size:clamp(1.35rem,2.2vw,2rem);letter-spacing:.06em;line-height:1.2;padding-block:.2em}
 .site-footer .wordmark.public-wordmark{font-size:1.75rem;letter-spacing:.085em;line-height:1.2}
 .profile-contact-links .contact-button{max-width:100%;overflow-wrap:anywhere}
 .info-image .owner-portrait{filter:none;object-position:50% 18%}
@@ -32,3 +34,8 @@
 .work-index .work-pagination{justify-content:center;align-items:center}
 @media(max-width:600px){.site-footer{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "navigation" "socials" "copyright";text-align:center;padding:34px 6% 32px;gap:12px}.site-footer .wordmark,.site-footer .footer-links,.site-footer .footer-socials,.footer-copyright{justify-self:center}.site-footer .footer-links,.footer-socials{justify-content:center}.floating-back-to-top{right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}}
 @media(max-width:800px){.info-image .owner-portrait{object-position:50% 12%}}
+
+@media(max-width:600px){.site-footer .public-wordmark{align-items:center}.site-header .public-wordmark .brand-subtitle{font-size:.6875rem;letter-spacing:.12em}}
+
+@media(max-width:1200px){.site-header .header-discipline{display:none}}
+@media(max-width:600px){.site-header>.wordmark.public-wordmark{font-size:clamp(1.15rem,5.15vw,1.35rem);letter-spacing:.06em}.site-footer .wordmark.public-wordmark{font-size:1.4rem;letter-spacing:.06em}}

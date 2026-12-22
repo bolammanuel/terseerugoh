@@ -7,17 +7,17 @@ Updated 22 December 2026. This existing portfolio is in final review and launch 
 - Private source repository: https://github.com/bolammanuel/terseerugoh.
 - Functional baseline before this documentation handover: `670c7cf4a2e14603acb3a3ace0a0ae97c0195c2b` (20 December 2026). It includes the 18 December instant-filter/inline-showreel update.
 - Hosted review: https://stillframe-portfolio-emmanuel.emiderex.chatgpt.site. This is an owner-private review, not the final custom-domain deployment.
-- Public wordmark: **TERSEER UGOH** in spaced Cormorant capitals; stored identity remains editable. Business **DIRECTOR TEE MEDIA**, intended domain **terseerugoh.com**. The supplied biography, contact links and headshot are populated. Visible location copy was intentionally omitted.
+- Public branding: **DIRECTOR TEE MEDIA** in Cormorant capitals, with **TERSEER UGOH** beneath it; stored identities remain editable. The client bio must remain exactly as submitted, with no added intro sentence. Business **DIRECTOR TEE MEDIA**, intended domain **terseerugoh.com**. The supplied biography, contact links and headshot are populated. Visible location copy was intentionally omitted.
 - Four real Drive films are connected: **ASW Recap**, **PAYF 2026 Highlights**, **NSITF** and **Aminu's Wedding**. Nine starter photo collections are retained as studio drafts. The four actual films lead Home, Work and related projects; the requested Pictures, Conferences, Seminars and Documentaries filters stay visible, with Weddings last. Pictures filters actual gallery photos; Seminars includes legacy Summits projects.
 - The selected wedding photograph appears in work cards and both Contact views. Contact's desktop photo meets the footer without a blank gap.
 - The mobile picker and desktop categories filter immediately in place. The View button and work-card reveal delay were removed; pagination, history/Back and screen-reader result announcements remain.
-- The homepage showreel uses the supplied 15-second NSITF excerpt at `/videos/nsitf-preview.mp4` (1920×1080, about 4.3 MB, silent, fast-start MP4). It autoplays only while visible; the matching NSITF work card loads its hover clip on demand. Full playback remains on Drive. Existing settings receive a one-time content update outside schema migrations; later owner changes are preserved.
+- The homepage showreel uses the supplied 15-second NSITF excerpt at `/videos/nsitf-preview.mp4` (1920×1080, about 4.3 MB, silent, fast-start MP4). Its desktop player is centered and capped at 960px wide, with a fluid 16:9 phone layout. It autoplays only while visible; the matching NSITF work card loads its hover clip on demand. Full playback remains on Drive. Existing settings receive a one-time content update outside schema migrations; later owner changes are preserved.
 - The hero uses the supplied dark-lens direction, with optimized WebP artwork (about 31 KB/9 KB) in `data/client-hero.json`. It is independent of project covers, with left-aligned copy, right-aligned lens, a stacked mobile layout and hover-paused subtle motion. Desktop copy/lens placement shares an 80rem composition to prevent excessive separation on wide screens.
 - The showreel keeps playing when hovered. Project previews start on hover/keyboard focus and stay still on touch screens; ASW, PAYF and the wedding film also have matching silent bundled excerpts. All four films have hover clips; the smaller ASW replacement supplied on 21 December is the encoded source. Full project players mount near visibility; dedicated watch pages retain their searchable embeds.
 - Public navigation has no admin link or Contact dot. The admin login has no unnecessary sign-in-help disclosure.
 
-- A title-free five-slot client-logo placeholder strip follows the showreel, with separators and generous spacing. The work heading is Stories in focus. Three text-only sample testimonials follow the grid (In their words), with full-name and reserved email placeholders, no headshots or phone numbers. Approved logos and real reviews are pending.
-- Contact reads **Terseer Ugoh | Director Tee Media**. Personal Instagram precedes business Instagram, then LinkedIn, across both profile surfaces and the footer. Studio details has an optional second email field; ugohterseer12@gmail.com is now populated by a one-time content update for this client. Later admin edits are preserved. Instagram link labels are Terseer Ugoh and Director Tee, with LinkedIn unchanged.
+- A title-free five-slot client-logo placeholder strip follows the showreel, with separators and generous spacing. The work heading is Stories in focus. Three text-only placeholders follow the grid under Reviews (no divider lines or Sample review badges), with full-name and reserved email placeholders, no headshots or phone numbers. Approved logos and real reviews are pending.
+- Contact reads **Terseer Ugoh | Director Tee Media**. Personal Instagram precedes business Instagram, then LinkedIn, across both profile surfaces and the footer. Studio details has an optional second email field; ugohterseer12@gmail.com is now populated by a one-time content update for this client. Later admin edits are preserved. Instagram link labels are Terseer Ugoh and Director Tee, with LinkedIn unchanged. Personal email precedes business email in both profile views.
 
 ## Run the existing project
 
@@ -47,6 +47,8 @@ Commands and backup steps: [README.md](README.md), [LOCAL-REVIEW.md](docs/LOCAL-
 | Hosted review content and access | Separate managed Site database and outer ChatGPT access gate |
 
 Local admin changes do not update the hosted database. A GitHub push does not publish the review or sync either database. Local credentials do not establish a production client login. Back up the laptop's actual state before moving folders; this handover does not contain that backup or its credentials.
+
+Photo hover ideas are still under discussion; no new photo slideshow or gallery interaction has been implemented.
 
 ## Remaining launch work
 

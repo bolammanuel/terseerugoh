@@ -92,6 +92,7 @@ const twoContacts={...settings,emailSecondary:'personal@example.test',instagramS
 for(const kind of ['about','contact']){
  const html=mod.renderToStaticMarkup(mod.createElement(mod.ProfilePage,{settings:twoContacts,kind}));
  assert.match(html,/href="mailto:personal@example.test"/);
+ assert.ok(html.indexOf('href="mailto:personal@example.test"')<html.indexOf('href="mailto:studio@example.com"'),'Personal email comes before the business address.');
  assert.ok(html.indexOf('https://www.instagram.com/personal_example/')<html.indexOf('https://www.instagram.com/example/'),'Personal Instagram comes first in the shared footer.');
  const profileLinks=html.slice(html.indexOf('class="profile-social-links"'));
  assert.ok(profileLinks.indexOf('personal_example')<profileLinks.indexOf('instagram.com/example'),'Profile links use the same order.');
