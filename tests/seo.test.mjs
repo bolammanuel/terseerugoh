@@ -18,6 +18,7 @@ export {generateMetadata as workMetadataRoute} from './app/work/page.tsx';
 export {generateMetadata as projectMetadataRoute} from './app/work/[id]/page.tsx';
 export {default as FilmPage,generateMetadata as filmMetadataRoute} from './app/work/[id]/films/[number]/page.tsx';
 export {default as ProfilePage} from './app/profile-page.tsx';
+export {generateMetadata as projectPageMetadataRoute} from './app/work/[id]/page.tsx';
 export {default as ProjectDetail} from './app/work/[id]/project-detail.tsx';
 export {default as VideoModal} from './app/video-modal.tsx';
 export {default as worker} from './worker/index.ts';
@@ -87,6 +88,8 @@ for(const invalid of [{uploadDate:'2026-02-30'},{uploadDate:'2026-13-01'},{uploa
 const rendered=mod.renderToStaticMarkup(await mod.FilmPage({params:Promise.resolve({id:project.id,number:'1'})}));
 assert.match(rendered,/<iframe[^>]*src="https:\/\/www.youtube-nocookie.com\/embed\//);assert.match(rendered,/loading="eager"/);assert.match(rendered,/VideoObject/);assert.match(rendered,/<time[^>]*datetime="2026-12-01"/i);
 assert.match(rendered,/href="\/behind-the-lens"/);assert.match(rendered,/href="\/contact"/);
+assert.equal((await mod.workMetadataRoute({searchParams:Promise.resolve({preview:'photos'})})).robots.index,false);
+assert.equal((await mod.projectPageMetadataRoute({params:Promise.resolve({id:'the-way-we-love'}),searchParams:Promise.resolve({preview:'photos'})})).robots.index,false);
 const about=mod.renderToStaticMarkup(mod.createElement(mod.ProfilePage,{settings,kind:'about'}));
 const twoContacts={...settings,emailSecondary:'personal@example.test',instagramSecondary:'https://www.instagram.com/personal_example/'};
 for(const kind of ['about','contact']){
@@ -96,7 +99,7 @@ for(const kind of ['about','contact']){
  assert.ok(html.indexOf('https://www.instagram.com/personal_example/')<html.indexOf('https://www.instagram.com/example/'),'Personal Instagram comes first in the shared footer.');
  const profileLinks=html.slice(html.indexOf('class="profile-social-links"'));
  assert.ok(profileLinks.indexOf('personal_example')<profileLinks.indexOf('instagram.com/example'),'Profile links use the same order.');
- if(kind==='contact')assert.match(html,/Terseer Ugoh \| Director Tee Media/);
+ if(kind==='contact')assert.match(html,/Director Tee Media \| Terseer Ugoh/);
 }
 assert.doesNotMatch(about,/mailto:undefined|mailto:null/);
 assert.match(about,/<h1>About\.<\/h1>/);assert.ok(!about.includes('Abuja'));assert.match(about,/A photographer and cinematographer\./);

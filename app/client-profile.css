@@ -13,9 +13,9 @@
 .wordmark{display:inline-block;line-height:1.4;padding-block:.1em}
 .public-wordmark{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;font-family:var(--serif);font-weight:400;text-transform:uppercase}
 .public-wordmark .brand-title{color:var(--text);white-space:nowrap}
-.public-wordmark .brand-subtitle{font-family:var(--sans);font-size:.75rem;line-height:1.5;letter-spacing:.13em;font-weight:400;color:var(--muted);white-space:nowrap}
-.site-header>.wordmark.public-wordmark{font-size:clamp(1.35rem,2.2vw,2rem);letter-spacing:.06em;line-height:1.2;padding-block:.2em}
-.site-footer .wordmark.public-wordmark{font-size:1.75rem;letter-spacing:.085em;line-height:1.2}
+.public-wordmark .brand-subtitle{font-family:var(--sans);font-size:.75rem;line-height:1.5;letter-spacing:.07em;font-weight:400;color:var(--muted);white-space:nowrap}
+.site-header>.wordmark.public-wordmark{font-size:clamp(1.25rem,1.7vw,1.65rem);letter-spacing:.015em;line-height:1.2;padding-block:.2em}
+.site-footer .wordmark.public-wordmark{font-size:1.5rem;letter-spacing:.015em;line-height:1.2}
 .profile-contact-links .contact-button{max-width:100%;overflow-wrap:anywhere}
 .info-image .owner-portrait{filter:none;object-position:50% 18%}
 .info-image .wedding-portrait{filter:none;object-position:50% 50%}
@@ -38,4 +38,4 @@
 @media(max-width:600px){.site-footer .public-wordmark{align-items:center}.site-header .public-wordmark .brand-subtitle{font-size:.6875rem;letter-spacing:.12em}}
 
 @media(max-width:1200px){.site-header .header-discipline{display:none}}
-@media(max-width:600px){.site-header>.wordmark.public-wordmark{font-size:clamp(1.15rem,5.15vw,1.35rem);letter-spacing:.06em}.site-footer .wordmark.public-wordmark{font-size:1.4rem;letter-spacing:.06em}}
+@media(max-width:600px){.site-header>.wordmark.public-wordmark{font-size:clamp(1.1rem,4.8vw,1.25rem);letter-spacing:.015em}.site-footer .wordmark.public-wordmark{font-size:1.3rem;letter-spacing:.015em}}

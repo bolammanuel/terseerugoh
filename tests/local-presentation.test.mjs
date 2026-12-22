@@ -58,6 +58,12 @@ try{
   assert.equal((await api('','GET',undefined,'',{'oai-authenticated-user-id':'forged','oai-authenticated-user-email':'forged@example.test'})).status,401);
   let response=await api('/session','POST',{username:'test-review',password});assert.equal(response.status,200);assert.ok(response.cookie);
   const cookie=response.cookie,studio=await api('','GET',undefined,cookie);
+  for(const path of ['/?preview=photos','/work?preview=photos','/work/the-way-we-love?preview=photos&media=photos']){
+    const anonymous=await runtime.dispatchFetch(origin+path);assert.ok([302,303,307].includes(anonymous.status));
+    const review=await runtime.dispatchFetch(origin+path,{headers:{Cookie:cookie}});assert.equal(review.status,200,path);
+    assert.match(await review.text(),/Photo-story preview/);assert.match(review.headers.get('Cache-Control'),/private.*no-store/);
+  }
+
   assert.equal(studio.status,200);assert.equal(studio.body.projects.length,seed.projects.length);
   const admin=await runtime.dispatchFetch(origin+'/admin',{headers:{Cookie:cookie,Host:'localhost:5173'}});
   const adminHtml=await admin.text();assert.equal(admin.status,200);assert.match(adminHtml,/Your projects/);assert.doesNotMatch(adminHtml,/These starter collections/);

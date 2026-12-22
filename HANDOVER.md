@@ -17,7 +17,7 @@ Updated 22 December 2026. This existing portfolio is in final review and launch 
 - Public navigation has no admin link or Contact dot. The admin login has no unnecessary sign-in-help disclosure.
 
 - A title-free five-slot client-logo placeholder strip follows the showreel, with separators and generous spacing. The work heading is Stories in focus. Three text-only placeholders follow the grid under Reviews (no divider lines or Sample review badges), with full-name and reserved email placeholders, no headshots or phone numbers. Approved logos and real reviews are pending.
-- Contact reads **Terseer Ugoh | Director Tee Media**. Personal Instagram precedes business Instagram, then LinkedIn, across both profile surfaces and the footer. Studio details has an optional second email field; ugohterseer12@gmail.com is now populated by a one-time content update for this client. Later admin edits are preserved. Instagram link labels are Terseer Ugoh and Director Tee, with LinkedIn unchanged. Personal email precedes business email in both profile views.
+- Contact reads **Director Tee Media | Terseer Ugoh**. Personal Instagram precedes business Instagram, then LinkedIn, across both profile surfaces and the footer. Studio details has an optional second email field; ugohterseer12@gmail.com is now populated by a one-time content update for this client. Later admin edits are preserved. Instagram link labels are Terseer Ugoh and Director Tee, with LinkedIn unchanged. Personal email precedes business email in both profile views.
 
 ## Run the existing project
 
@@ -48,7 +48,7 @@ Commands and backup steps: [README.md](README.md), [LOCAL-REVIEW.md](docs/LOCAL-
 
 Local admin changes do not update the hosted database. A GitHub push does not publish the review or sync either database. Local credentials do not establish a production client login. Back up the laptop's actual state before moving folders; this handover does not contain that backup or its credentials.
 
-Photo hover ideas are still under discussion; no new photo slideshow or gallery interaction has been implemented.
+Photo stories are implemented: up to three same-album images load on intentional desktop hover/focus and fade gently; phones, reduced-motion and data-saving modes keep a still cover. Home and Work open the same project gallery with Photos selected for photo cards. Current real projects remain video-only. Review sample galleries privately at `/?preview=photos` or `/work?preview=photos`; this is owner-only, non-indexed and does not publish or rewrite albums. The header is more compact and omits the extra Photography & film label. A future logo can replace its business textmark while preserving the personal-name line.
 
 ## Remaining launch work
 

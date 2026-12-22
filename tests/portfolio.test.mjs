@@ -9,7 +9,7 @@ const database={
  async batch(statements){sqlite.exec('SAVEPOINT d1_batch');try{const result=[];for(const s of statements)result.push(await s.run());sqlite.exec('RELEASE d1_batch');return result}catch(e){sqlite.exec('ROLLBACK TO d1_batch');sqlite.exec('RELEASE d1_batch');throw e}}
 };
 globalThis.__portfolioTest={env:{DB:database,STUDIO_PRIVATE_BOOTSTRAP:'true'},user:null};
-const result=await build({stdin:{contents:"export {default as adminPage} from './app/admin/page.tsx'; export {default as homePage} from './app/page.tsx'; export {default as workPage} from './app/work/page.tsx'; export * as coverRoute from './app/api/video-cover/route.ts'; export {fetchVideoThumbnail,resolveVideoThumbnail,safeVideoThumbnail,openGraphThumbnail,videoCoverKey} from './lib/video-covers.ts'; export * as routes from './app/api/studio/route.ts'; export * as uploads from './app/api/studio/upload-signature/route.ts'; export {readPortfolio} from './lib/portfolio-store.ts'; export {embedUrl,videoDetails,instagramEmbedUrl} from './lib/portfolio-data.ts'; export {readPublicCatalog,readPublicWorkIndex,readPublicProject,readHomepage,shuffleProjects} from './lib/public-portfolio.ts';",resolveDir:process.cwd()},bundle:true,jsx:'automatic',write:false,format:'esm',platform:'node',plugins:[{name:'test-context',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onResolve({filter:/^next\/headers$/},()=>({path:'headers',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^\.\/studio$/},({importer})=>importer.endsWith('/app/admin/page.tsx')?({path:'studio',namespace:'test'}):undefined);b.onLoad({filter:/.*/,namespace:'test'},({path})=>({contents:path==='env'?'export const env=globalThis.__portfolioTest.env;':path==='headers'?'export async function headers(){return new Headers({host:"portfolio.example"});}':path==='navigation'?'export function redirect(path){const error=new Error("Redirect");error.redirectTo=path;throw error;}':path==='studio'?'export default function StudioMock(){return null;}':'export async function getChatGPTUser(){return globalThis.__portfolioTest.user;} export async function requireChatGPTUser(returnTo){const user=globalThis.__portfolioTest.user;if(!user){const error=new Error("Sign in");error.redirectTo="/signin-with-chatgpt?return_to="+encodeURIComponent(returnTo);throw error;}return user;}'}));}}]});
+const result=await build({stdin:{contents:"export {default as adminPage} from './app/admin/page.tsx'; export {default as homePage} from './app/page.tsx'; export {default as projectPage} from './app/work/[id]/page.tsx'; export {projectCardHref} from './lib/photo-story.ts'; export {default as workPage} from './app/work/page.tsx'; export * as coverRoute from './app/api/video-cover/route.ts'; export {fetchVideoThumbnail,resolveVideoThumbnail,safeVideoThumbnail,openGraphThumbnail,videoCoverKey} from './lib/video-covers.ts'; export * as routes from './app/api/studio/route.ts'; export * as uploads from './app/api/studio/upload-signature/route.ts'; export {readPortfolio} from './lib/portfolio-store.ts'; export {embedUrl,videoDetails,instagramEmbedUrl} from './lib/portfolio-data.ts'; export {readPublicCatalog,readPublicWorkIndex,readPublicProject,readHomepage,shuffleProjects} from './lib/public-portfolio.ts';",resolveDir:process.cwd()},bundle:true,jsx:'automatic',write:false,format:'esm',platform:'node',plugins:[{name:'test-context',setup(b){b.onResolve({filter:/^cloudflare:workers$/},()=>({path:'env',namespace:'test'}));b.onResolve({filter:/chatgpt-auth$/},()=>({path:'auth',namespace:'test'}));b.onResolve({filter:/^next\/headers$/},()=>({path:'headers',namespace:'test'}));b.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'test'}));b.onResolve({filter:/^\.\/studio$/},({importer})=>importer.endsWith('/app/admin/page.tsx')?({path:'studio',namespace:'test'}):undefined);b.onLoad({filter:/.*/,namespace:'test'},({path})=>({contents:path==='env'?'export const env=globalThis.__portfolioTest.env;':path==='headers'?'export async function headers(){return new Headers({host:"portfolio.example"});}':path==='navigation'?'export function notFound(){throw new Error("Not found");} export function redirect(path){const error=new Error("Redirect");error.redirectTo=path;throw error;}':path==='studio'?'export default function StudioMock(){return null;}':'export async function getChatGPTUser(){return globalThis.__portfolioTest.user;} export async function requireChatGPTUser(returnTo){const user=globalThis.__portfolioTest.user;if(!user){const error=new Error("Sign in");error.redirectTo="/signin-with-chatgpt?return_to="+encodeURIComponent(returnTo);throw error;}return user;}'}));}}]});
 const mod=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));
 const owner={userId:'test-owner',email:'owner@example.test',displayName:'Test owner'};
 async function request(method='GET',body=null,id='',origin='https://portfolio.example'){
@@ -486,5 +486,35 @@ assert.equal((await mod.readHomepage()).settings.emailSecondary,'new-personal@ex
 assert.equal((await request('PATCH',{settings:{emailSecondary:''}})).status,200);
 assert.equal((await mod.readHomepage()).settings.emailSecondary,'');
 sqlite.exec('ROLLBACK TO personal_contact');sqlite.exec('RELEASE personal_contact');
+// Owner-only photo review uses the same albums on Home, Work and project pages.
+const previewCalls=[
+ ()=>mod.homePage({searchParams:Promise.resolve({preview:'photos'})}),
+ ()=>mod.workPage({searchParams:Promise.resolve({preview:'photos'})}),
+ ()=>mod.projectPage({params:Promise.resolve({id:'the-way-we-love'}),searchParams:Promise.resolve({preview:'photos'})}),
+];
+globalThis.__portfolioTest.user=null;
+for(const call of previewCalls)await assert.rejects(call,error=>error.redirectTo==='/admin');
+globalThis.__portfolioTest.user={...owner,userId:'not-the-owner'};
+for(const call of previewCalls)await assert.rejects(call,error=>error.redirectTo==='/');
+globalThis.__portfolioTest.user=owner;
+await mod.readHomepage();
+const beforePhotoReview=sqlite.prepare('SELECT id,published,images,videos FROM projects ORDER BY id').all();
+const photoHome=await previewCalls[0](),photoWork=await previewCalls[1]();
+assert.equal(photoHome.props.photoReview,true);assert.equal(photoHome.props.projects.length,3);
+assert.deepEqual(photoHome.props.projects,photoWork.props.allProjects);
+for(const card of photoHome.props.projects){
+ const page=await mod.projectPage({params:Promise.resolve({id:card.id}),searchParams:Promise.resolve({preview:'photos',media:'photos'})});
+ assert.equal(page.props.project.id,card.id);assert.equal(page.props.initialMedia,'photos');
+ assert.ok(card.previewImages.length>=2&&card.previewImages.length<=3);
+ assert.ok(card.previewImages.every(src=>page.props.project.images.includes(src)));
+ assert.equal(new URL(mod.projectCardHref(card.id,true,true),'https://portfolio.example').pathname,'/work/'+card.id);
+}
+assert.deepEqual(sqlite.prepare('SELECT id,published,images,videos FROM projects ORDER BY id').all(),beforePhotoReview,'The private demonstration must not publish or rewrite albums.');
+for(const card of (await mod.readPublicWorkIndex()).allProjects){
+ const detail=await mod.readPublicProject(card.id);
+ assert.ok(card.previewImages.length<=3);
+ assert.ok(card.previewImages.every(src=>detail.project.images.includes(src)));
+}
+console.log('PASS: bounded photo stories use their own project galleries, private review is owner-only across all three surfaces, and review never changes publication or gallery data.');
 sqlite.close();
 delete globalThis.__portfolioTest;

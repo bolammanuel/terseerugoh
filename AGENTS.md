@@ -16,7 +16,7 @@ Read [HANDOVER.md](HANDOVER.md) and [README.md](README.md) before the first task
 
 ## Approved design and interactions
 
-- Public branding: **DIRECTOR TEE MEDIA** in the existing Cormorant serif font, with **TERSEER UGOH** directly underneath. Both identities must be visible together, including mobile. Use the supplied owner headshot on Behind the lens.
+- Public branding: **DIRECTOR TEE MEDIA** in the existing Cormorant serif font, with **TERSEER UGOH** directly underneath. Both identities must be visible together, including mobile. Keep the textmark compact with restrained letter spacing; omit the extra Photography & film header descriptor. A future business logo replaces only the business textmark and keeps the personal-name line. Use the supplied owner headshot on Behind the lens.
 - Keep the biography exactly as supplied in the client Google Form. Do not rewrite it or prepend identity/marketing copy; communicate the business/person connection through the branding.
 - Public navigation: **Home / The work / Behind the lens / Contact**. No public Studio/admin link and no decorative dot beside Contact.
 - Keep copy brief. Do not add demo explanations, long marketing paragraphs or technical implementation details to public pages.
@@ -27,13 +27,15 @@ Read [HANDOVER.md](HANDOVER.md) and [README.md](README.md) before the first task
 - Never substitute foreign stock footage for an actual client film or reuse the hero photograph as its showreel cover.
 - Do not add persistent public play/pause labels or decorative controls over the ambient preview. Preserve accessible keyboard controls and reduced-motion behaviour.
 - Public Work filters: All, Pictures, Conferences, Seminars, Documentaries, then any other published event categories, with Weddings last. Pictures includes only projects with gallery images; Seminars also includes existing Summits projects without renaming stored content. Empty requested sections stay visible. Work categories filter in place immediately, including the mobile picker. No extra View button. Preserve history/Back navigation, pagination and screen-reader result announcements.
+- Photo cards fade through at most three images from their own gallery on intentional desktop hover or keyboard focus, returning to a still cover on exit. Touch, reduced-motion and data-saving modes stay still. Home and Work use the same card component and project URL; photo card links open that project’s Photos panel. Video hover behaviour remains unchanged.
+- An owner-only `?preview=photos` mode on Home, Work and project pages demonstrates the effect using bundled sample albums without publishing drafts or changing live galleries. It requires studio ownership, is not indexed and uses private/no-store responses.
 - Group work by event/project within categories. Projects use Films/Photos tabs when both exist; photos and multiple films use responsive grids.
 - Videos and photos can be published independently. A video does not require a gallery photo. Covers are automatic when available, with an optional custom cover.
 - Keep full video frames at responsive 16:9 by default and retain the provider's complete player viewport and captions. Preserve explicit aspect overrides where supported. Do not crop full playback to fill a thumbnail.
 - Keep one provider play step and its native fullscreen control. Do not restore the duplicate external fullscreen button.
 - Keep the Contact wedding photo in colour, filling its desktop column down to the footer without a blank gap.
 - Keep a neutral five-slot client-logo placeholder strip without a visible heading, with slim desktop separators and generous section spacing between the showreel and Stories in focus until approved logos arrive. Do not invent client affiliations.
-- Contact heading: Terseer Ugoh | Director Tee Media. Personal Instagram comes before business Instagram, followed by LinkedIn across Contact, About and footer. The personal email comes before the business email in About and Contact. The supplied personal email is ugohterseer12@gmail.com. Instagram link labels are Terseer Ugoh, then Director Tee; LinkedIn keeps its name. Preserve later admin edits.
+- Contact heading and paired identity: Director Tee Media | Terseer Ugoh. Personal Instagram comes before business Instagram, followed by LinkedIn across Contact, About and footer. The personal email comes before the business email in About and Contact. The supplied personal email is ugohterseer12@gmail.com. Instagram link labels are Terseer Ugoh, then Director Tee; LinkedIn keeps its name. Preserve later admin edits.
 - The homepage work heading is Stories in focus. The section title is Reviews. Three placeholder testimonials without divider lines or Sample review badges follow the work grid: text, full-name placeholders and reserved example.com email placeholders, no headshots or phone numbers. Replace them with approved reviews before launch; never create Review/AggregateRating metadata from placeholders.
 - Center the footer only on mobile. Preserve the desktop two-row alignment, social brand icons, concise copyright and floating back-to-top button.
 
