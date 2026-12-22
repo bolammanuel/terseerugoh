@@ -59,7 +59,9 @@ try{
   let response=await api('/session','POST',{username:'test-review',password});assert.equal(response.status,200);assert.ok(response.cookie);
   const cookie=response.cookie,studio=await api('','GET',undefined,cookie);
   for(const path of ['/?preview=photos','/work?preview=photos','/work/the-way-we-love?preview=photos&media=photos']){
-    const anonymous=await runtime.dispatchFetch(origin+path);assert.ok([302,303,307].includes(anonymous.status));
+    const anonymous=await runtime.dispatchFetch(origin+path,{redirect:'manual'});
+    assert.ok([302,303,307].includes(anonymous.status),`${path}: expected sign-in redirect, got ${anonymous.status}`);
+    assert.match(anonymous.headers.get('location'),/\/admin$/);
     const review=await runtime.dispatchFetch(origin+path,{headers:{Cookie:cookie}});assert.equal(review.status,200,path);
     assert.match(await review.text(),/Photo-story preview/);assert.match(review.headers.get('Cache-Control'),/private.*no-store/);
   }
