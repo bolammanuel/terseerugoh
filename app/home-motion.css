@@ -36,12 +36,13 @@
 @media(hover:hover) and (pointer:fine){.lens-hero:hover .lens-reflection{animation-play-state:paused}}
 .lens-hero:focus-within .lens-reflection{animation-play-state:paused}
 @media(min-width:761px){
+  .hero.lens-hero{height:clamp(31.75rem,calc(50vw + 3.75rem),40rem)}
   .lens-hero .hero-content{width:100%;max-width:80rem;margin-inline:auto;padding-inline:2rem}
-  .lens-hero .hero-photo{right:max(0px,calc((100% - 80rem)/2 + 3rem))}
+  .lens-hero .hero-photo{right:max(0px,calc((100% - 80rem)/2 + 3rem));height:calc(100% - 3.75rem);top:1.875rem}
   .lens-hero .lens-reflection{left:auto;width:min(34rem,44%);right:max(0px,calc((100% - 80rem)/2 + 3rem))}
 }
 @media(max-width:760px){
-  .hero.lens-hero{height:37rem;min-height:35rem}
+  .hero.lens-hero{height:39rem;min-height:37rem}
   .lens-hero .hero-photo{width:100%;height:60%;object-fit:cover;object-position:right center;transform-origin:78% 48%}
   .lens-hero .hero-shade{background:linear-gradient(0deg,#050906 0%,#050906 35%,transparent 68%)}
   .lens-hero .hero-content{justify-content:flex-end;padding-top:0;padding-bottom:2.75rem}
