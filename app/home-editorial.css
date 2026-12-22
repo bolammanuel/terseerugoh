@@ -16,20 +16,25 @@ html[data-motion-paused=true] .photo-story-preview{display:none}
 .client-logo-placeholder span{font-family:var(--sans);font-size:1rem;letter-spacing:-.025em;text-transform:none;font-weight:600;white-space:nowrap}
 .home-selected{padding-top:clamp(80px,8vw,132px)}
 .home-selected .project-grid{row-gap:64px}
-.home-testimonials{max-width:1180px;margin:clamp(88px,10vw,144px) auto 0;padding:0 48px 24px}
-.testimonials-heading{margin-bottom:40px}
-.testimonials-heading h2{font-family:var(--serif);font-size:clamp(3rem,5vw,4rem);font-weight:400;line-height:1.1;letter-spacing:-.025em}
-.testimonials-heading h2 em{font-weight:400;color:var(--gold)}
-.testimonial-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
-.testimonial-card{margin:0;min-width:0;display:flex;flex-direction:column;padding:0 0 24px}
-.testimonial-card blockquote{margin:0 0 34px;flex:1;font-family:var(--serif);font-size:1.5rem;line-height:1.4;font-weight:400}
-.testimonial-card figcaption{display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}
-.testimonial-name{font-size:.9375rem}
-.testimonial-email{font-size:.8125rem;color:var(--muted)}
+.home-testimonials{max-width:1180px;margin:clamp(88px,9vw,120px) auto 0;padding:0 48px 24px}
+.testimonials-layout{display:grid;grid-template-columns:180px minmax(0,1fr);column-gap:72px;align-items:start}
+.testimonials-heading h2{font-family:var(--serif);font-size:2.25rem;font-weight:400;line-height:1.2;letter-spacing:-.025em}
+.testimonials-nav{display:flex;gap:12px;margin-top:28px}
+.testimonials-nav button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #ffffff25;border-radius:50%;color:var(--muted);transition:color 180ms,background 180ms,border-color 180ms}
+.testimonials-nav button:hover{color:var(--text);background:#ffffff08;border-color:#c5ce9c70}
+.review-stage{display:grid;min-width:0}
+.testimonial-card{grid-area:1/1;margin:0;min-width:0;display:flex;flex-direction:column;gap:30px;visibility:hidden;opacity:0;pointer-events:none}
+.testimonial-card.is-active{visibility:visible;opacity:1;pointer-events:auto;animation:review-reveal 240ms ease-out both}
+.testimonial-card blockquote{margin:0;flex:1;max-width:46ch;font-family:var(--sans);font-size:clamp(1.25rem,1.9vw,1.625rem);line-height:1.65;letter-spacing:-.025em;font-weight:400;color:var(--text)}
+.testimonial-card figcaption{display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.testimonial-name{font-size:.9375rem;font-weight:600}
+.testimonial-email{font-size:.875rem;color:var(--muted)}
 a.testimonial-email{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:900px){.testimonial-grid{gap:24px}.testimonial-card blockquote{font-size:1.375rem}}
+@keyframes review-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.testimonials-layout{grid-template-columns:150px minmax(0,1fr);column-gap:40px}}
+@media(prefers-reduced-motion:reduce){.testimonial-card.is-active{animation:none}.testimonials-nav button{transition:none}}
 @media(max-width:800px){.client-logo-list{grid-template-columns:repeat(2,minmax(0,1fr))}.client-logo-placeholder:last-child{grid-column:1/-1}.client-logo-placeholder+li:before{display:none}}
-@media(max-width:760px){.home-showreel{padding-inline:6%}.testimonial-grid{grid-template-columns:1fr;gap:22px}.testimonial-card blockquote{max-width:42ch}}
+@media(max-width:760px){.home-showreel{padding-inline:6%}.testimonials-layout{grid-template-columns:1fr;gap:26px}.testimonials-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}.testimonials-nav{margin-top:0}.testimonial-card blockquote{max-width:none;font-size:1.25rem}}
 @media(max-width:600px){
   .home-showreel{padding-top:56px}
   .client-logos{margin-top:64px;padding:0 6%}
@@ -41,8 +46,6 @@ a.testimonial-email{text-decoration:underline;text-underline-offset:4px}
   .home-selected{padding-top:72px}
   .home-selected .project-grid{row-gap:36px}
   .home-testimonials{margin-top:88px;padding:0 6% 8px}
-  .testimonials-heading{margin-bottom:30px}
-  .testimonial-grid{grid-template-columns:1fr;gap:22px}
-  .testimonial-card{padding:22px 0}
-  .testimonial-card blockquote{margin:20px 0 26px;font-size:1.5rem}
+  .testimonials-heading h2{font-size:2rem}
+  .testimonial-card{gap:24px}
 }
