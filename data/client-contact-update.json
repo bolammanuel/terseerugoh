@@ -1,0 +1,9 @@
+{
+  "key": "client-personal-email-v1",
+  "domain": "terseerugoh.com",
+  "email": "ugohterseer12@gmail.com",
+  "statements": [
+    "UPDATE studio_settings SET value=json_set(value,'$.emailSecondary','ugohterseer12@gmail.com') WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com' AND COALESCE(json_extract(value,'$.emailSecondary'),'')='' AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-personal-email-v1')",
+    "INSERT OR IGNORE INTO studio_settings (key,value) SELECT 'client-personal-email-v1','true' WHERE EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com')"
+  ]
+}

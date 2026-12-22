@@ -473,5 +473,18 @@ assert.ok((await mod.readPublicProject(restoredSample.id)).project.published,'A 
 sqlite.exec('ROLLBACK TO client_film_first');sqlite.exec('RELEASE client_film_first');
 console.log('PASS: the client homepage and work grid show the four real films first, preserve nine starter drafts, use the independent lens hero and accept later approved photo projects and owner publications.');
 
+sqlite.exec('SAVEPOINT personal_contact');
+const personalUpdate=JSON.parse(readFileSync('data/client-contact-update.json','utf8'));
+sqlite.prepare('DELETE FROM studio_settings WHERE key=?').run(personalUpdate.key);
+sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify({...clientSeed.settings,emailSecondary:''}));
+const personalHome=await mod.readHomepage();
+assert.equal(personalHome.settings.emailSecondary,personalUpdate.email);
+assert.equal((await mod.readPortfolio(true)).settings.emailSecondary,personalUpdate.email);
+assert.equal(personalHome.settings.email,clientSeed.settings.email,'The business email stays unchanged.');
+assert.equal((await request('PATCH',{settings:{emailSecondary:'new-personal@example.test'}})).status,200);
+assert.equal((await mod.readHomepage()).settings.emailSecondary,'new-personal@example.test');
+assert.equal((await request('PATCH',{settings:{emailSecondary:''}})).status,200);
+assert.equal((await mod.readHomepage()).settings.emailSecondary,'');
+sqlite.exec('ROLLBACK TO personal_contact');sqlite.exec('RELEASE personal_contact');
 sqlite.close();
 delete globalThis.__portfolioTest;

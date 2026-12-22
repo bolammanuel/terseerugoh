@@ -16,8 +16,8 @@ Updated 22 December 2026. This existing portfolio is in final review and launch 
 - The showreel keeps playing when hovered. Project previews start on hover/keyboard focus and stay still on touch screens; ASW, PAYF and the wedding film also have matching silent bundled excerpts. All four films have hover clips; the smaller ASW replacement supplied on 21 December is the encoded source. Full project players mount near visibility; dedicated watch pages retain their searchable embeds.
 - Public navigation has no admin link or Contact dot. The admin login has no unnecessary sign-in-help disclosure.
 
-- A compact four-slot client-logo placeholder row follows the showreel. Approved organization logos and the second contact email are still pending.
-- Contact reads **Terseer Ugoh | Director Tee Media**. Personal Instagram precedes business Instagram, then LinkedIn, across both profile surfaces and the footer. Studio details has an optional second email field; both emails are validated and saved without resetting existing settings.
+- A title-free five-slot client-logo placeholder strip follows the showreel, with separators and generous spacing. The work heading is Stories in focus. Three text-only sample testimonials follow the grid (In their words), with full-name and reserved email placeholders, no headshots or phone numbers. Approved logos and real reviews are pending.
+- Contact reads **Terseer Ugoh | Director Tee Media**. Personal Instagram precedes business Instagram, then LinkedIn, across both profile surfaces and the footer. Studio details has an optional second email field; ugohterseer12@gmail.com is now populated by a one-time content update for this client. Later admin edits are preserved. Instagram link labels are Terseer Ugoh and Director Tee, with LinkedIn unchanged.
 
 ## Run the existing project
 

@@ -28,6 +28,8 @@ const collectionUpdate=JSON.parse(readFileSync(resolve(root,'data/client-collect
 statements.push(...collectionUpdate.statements.map(sql=>sql+';'));
 const filmPreviews=JSON.parse(readFileSync(resolve(root,'data/client-film-previews.json'),'utf8'));
 statements.push(...filmPreviews.previews.flatMap(preview=>preview.statements.map(sql=>sql+';')));
+const contactUpdate=JSON.parse(readFileSync(resolve(root,'data/client-contact-update.json'),'utf8'));
+statements.push(...contactUpdate.statements.map(sql=>sql+';'));
 const seedPath=resolve(local,'local-seed.sql');
 writeFileSync(seedPath,statements.join('\n')+'\n',{mode:0o600});
 if(process.argv.includes('--dry-run')){

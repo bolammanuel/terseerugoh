@@ -1,6 +1,7 @@
 import {projectDisplayTitle,isCategoryTitle} from "./project-titles";
 import {clientCollectionSettingKey,clientPreviewSettingKey,refreshClientShowreel} from "./client-showreel";
 import {refreshClientFilmPreviews} from "./client-film-previews";
+import {refreshClientContact} from "./client-contact";
 import { env } from "cloudflare:workers";
 import { getChatGPTUser } from "../app/chatgpt-auth";
 import { demoProjects, defaultSettings, videoDetails, isPreviewClip, type Project, type StudioSettings } from "./portfolio-data";
@@ -16,6 +17,7 @@ export async function readPortfolio(includeDrafts=false) {
   const values=Object.fromEntries(s.results.map(r=>[r.key,r.value]));
   values.profile=await refreshClientShowreel(db(),values.profile||"{}",!!values[clientPreviewSettingKey],!!values[clientCollectionSettingKey]);
   await refreshClientFilmPreviews(db(),values);
+  await refreshClientContact(db(),values);
   const settings={...defaultSettings,...JSON.parse(values.profile||"{}")} as StudioSettings;
   if(!values.initialized) return {projects:demoProjects,settings,initialized:false};
   const rows=await db().prepare(`SELECT * FROM projects ${includeDrafts?"":"WHERE published=1"} ORDER BY position ASC`).all<Row>();

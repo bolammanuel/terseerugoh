@@ -75,6 +75,23 @@ for(const film of films.previews){
  reset();sqlite.prepare('UPDATE projects SET id=? WHERE id=?').run('another-project',film.projectId);install();
  assert.deepEqual(JSON.parse(sqlite.prepare("SELECT film_previews FROM projects WHERE id='another-project'").get().film_previews),{});
 }
+const contact=JSON.parse(readFileSync('data/client-contact-update.json','utf8'));
+const installContact=()=>sqlite.exec(contact.statements.join(';')+';');
+for(const profile of [{...base,emailSecondary:''},{...base},{...base,emailSecondary:custom},{...base,domain:'another.example',emailSecondary:''}]){
+ sqlite.prepare('DELETE FROM studio_settings WHERE key=?').run(contact.key);
+ sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(profile));
+ installContact();
+ const saved=JSON.parse(sqlite.prepare("SELECT value FROM studio_settings WHERE key='profile'").get().value);
+ const expected=profile.domain===contact.domain&&!profile.emailSecondary?{...profile,emailSecondary:contact.email}:profile;
+ assert.deepEqual(saved,expected,'Only the missing personal email is updated; all other settings remain intact.');
+}
+sqlite.prepare('DELETE FROM studio_settings WHERE key=?').run(contact.key);
+sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify({...base,emailSecondary:''}));installContact();
+for(const emailSecondary of ['changed@example.test','']){
+ const later={...base,emailSecondary};
+ sqlite.prepare("UPDATE studio_settings SET value=? WHERE key='profile'").run(JSON.stringify(later));installContact();
+ assert.deepEqual(JSON.parse(sqlite.prepare("SELECT value FROM studio_settings WHERE key='profile'").get().value),later,'Preserve a later owner replacement or removal.');
+}
 sqlite.close();
 
 for(const preview of [reel.preview,...films.previews.map(film=>film.preview)]){
@@ -91,3 +108,4 @@ assert.ok(boxes.indexOf('moov')>=0&&boxes.indexOf('moov')<boxes.indexOf('mdat'),
 }
 console.log('PASS: NSITF preview upgrade preserves owner edits, custom covers, disabled showreels, film identity and unrelated projects; bundled MP4 stays within budget with fast-start metadata.');
 console.log('PASS: ASW, PAYF and wedding clips install only for their matching client films, survive an early read before import, preserve owner changes, and stay within the streaming asset budget.');
+console.log('PASS: the personal contact email installs once for this client, preserves all other settings and respects later owner changes.');

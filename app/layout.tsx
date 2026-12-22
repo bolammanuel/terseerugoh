@@ -5,6 +5,7 @@ import "./portfolio-pages.css";
 import "./project-media.css";
 import "./home-motion.css";
 import "./client-profile.css";
+import "./home-editorial.css";
 import "./accessibility.css";
 import "./admin-access.css";
 import {MotionPreferences} from "./motion-preferences";

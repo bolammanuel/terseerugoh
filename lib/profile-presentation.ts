@@ -7,7 +7,7 @@ export function contactHeading(settings:StudioSettings){
 }
 export function contactEmails(settings:StudioSettings){return Array.from(new Set([settings.email,settings.emailSecondary].filter(Boolean)));}
 export function socialProfiles(settings:StudioSettings){return [
-  {url:settings.instagramSecondary,label:"Personal Instagram",kind:"instagram"},
-  {url:settings.instagram,label:"Director Tee Media Instagram",kind:"instagram"},
+  {url:settings.instagramSecondary,label:"Terseer Ugoh",kind:"instagram"},
+  {url:settings.instagram,label:"Director Tee",kind:"instagram"},
   {url:settings.linkedin,label:"LinkedIn",kind:"linkedin"},
 ].filter(s=>s.url);}

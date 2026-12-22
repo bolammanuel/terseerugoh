@@ -31,8 +31,9 @@ Read [HANDOVER.md](HANDOVER.md) and [README.md](README.md) before the first task
 - Keep full video frames at responsive 16:9 by default and retain the provider's complete player viewport and captions. Preserve explicit aspect overrides where supported. Do not crop full playback to fill a thumbnail.
 - Keep one provider play step and its native fullscreen control. Do not restore the duplicate external fullscreen button.
 - Keep the Contact wedding photo in colour, filling its desktop column down to the footer without a blank gap.
-- Keep a compact neutral client-logo placeholder strip between the showreel and Selected work until approved logos arrive. Do not invent client affiliations.
-- Contact heading: Terseer Ugoh | Director Tee Media. Personal Instagram comes before business Instagram, followed by LinkedIn across Contact, About and footer. A second contact email is optional and remains hidden until supplied.
+- Keep a neutral five-slot client-logo placeholder strip without a visible heading, with slim desktop separators and generous section spacing between the showreel and Stories in focus until approved logos arrive. Do not invent client affiliations.
+- Contact heading: Terseer Ugoh | Director Tee Media. Personal Instagram comes before business Instagram, followed by LinkedIn across Contact, About and footer. The supplied personal email is ugohterseer12@gmail.com. Instagram link labels are Terseer Ugoh, then Director Tee; LinkedIn keeps its name. Preserve later admin edits.
+- The homepage work heading is Stories in focus. Three clearly marked sample testimonials follow the work grid: text, full-name placeholders and reserved example.com email placeholders, no headshots or phone numbers. Replace them with approved reviews before launch; never create Review/AggregateRating metadata from placeholders.
 - Center the footer only on mobile. Preserve the desktop two-row alignment, social brand icons, concise copyright and floating back-to-top button.
 
 ## Accessibility and content
