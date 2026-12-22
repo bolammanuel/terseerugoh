@@ -5,7 +5,7 @@ const worker = {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext) {
     const response=await handler.fetch(request, env, ctx);
     const url=new URL(request.url),path=url.pathname;
-    if(path==="/admin"||path.startsWith("/admin/")||path==="/api/studio"||path.startsWith("/api/studio/")||url.searchParams.get("preview")==="photos"){
+    if(path==="/admin"||path.startsWith("/admin/")||path==="/api/photo-gallery"||path==="/api/studio"||path.startsWith("/api/studio/")||url.searchParams.get("preview")==="photos"){
       const result=new Response(response.body,response);
       result.headers.set("Cache-Control","private, no-store");
       result.headers.set("X-Robots-Tag","noindex, nofollow");

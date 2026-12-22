@@ -161,6 +161,7 @@ for(const [url,config,expected] of [
  ['https://portfolio.example.com/admin',env,'noindex, nofollow'],
  ['https://portfolio.example.com/api/studio',env,'noindex, nofollow'],
  ['https://portfolio.example.com/api/video-cover',env,'noindex, follow'],
+ ['https://portfolio.example.com/api/photo-gallery?id=project',env,'noindex, nofollow'],
  ['https://portfolio.example.com/missing',env,'noindex, follow'],
 ])assert.equal((await mod.worker.fetch(new Request(url),config,ctx)).headers.get('X-Robots-Tag'),expected);
 console.log('PASS: explicit launch gating, unique metadata, canonical pagination, safe JSON-LD, truthful video markup, real-work image sitemap, draft/sample exclusion, server-rendered watch players, crawlable profile links, and private/admin/preview/error headers.');

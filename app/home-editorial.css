@@ -1,10 +1,9 @@
 /* A quiet logo strip and editorial reviews, aligned with the work grid. */
-/* One photograph, with a restrained focus reticle; no gallery cycling or extra downloads. */
-.photo-focus-preview{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;--focus-x:50%;--focus-y:40%}
-.photo-focus-reticle{position:absolute;left:var(--focus-x);top:var(--focus-y);width:58px;height:58px;color:var(--gold);opacity:0;transform:translate(-50%,-50%) scale(1.15);transition:opacity 180ms ease,transform 280ms ease;filter:drop-shadow(0 1px 3px #0008)}
-.photo-focus-preview[data-active=true] .photo-focus-reticle{opacity:.85;transform:translate(-50%,-50%) scale(1)}
-@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.photo-focus-preview{display:none}}
-html[data-motion-paused=true] .photo-focus-preview{display:none}
+/* Each project's own photographs slide in only during intentional desktop hover. */
+.photo-story-preview{position:absolute;inset:0;z-index:1;display:block;pointer-events:none}
+.photo-story-preview .photo-slide img{object-fit:cover}
+@media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.photo-story-preview{display:none}}
+html[data-motion-paused=true] .photo-story-preview{display:none}
 .photo-review-notice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 6%;border-bottom:1px solid var(--line);font-size:.8125rem;color:var(--muted)}
 .photo-review-notice nav{display:flex;flex-wrap:wrap;gap:20px}
 .photo-review-notice a{text-decoration:underline;text-underline-offset:4px;min-height:32px;display:inline-flex;align-items:center}

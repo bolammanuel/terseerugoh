@@ -72,6 +72,11 @@ try{
     assert.match(await review.text(),/Photo-story preview/);assert.match(review.headers.get('Cache-Control'),/private.*no-store/);
   }
 
+  const galleryPath='/api/photo-gallery?id=the-way-we-love&preview=photos';
+  assert.equal((await runtime.dispatchFetch(origin+galleryPath)).status,401);
+  const sampleGallery=await runtime.dispatchFetch(origin+galleryPath,{headers:{Cookie:cookie}});
+  assert.equal(sampleGallery.status,200);assert.equal((await sampleGallery.json()).images.length,3);
+  assert.match(sampleGallery.headers.get('Cache-Control'),/private.*no-store/);assert.equal(sampleGallery.headers.get('X-Robots-Tag'),'noindex, nofollow');
   assert.equal(studio.status,200);assert.equal(studio.body.projects.length,seed.projects.length);
   const admin=await runtime.dispatchFetch(origin+'/admin',{headers:{Cookie:cookie,Host:'localhost:5173'}});
   const adminHtml=await admin.text();assert.equal(admin.status,200);assert.match(adminHtml,/Your projects/);assert.doesNotMatch(adminHtml,/These starter collections/);
