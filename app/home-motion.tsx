@@ -38,7 +38,7 @@ export function MotionHero({hero}:{hero:HeroData|null}){
   const host=useRef<HTMLElement>(null);
   const motion=useAmbientMotion(host);
   return <section ref={host} className={`hero motion-hero ${hero?.kind==="lens"?"lens-hero":""}`} aria-label="Introduction" data-motion={motion.active?"playing":"paused"}>
-    <img className="hero-photo" src={optimizedImage(hero?.cover||"/images/conference.jpg",1920)} srcSet={hero?.smallCover?`${hero.smallCover} 800w, ${hero.cover} 1600w`:undefined} sizes={hero?.smallCover?"(max-width: 760px) 150vw, 100vw":undefined} width={hero?.kind==="lens"?1600:undefined} height={hero?.kind==="lens"?900:undefined} alt={hero?.description||samplePhotoDescriptions[hero?.cover||"/images/conference.jpg"]||hero?.title||"Featured portfolio photograph"} fetchPriority="high"/>
+    <img className="hero-photo" src={optimizedImage(hero?.cover||"/images/conference.jpg",1920)} srcSet={hero?.smallCover?`${hero.smallCover} 800w, ${hero.cover} 1600w`:undefined} sizes={hero?.smallCover?"(max-width: 426px) 180vw, (max-width: 1024px) 768px, 100vw":undefined} width={hero?.kind==="lens"?1600:undefined} height={hero?.kind==="lens"?900:undefined} alt={hero?.description||samplePhotoDescriptions[hero?.cover||"/images/conference.jpg"]||hero?.title||"Featured portfolio photograph"} fetchPriority="high"/>
     {hero?.kind==="lens"&&<span className="lens-reflection" aria-hidden="true"/>}
     <div className="hero-shade"/>
     <div className="hero-content"><h1>For the moments<br/>that <em>stay.</em></h1><div className="hero-bottom"><a href="#selected-work" className="explore-link">View work <span className="scroll-mark"/></a></div></div>

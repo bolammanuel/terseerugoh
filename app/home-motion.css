@@ -24,9 +24,9 @@
 @media(prefers-reduced-motion:reduce){.motion-hero .hero-photo{animation:none;transform:none}.motion-hero .scroll-mark:after{animation:none}.ambient-control,.ambient-preview{transition:none}}
 
 /* The lens is independent of project covers, keeping the introduction stable. */
-.lens-hero{background:#050906}
-.lens-hero .hero-photo{width:min(100%,76rem);height:100%;object-fit:contain;object-position:right center;filter:none;transform-origin:76% 48%;animation-name:lens-breathe;animation-duration:22s}
-.lens-hero .hero-shade{background:linear-gradient(90deg,#050906 0%,#050906c0 21%,#05090620 48%,transparent 65%)}
+.lens-hero{background:#030706;--lens-edge-mask:linear-gradient(90deg,transparent,#000 5%,#000 97%,transparent),linear-gradient(transparent,#000 7%,#000 92%,transparent)}
+.lens-hero .hero-photo{width:min(100%,76rem);height:100%;object-fit:contain;object-position:right center;filter:none;-webkit-mask-image:var(--lens-edge-mask);-webkit-mask-composite:source-in;mask-image:var(--lens-edge-mask);mask-composite:intersect;transform-origin:76% 48%;animation-name:lens-breathe;animation-duration:22s}
+.lens-hero .hero-shade{background:linear-gradient(90deg,#030706 0%,#030706c0 21%,#03070620 48%,transparent 65%)}
 .lens-hero .hero-content{justify-content:center}
 .lens-hero h1{max-width:64%;font-size:clamp(3.25rem,7.3vw,6.875rem);line-height:1.02}
 .lens-reflection{position:absolute;inset:7% 3% 7% 56%;pointer-events:none;opacity:.16;background:radial-gradient(ellipse at 60% 38%,#d5e7b51f 0%,transparent 56%);animation:lens-reflection 14s ease-in-out infinite alternate;animation-play-state:paused}
@@ -35,18 +35,19 @@
 @keyframes lens-reflection{from{opacity:.12;transform:translate3d(-2%,-1%,0)}to{opacity:.36;transform:translate3d(2%,1%,0)}}
 @media(hover:hover) and (pointer:fine){.lens-hero:hover .lens-reflection{animation-play-state:paused}}
 .lens-hero:focus-within .lens-reflection{animation-play-state:paused}
-@media(min-width:761px){
+@media(min-width:1025px){
   .hero.lens-hero{height:clamp(31.75rem,calc(50vw + 3.75rem),40rem)}
   .lens-hero .hero-content{width:100%;max-width:80rem;margin-inline:auto;padding-inline:2rem}
   .lens-hero .hero-photo{right:max(0px,calc((100% - 80rem)/2 + 3rem));height:calc(100% - 3.75rem);top:1.875rem}
   .lens-hero .lens-reflection{left:auto;width:min(34rem,44%);right:max(0px,calc((100% - 80rem)/2 + 3rem))}
 }
-@media(max-width:760px){
+@media(max-width:1024px){
   .hero.lens-hero{height:39rem;min-height:37rem}
-  .lens-hero .hero-photo{width:100%;height:60%;object-fit:cover;object-position:right center;transform-origin:78% 48%}
-  .lens-hero .hero-shade{background:linear-gradient(0deg,#050906 0%,#050906 35%,transparent 68%)}
+  /* The artwork's lens sits at 75%: align that focal point with the viewport center. */
+  .lens-hero .hero-photo{width:min(180%,48rem);max-width:none;height:auto;aspect-ratio:16/9;left:50%;right:auto;top:.75rem;translate:-75% 0;object-fit:contain;object-position:center;transform-origin:75% 48%}
+  .lens-hero .hero-shade{background:linear-gradient(0deg,#030706 0%,#030706 35%,transparent 68%)}
   .lens-hero .hero-content{justify-content:flex-end;padding-top:0;padding-bottom:2.75rem}
   .lens-hero h1{max-width:100%;font-size:clamp(2.75rem,11.6vw,4rem);line-height:1.04;margin-bottom:1.6rem}
-  .lens-reflection{inset:4% 0 43% 25%}
+  .lens-reflection{inset:2% 12% 38%}
 }
 @media(prefers-reduced-motion:reduce){.lens-hero .hero-photo,.lens-reflection{animation:none;transform:none}.lens-reflection{opacity:.15}}
