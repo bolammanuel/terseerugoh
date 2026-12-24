@@ -6,12 +6,13 @@ import PortfolioShell,{useReveal} from "./portfolio-shell";
 import PhotoReviewNotice from "./photo-review-notice";
 import ClientLogos from "./client-logos";
 import Testimonials from "./testimonials";
+import type {PublicReview} from "../lib/reviews";
 import ProjectCards from "./project-cards";
 import VideoModal from "./video-modal";
 import {MotionHero,AmbientShowreel} from "./home-motion";
 import {playbackExamples,type PlaybackPreviewKey} from "../lib/playback-preview";
 
-export default function Portfolio({projects,settings,showreel,hero,playbackPreview,photoReview=false}:{projects:ProjectCardData[];settings:StudioSettings;total:number;showreel:ShowreelData|null;hero:HeroData|null;playbackPreview?:PlaybackPreviewKey;photoReview?:boolean}){
+export default function Portfolio({projects,settings,showreel,hero,reviews=[],playbackPreview,photoReview=false}:{projects:ProjectCardData[];settings:StudioSettings;total:number;showreel:ShowreelData|null;hero:HeroData|null;reviews?:PublicReview[];playbackPreview?:PlaybackPreviewKey;photoReview?:boolean}){
   const [playing,setPlaying]=useState<(ShowreelData & {title:string})|null>(null);
   useReveal();
   return <PortfolioShell settings={settings} page="home">
@@ -22,7 +23,7 @@ export default function Portfolio({projects,settings,showreel,hero,playbackPrevi
 
     <ClientLogos/>
     <section className="work-section home-selected" id="selected-work"><div className="work-intro reveal"><div><h2>Stories in <em>focus.</em></h2></div></div><ProjectCards projects={projects} preferPhotos={photoReview} photoReview={photoReview}/><div className="all-work-link"><a className="contact-button" href={photoReview?"/work?preview=photos":"/work"}>View all work</a></div></section>
-    <Testimonials/>
+    <Testimonials reviews={reviews}/>
     {playing&&<VideoModal url={playing.url} title={playing.title} demo={playing.demo} instagramFallback={playing.instagramFallback} accessibility={playing.accessibility} onClose={()=>setPlaying(null)}/>}
   </PortfolioShell>;
 }

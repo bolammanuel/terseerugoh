@@ -82,10 +82,29 @@ try{
   assert.equal((await api('','PATCH',{settings:{showreelPreview:imported.url}},cookie)).status,200);
   const savedSettings=(await (await api('','GET',undefined,cookie)).json()).settings;assert.equal(savedSettings.showreelPreview,imported.url);assert.equal(savedSettings.showreelUrl,portfolio.settings.showreelUrl);
 
+  const beforeReviews=await (await api('','GET',undefined,cookie)).json();
+  assert.equal((await api('/reviews')).status,401);
+  let reviewsResponse=await api('/reviews','GET',undefined,cookie);assert.equal(reviewsResponse.status,200);assert.match(reviewsResponse.headers.get('Cache-Control'),/private, no-store/);
+  let reviewList=await reviewsResponse.json();assert.deepEqual(reviewList,{reviews:[],revision:0});
+  const review={id:'runtime-review',name:'Fixture reviewer',quote:'Published feedback fixture for runtime checks.',attribution:'Fixture company',email:'',published:false};
+  reviewsResponse=await api('/reviews','POST',{review,revision:reviewList.revision},cookie);assert.equal(reviewsResponse.status,200);reviewList=await reviewsResponse.json();
+  assert.ok(!(await (await runtime.dispatchFetch(origin+'/')).text()).includes(review.quote));
+  reviewsResponse=await api('/reviews','POST',{review:{...review,published:true},revision:reviewList.revision},cookie);assert.equal(reviewsResponse.status,200);reviewList=await reviewsResponse.json();
+  const privateReview={...review,id:'runtime-draft',name:'Private fixture reviewer',quote:'Private draft fixture must stay out of public HTML.',email:'private-fixture@example.test'};
+  reviewsResponse=await api('/reviews','POST',{review:privateReview,revision:reviewList.revision},cookie);assert.equal(reviewsResponse.status,200);reviewList=await reviewsResponse.json();
+  const reviewedHome=await (await runtime.dispatchFetch(origin+'/')).text();assert.ok(reviewedHome.includes(review.quote));assert.ok(reviewedHome.includes(review.name));assert.ok(!reviewedHome.includes(privateReview.quote));assert.ok(!reviewedHome.includes(privateReview.email));assert.ok(!reviewedHome.includes('Client Full Name'));
+  assert.equal((await api('/reviews','POST',{review,revision:0},cookie)).status,409);
+  reviewsResponse=await api('/reviews','POST',{review,revision:reviewList.revision},cookie);assert.equal(reviewsResponse.status,200);reviewList=await reviewsResponse.json();
+  const hiddenHome=await (await runtime.dispatchFetch(origin+'/')).text();assert.ok(!hiddenHome.includes('class="home-testimonials"'));assert.ok(!hiddenHome.includes(review.quote));
+  for(const id of [review.id,privateReview.id]){reviewsResponse=await api('/reviews','DELETE',{id,revision:reviewList.revision},cookie);assert.equal(reviewsResponse.status,200);reviewList=await reviewsResponse.json();}
+  assert.deepEqual(reviewList.reviews,[]);
+  const afterReviews=await (await api('','GET',undefined,cookie)).json();assert.deepEqual(afterReviews.projects,beforeReviews.projects);assert.deepEqual(afterReviews.settings,beforeReviews.settings);
+
   assert.equal((await api('','PATCH',{settings:{emailSecondary:'runtime-test@example.test'}},cookie)).status,200);
   assert.equal((await (await api('','GET',undefined,cookie)).json()).settings.emailSecondary,'runtime-test@example.test');
   assert.equal((await api('/session','DELETE',undefined,cookie)).status,200);assert.equal((await api('','GET',undefined,cookie)).status,401);
   console.log('PASS: compiled production Worker serves all five original films, preserves draft/noindex boundaries, rejects spoofed owner headers, and supports HTTPS admin sign-in/save/sign-out with the initial salted account.');
   console.log('PASS: preview upload/import auth, origin and payload checks, 15-second signed conversion, project association and showreel persistence with mocked media services.');
   console.log('PASS: configured Cloudinary upload signing requires studio authentication, uses the exact signed fields, and keeps the fixture API secret server-side.');
+  console.log('PASS: compiled review CRUD and public rendering keep drafts private, show only published feedback, hide the empty section, reject stale edits and preserve profile/projects.');
 }finally{fixture.close();await runtime.dispose();}

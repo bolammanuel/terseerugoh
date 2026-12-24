@@ -4,6 +4,7 @@ import {clientCollectionSettingKey,clientPreviewSettingKey,refreshClientShowreel
 import {refreshClientFilmUpdates} from "./client-film-updates";
 import {refreshClientFilmPreviews} from "./client-film-previews";
 import {refreshClientContact} from "./client-contact";
+import {readPublicReviews} from "./reviews-store";
 import {publicWorkFilters,matchesWorkFilter} from "./work-filters";
 import clientHero from "../data/client-hero.json";
 import {env} from "cloudflare:workers";
@@ -153,7 +154,7 @@ export async function readHomepage(){
     if(!hasOriginalWork)previewClip="/videos/showreel-preview.mp4";
   }
   const showreel:ShowreelData|null=catalog.settings.showreelEnabled&&videoDetails(url)?{url,cover:catalog.settings.showreelCover||"",demo:custom?false:!!film?.demo,previewClip,accessibility:catalog.settings.showreelAccessibility}:null;
-  return {projects,settings:catalog.settings,total:catalog.total,showreel,hero};
+  return {projects,settings:catalog.settings,total:catalog.total,showreel,hero,reviews:await readPublicReviews()};
 }
 
 export async function readPublicProject(id:string){

@@ -45,6 +45,21 @@
 .preview-url-settings>summary{cursor:pointer;min-height:44px;display:list-item;align-content:center}
 .preview-url-settings label{margin-top:12px}
 .preview-url-settings input{margin-top:8px}
+.studio-review-editor,.studio-review-list{width:100%;max-width:760px}
+.studio-review-editor{display:flex;flex-direction:column;gap:22px;padding-block:8px 32px}
+.studio-review-editor label{display:flex;flex-direction:column;gap:10px;font-size:1rem}
+.studio-review-editor input,.studio-review-editor textarea{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:12px 16px;border:1px solid var(--line);background:#ffffff05;border-radius:4px;font:inherit;line-height:1.6;color:var(--text)}
+.studio-review-editor textarea{resize:vertical}
+.studio-review-editor details summary{cursor:pointer;min-height:44px;align-content:center;color:var(--muted);font-size:.875rem}
+.studio-review-editor details label{margin-top:12px}
+.studio-review-editor .field-hint,.studio-reviews>.field-hint{font-size:.875rem;color:var(--muted);line-height:1.6}
+.studio-review-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.studio-review-actions button{min-height:44px}
+.studio-review-item{padding:28px 0;border-bottom:1px solid var(--line)}
+.studio-review-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.studio-review-item h2{font-family:var(--sans);font-size:1rem;font-weight:600;line-height:1.5}
+.studio-review-item-top p{margin-top:4px;color:var(--muted);font-size:.875rem;line-height:1.6}
+.studio-review-item blockquote{margin:20px 0;font-size:1rem;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
 @media(max-width:600px){.preview-video-field{padding:16px}.preview-import-row{flex-direction:column}.preview-import-row>button{align-self:flex-start}.preview-upload-row{align-items:flex-start;flex-direction:column}}
 @media(max-width:900px){.studio-signout-button{margin:8px 0}.studio-sidebar .studio-account{display:none}.studio-login{padding:32px 20px}.studio-account-form .gold-button{width:100%}}
 @media(max-width:600px){.studio-sidebar nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}.studio-sidebar nav button{min-height:44px;font-size:.875rem;white-space:normal}.studio-access-note{flex-wrap:wrap}}

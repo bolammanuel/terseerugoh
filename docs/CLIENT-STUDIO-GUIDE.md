@@ -35,6 +35,12 @@ Once connected, choose **Photos → Add photographs** inside a project. Supporte
 
 Removing a project from the studio keeps its original Drive films and Cloudinary photographs.
 
+## Reviews
+
+Open **Reviews → Add review**. Enter the client's actual feedback and name; a role/company and public email are optional. **Save draft** keeps it private. **Publish review** displays it on the homepage. Edit a published entry and choose **Save draft** to hide it again, or **Remove review** to delete it after confirmation.
+
+The homepage hides the Reviews section until at least one review is published. There are no sample reviews. Reviews do not require Cloudinary or a code deployment after saving. Keep to feedback approved by the reviewer for public display.
+
 ## Account
 
 Use **Admin access** to change the studio login. Password changes require the current password and sign out other sessions. Keep login details private.

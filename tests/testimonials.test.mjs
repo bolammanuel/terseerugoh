@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
-const reviews=JSON.parse(readFileSync('data/testimonials.json','utf8'));
+const reviews=Array.from({length:3},(_,i)=>({id:'fixture-'+i,name:'Fixture reviewer '+i,quote:'Fixture quote '+i,attribution:i===1?'Fixture company':'',email:i===2?'fixture@example.test':''}));
 const state={value:0};globalThis.__reviewState=state;
 const result=await build({entryPoints:['app/testimonials.tsx'],bundle:true,write:false,format:'esm',platform:'node',jsx:'automatic',plugins:[{name:'review-interaction',setup(b){
  b.onResolve({filter:/^(react|react\/jsx-runtime|lucide-react)$/},({path})=>({path,namespace:'review-test'}));
@@ -9,8 +8,10 @@ const result=await build({entryPoints:['app/testimonials.tsx'],bundle:true,write
 }}]});
 const Reviews=(await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'))).default;
 function find(tree,predicate){if(!tree||typeof tree!=='object')return [];const children=tree.props?.children;return [...(predicate(tree)?[tree]:[]),...(Array.isArray(children)?children:[children]).flatMap(child=>find(child,predicate))];}
-function render(){const tree=Reviews(),slides=find(tree,n=>n.props?.['aria-roledescription']==='slide'),active=slides.filter(n=>n.props['aria-hidden']===false);assert.equal(active.length,1);assert.equal(slides.length,reviews.length);assert.ok(slides.filter(n=>n!==active[0]).every(n=>n.props.inert===true));assert.equal(active[0].props.inert,false);return {tree,active:active[0]};}
+function render(){const tree=Reviews({reviews}),slides=find(tree,n=>n.props?.['aria-roledescription']==='slide'),active=slides.filter(n=>n.props['aria-hidden']===false);assert.equal(active.length,1);assert.equal(slides.length,reviews.length);assert.ok(slides.filter(n=>n!==active[0]).every(n=>n.props.inert===true));assert.equal(active[0].props.inert,false);return {tree,active:active[0]};}
 try{
+ assert.equal(Reviews(),null,'No reviews means no empty public section.');
+ assert.equal(find(Reviews({reviews:[reviews[0]]}),n=>n.type==='button').length,0,'One review needs no navigation arrows.');
  let view=render();assert.equal(view.active.props['aria-label'],`Review 1 of ${reviews.length}`);
  const controls=find(view.tree,n=>n.type==='button');assert.equal(controls.length,2);assert.ok(controls.every(n=>n.props['aria-controls']==='review-stage'));
  controls.find(n=>n.props['aria-label']==='Next review').props.onClick();view=render();assert.equal(state.value,1);assert.equal(find(view.active,n=>n.type==='p')[0].props.children,reviews[1].quote);
@@ -21,7 +22,9 @@ try{
  assert.equal(find(view.tree,n=>n.type==='img').length,0);
  for(const [i,review] of reviews.entries()){
   const slide=find(view.tree,n=>n.props?.['aria-label']===`Review ${i+1} of ${reviews.length}`)[0];
-  const email=find(slide,n=>n.props?.className==='testimonial-email')[0];assert.equal(email.type,review.placeholder?'span':'a');if(!review.placeholder)assert.equal(email.props.href,'mailto:'+review.email);
+  const email=find(slide,n=>n.props?.className==='testimonial-email')[0];if(review.email){assert.equal(email.type,'a');assert.equal(email.props.href,'mailto:'+review.email);}else assert.equal(email,undefined);
+  const attribution=find(slide,n=>n.props?.className==='testimonial-attribution')[0];if(review.attribution)assert.equal(attribution.props.children,review.attribution);else assert.equal(attribution,undefined);
  }
- console.log('PASS: one visible review, inert inactive slides, next/previous wrapping, keyboard navigation, live announcements and placeholder email handling.');
+ state.value=10;const changed=Reviews({reviews:reviews.slice(0,2)});assert.equal(find(changed,n=>n.props?.['aria-hidden']===false).length,1,'Shrinking a review list still has one active slide.');
+ console.log('PASS: empty/single/multiple real-review states, inert inactive slides, manual/keyboard navigation, live announcements, optional attribution/email and changed-list safety.');
 }finally{delete globalThis.__reviewState;}

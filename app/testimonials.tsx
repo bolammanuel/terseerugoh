@@ -1,11 +1,12 @@
 "use client";
 import {useState,type KeyboardEvent} from "react";
 import {ChevronLeft,ChevronRight} from "lucide-react";
-import reviews from "../data/testimonials.json";
+import type {PublicReview} from "../lib/reviews";
 
-export default function Testimonials(){
+export default function Testimonials({reviews=[]}:{reviews?:PublicReview[]}={}){
   const [index,setIndex]=useState(0);
   if(!reviews.length)return null;
+  const active=index%reviews.length;
   function move(direction:number){setIndex(current=>(current+direction+reviews.length)%reviews.length);}
   function navigate(event:KeyboardEvent<HTMLDivElement>){
     if(event.key==="ArrowLeft"){event.preventDefault();move(-1);}
@@ -21,9 +22,9 @@ export default function Testimonials(){
         </div>}
       </div>
       <div className="review-stage" id="review-stage" aria-live="polite" aria-atomic="true">
-        {reviews.map((review,i)=><figure className={`testimonial-card ${i===index?"is-active":""}`} key={review.id} role="group" aria-roledescription="slide" aria-label={`Review ${i+1} of ${reviews.length}`} aria-hidden={i!==index} inert={i!==index}>
+        {reviews.map((review,i)=><figure className={`testimonial-card ${i===active?"is-active":""}`} key={review.id} role="group" aria-roledescription="slide" aria-label={`Review ${i+1} of ${reviews.length}`} aria-hidden={i!==active} inert={i!==active}>
           <blockquote><p>{review.quote}</p></blockquote>
-          <figcaption><span className="testimonial-name">{review.name}</span>{review.placeholder?<span className="testimonial-email">{review.email}</span>:<a className="testimonial-email" href={`mailto:${review.email}`}>{review.email}</a>}</figcaption>
+          <figcaption><span className="testimonial-name">{review.name}</span>{review.attribution&&<span className="testimonial-attribution">{review.attribution}</span>}{review.email&&<a className="testimonial-email" href={`mailto:${review.email}`}>{review.email}</a>}</figcaption>
         </figure>)}
       </div>
     </div>
