@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "terseerugoh-portfolio",
+  "account_id": "163ecfa17b672ad44911e9d9e8b6c631",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "terseerugoh-production",
+    "database_id": "46db6a22-60cf-4c5a-abb4-343e59770b08",
+    "migrations_dir": "drizzle"
+  }],
+  "vars": {
+    "SEO_INDEXING_ENABLED": "false",
+    "PUBLIC_SITE_URL": ""
+  }
+}

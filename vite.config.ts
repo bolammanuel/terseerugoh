@@ -14,7 +14,7 @@ export default defineConfig(async()=>{
       allowedHosts:forwardedHost?[forwardedHost]:[],
       ...(process.env.CODEX_SANDBOX==='seatbelt'?{watch:{useFsEvents:false,usePolling:true}}:{}),
     },
-    plugins:[vinext(),cloudflare({configPath:'wrangler.jsonc',remoteBindings:false,
+    plugins:[vinext(),cloudflare({configPath:process.env.PORTFOLIO_DEPLOY_TARGET==='production'?'wrangler.production.jsonc':'wrangler.jsonc',remoteBindings:false,
       viteEnvironment:{name:'rsc',childEnvironments:['ssr']},inspectorPort:false,
     })],
   };
