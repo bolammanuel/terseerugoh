@@ -1,27 +1,25 @@
 # Portfolio admin access
 
-These notes describe the existing hosted review. For the standalone GitHub project and its local password login, follow [LOCAL-REVIEW.md](LOCAL-REVIEW.md).
+The client signs in at the production portfolio origin followed by `/admin`. `/admin/login` displays the sign-in page directly. Public navigation does not link to the admin.
 
-The client enters the portfolio origin followed by `/admin`, then signs in with a username and password. `/admin/login` always displays the sign-in screen for review. The public navigation does not link to the admin.
+## Production setup
 
-## Initial setup
+Cloudflare Workers hosts the application and D1 stores the studio account and portfolio content. The production deploy script creates the initial account only when one does not already exist. Follow [CLOUDFLARE-DEPLOYMENT.md](CLOUDFLARE-DEPLOYMENT.md) for the one-time initial-password build secret.
 
-1. On the current ChatGPT-hosted private review, sign in with the existing portfolio owner's ChatGPT account and open `/admin`.
-2. Select **Admin access**. Create a username and a passphrase of at least 15 characters, then select **Create login**.
-3. Share the credentials privately. No default username/password is embedded in the application, and deployment does not create a client account automatically.
-
-The private review's outer ChatGPT access gate remains owner-only. Creating a studio login does not change the Site audience. The client can use the dedicated credentials when the deployment is accessible to them. Domain registration, DNS, HTTPS and final hosting must be completed separately before `https://terseerugoh.com/admin` works.
+After verifying sign-in, remove the initial-password build secret. Later deployments preserve the saved login, projects and profile edits. An ignored local login note may be stale after a password change; it is not a production password backup.
 
 ## Managing access
 
-- A signed-in client can change the username and password under **Admin access**, supplying their current password.
-- The existing verified ChatGPT owner can reset the client login on this hosted review. There is no public registration or email password-reset flow.
-- Saving new credentials revokes other sessions. The current client receives a replacement session. **Sign out** revokes the active session.
-- Sessions expire after eight hours. Passwords use salted scrypt hashes; only hashes of random session tokens are stored. Production cookies are host-only, HttpOnly, Secure and SameSite=Lax.
-- Sign-in attempts are limited by a shared account bucket and a client-IP bucket. Private pages and studio APIs are marked no-store/noindex; modifying requests check their origin.
+- A signed-in client changes the username/password under **Admin access**, supplying the current password.
+- Passwords require 15–128 characters. Saving new credentials signs out other sessions and gives the current client a replacement session.
+- **Sign out** revokes the active session. Sessions expire after eight hours.
+- Production cookies are host-only, HttpOnly, Secure and SameSite=Lax. Login attempts are rate limited. Private pages/APIs use no-store/noindex, and writes check their origin.
+- There is no public registration or email password-reset flow. Keep account ownership and recovery arrangements with the client.
 
-## Hosting note
+## Local development and the earlier private review
 
-The current backend uses Cloudflare Workers and D1. Namecheap DNS can point to a compatible deployment, but this Worker backend is not a PHP/cPanel upload. Moving all hosting to a Namecheap shared plan needs a compatible backend/database migration and a separate end-to-end authentication check. Do not treat changing the domain as completing that migration.
+The laptop database and the earlier ChatGPT-hosted owner-private review are separate from production. Local setup uses [LOCAL-REVIEW.md](LOCAL-REVIEW.md). On the earlier private review only, the existing verified ChatGPT owner can configure/reset that review's client login. Its outer owner-only access gate remains unchanged.
 
-Run `node tests/studio-auth.test.mjs` for account/session regressions and `node tests/studio-runtime.test.mjs` for the same authentication routes with real Workers crypto and D1 emulation. Test credentials and databases are disposable and local only.
+Run the studio authentication/runtime checks for account changes. They use disposable local accounts, rather than production credentials.
+
+Client editing guide: [CLIENT-STUDIO-GUIDE.md](CLIENT-STUDIO-GUIDE.md). Cloudinary connection instructions are in the deployment guide.

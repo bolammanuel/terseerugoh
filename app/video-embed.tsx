@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from "react
 import {RotateCw} from "lucide-react";
 import {videoDetails,instagramEmbedUrl} from "../lib/portfolio-data";
 import {offlinePresentation,offlineFilm} from "../lib/presentation";
-import {DEFAULT_VIDEO_ASPECT,driveFrame,videoAspect} from "../lib/video-frame";
+import {DEFAULT_VIDEO_ASPECT,videoAspect} from "../lib/video-frame";
 
 type InstagramWindow=Window & {instgrm?:{Embeds:{process:()=>void}}};
 let instagramScript:Promise<void>|null=null;
@@ -21,18 +21,9 @@ function loadInstagram(){
 }
 
 function DrivePlayer({children,aspect}:{children:ReactNode;aspect:number}){
-  const frame=useRef<HTMLDivElement>(null),[scale,setScale]=useState(1);
-  useEffect(()=>{
-    if(!frame.current)return;
-    // Give Drive its minimum 320×300 viewport at the player's aspect ratio,
-    // then scale the entire viewport. A tall minimum on only one side adds bars.
-    const observer=new ResizeObserver(entries=>{
-      const width=entries[0]?.contentRect.width;
-      if(width)setScale(driveFrame(width,aspect).scale);
-    });
-    observer.observe(frame.current);return()=>observer.disconnect();
-  },[aspect]);
-  return <div ref={frame} className="drive-video-embed" style={{"--drive-player-scale":scale,"--film-aspect":aspect} as CSSProperties}>{children}</div>;
+  // Keep the iframe at its rendered size so native touch controls have a
+  // matching viewport. CSS reserves their height instead of scaling the player.
+  return <div className="drive-video-embed" style={{"--film-aspect":aspect} as CSSProperties}>{children}</div>;
 }
 
 export default function VideoEmbed({url,title,autoplay=false,instagramFallback=false,immediate=false,aspectRatio}:{url:string;title:string;autoplay?:boolean;instagramFallback?:boolean;immediate?:boolean;aspectRatio?:number}){
@@ -66,7 +57,6 @@ export default function VideoEmbed({url,title,autoplay=false,instagramFallback=f
   </div>;
   const source=media.src!+(autoplay&&!["linkedin","drive"].includes(media.provider)?`${media.src!.includes("?")?"&":"?"}autoplay=1`:"");
   const player=<iframe title={title} src={source} loading={autoplay||immediate?"eager":"lazy"} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>;
-  // Drive's inner player has a 300px minimum height. A shorter outer iframe
-  // clips its picture and controls instead of scaling the complete player.
+  // Keep the full provider viewport, including its playback controls.
   return media.provider==="drive"?<DrivePlayer aspect={aspect}>{player}</DrivePlayer>:player;
 }

@@ -37,3 +37,25 @@ The script temporarily writes profile SQL and the initial salted hash under igno
 Check the actual Worker URL returned by Cloudflare. Verify Home, the five films, Documentaries filtering, Contact and studio sign-in/save/sign-out. A successful GitHub push or local build alone does not verify the deployment.
 
 Keep search indexing disabled while reviewing on `workers.dev`. After domain purchase, add the intended custom domain and `www` redirect, update `PUBLIC_SITE_URL`, check HTTPS and contact/media access, then explicitly enable indexing when the public portfolio is approved.
+
+## Connect Cloudinary for photo uploads
+
+The authenticated upload-signature endpoint and the project photo uploader are already implemented. They need credentials from the client's Cloudinary product environment. An account connection is incomplete until a real upload succeeds.
+
+In Cloudflare, select the production Worker, then **Settings → Variables and Secrets → Add**. Add these three entries using type **Secret**:
+
+| Runtime binding | Value from Cloudinary |
+| --- | --- |
+| `CLOUDINARY_CLOUD_NAME` | Cloud name |
+| `CLOUDINARY_API_KEY` | API key |
+| `CLOUDINARY_API_SECRET` | API secret |
+
+Use the same Cloudinary product environment for all three. Enter the values directly in Cloudflare; keep them out of chat, screenshots, source files and GitHub. These are **runtime secrets**, separate from Workers Builds secrets and the one-time studio-password setup. Storing all three as secrets also preserves them across Wrangler code deployments without adding dashboard-only plaintext variables to source configuration.
+
+Deploy the secret changes, reload the studio, and check **Photo storage → Connected**. This badge confirms configuration presence, not whether the credentials are valid. Upload one approved photo to a draft project and verify its Cloudinary delivery URL before handing over. Keep the draft private unless publication is approved.
+
+Uploads go directly from the signed-in browser to Cloudinary. The Worker creates a short-lived signed request and keeps the API secret server-side. The studio stores the returned HTTPS image URL; it does not upload full films or copy the Cloudinary account into D1. Removing a project keeps its original Cloudinary assets.
+
+For local development, use the ignored `.dev.vars` file and the blank `.dev.vars.example` template. Local credentials do not configure the production Worker.
+
+References: [Cloudinary signed uploads](https://cloudinary.com/documentation/upload_images), [Cloudflare runtime secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Client editing instructions: [CLIENT-STUDIO-GUIDE.md](CLIENT-STUDIO-GUIDE.md).

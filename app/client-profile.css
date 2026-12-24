@@ -1,5 +1,6 @@
-.profile-contact-links{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:26px;min-width:0}
-.profile-contact-links .contact-button{margin:0;gap:12px;font-size:1rem;line-height:1.5;text-align:left}
+.profile-contact-links{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:26px;min-width:0;width:100%}
+.info-content .profile-contact-links .contact-button{margin:0;gap:10px;padding:12px 16px;min-height:48px;font-size:clamp(.875rem,1.5vw,1rem);line-height:1.5;text-align:left;justify-content:flex-start;max-width:100%;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+.contact-button-label{white-space:nowrap}
 .profile-contact-links .contact-button svg{flex-shrink:0}
 .profile-social-links{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:18px}
 .profile-social-links a{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:.875rem;color:var(--muted)}
@@ -16,7 +17,6 @@
 .public-wordmark .brand-subtitle{font-family:var(--sans);font-size:.75rem;line-height:1.5;letter-spacing:.07em;font-weight:400;color:var(--muted);white-space:nowrap}
 .site-header>.wordmark.public-wordmark{font-size:clamp(1.25rem,1.7vw,1.65rem);letter-spacing:.015em;line-height:1.2;padding-block:.2em}
 .site-footer .wordmark.public-wordmark{font-size:1.5rem;letter-spacing:.015em;line-height:1.2}
-.profile-contact-links .contact-button{max-width:100%;overflow-wrap:anywhere}
 .info-image .owner-portrait{filter:none;object-position:50% 18%}
 .info-image .wedding-portrait{filter:none;object-position:50% 50%}
 .contact-page>.site-footer{margin-top:0}
@@ -34,6 +34,7 @@
 .work-index .work-pagination{justify-content:center;align-items:center}
 @media(max-width:600px){.site-footer{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "navigation" "socials" "copyright";text-align:center;padding:34px 6% 32px;gap:12px}.site-footer .wordmark,.site-footer .footer-links,.site-footer .footer-socials,.footer-copyright{justify-self:center}.site-footer .footer-links,.footer-socials{justify-content:center}.floating-back-to-top{right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}}
 @media(max-width:800px){.info-image .owner-portrait{object-position:50% 12%}}
+@media(min-width:801px) and (max-width:1100px){.info-content{padding-inline:32px}}
 
 @media(max-width:600px){.site-footer .public-wordmark{align-items:center}.site-header .public-wordmark .brand-subtitle{font-size:.6875rem;letter-spacing:.12em}}
 
