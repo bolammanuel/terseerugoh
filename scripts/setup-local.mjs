@@ -8,6 +8,8 @@ configureLocalEnvironment();
 const seed=JSON.parse(readFileSync(resolve(root,'data/local-portfolio.json'),'utf8'));
 const reel=JSON.parse(readFileSync(resolve(root,'data/client-showreel.json'),'utf8'));
 const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
+const filmUpdates=JSON.parse(readFileSync(resolve(root,'data/client-film-updates.json'),'utf8'));
+const filmUpdateSQL=filmUpdates.updates.flatMap(update=>update.statements.map(sql=>sql+';'));
 const statements=[
   "INSERT OR IGNORE INTO studio_settings (key,value) VALUES ('initialized','true');",
   `INSERT OR IGNORE INTO studio_settings (key,value) VALUES ('profile',${quote(JSON.stringify(seed.settings))});`,
@@ -19,6 +21,8 @@ const statements=[
     return `INSERT OR IGNORE INTO projects (id,title,category,description,location,year,cover,images,videos,film_previews,published,position,demo,accessibility) VALUES (${values.map(quote).join(',')});`;
   }),
 ];
+// Install approved film records after the unchanged seed, preserving personal data.
+statements.push(...filmUpdateSQL);
 // Content updates stay outside schema migrations and preserve later studio edits.
 statements.push(`UPDATE studio_settings SET value=json_set(value,'$.showreelUrl',${quote(reel.url)},'$.showreelCover',CASE WHEN COALESCE(json_extract(value,'$.showreelCover'),'') IN ('',${quote(reel.replacesCover)}) THEN ${quote(reel.cover)} ELSE json_extract(value,'$.showreelCover') END,'$.showreelPreview',${quote(reel.preview)},'$.showreelEnabled',json('true'),'$.showreelAccessibility',json('{}')) WHERE key='profile' AND json_extract(value,'$.domain')=${quote(reel.domain)} AND json_extract(value,'$.showreelUrl')=${quote(reel.replacesUrl)} AND COALESCE(json_extract(value,'$.showreelPreview'),'') IN ('',${quote(reel.replacesPreview)});`);
 statements.push(`UPDATE studio_settings SET value=json_set(value,'$.showreelCover',${quote(reel.cover)}) WHERE key='profile' AND json_extract(value,'$.domain')=${quote(reel.domain)} AND json_extract(value,'$.showreelUrl')=${quote(reel.url)} AND COALESCE(json_extract(value,'$.showreelCover'),'') IN ('',${quote(reel.replacesCover)});`);

@@ -1,5 +1,6 @@
 import {projectDisplayTitle,isCategoryTitle} from "./project-titles";
 import {clientCollectionSettingKey,clientPreviewSettingKey,refreshClientShowreel} from "./client-showreel";
+import {refreshClientFilmUpdates} from "./client-film-updates";
 import {refreshClientFilmPreviews} from "./client-film-previews";
 import {refreshClientContact} from "./client-contact";
 import { env } from "cloudflare:workers";
@@ -16,6 +17,7 @@ export async function readPortfolio(includeDrafts=false) {
   const s=await db().prepare("SELECT key,value FROM studio_settings").all<{key:string;value:string}>();
   const values=Object.fromEntries(s.results.map(r=>[r.key,r.value]));
   values.profile=await refreshClientShowreel(db(),values.profile||"{}",!!values[clientPreviewSettingKey],!!values[clientCollectionSettingKey]);
+  await refreshClientFilmUpdates(db(),values);
   await refreshClientFilmPreviews(db(),values);
   await refreshClientContact(db(),values);
   const settings={...defaultSettings,...JSON.parse(values.profile||"{}")} as StudioSettings;

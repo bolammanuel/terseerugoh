@@ -30,7 +30,8 @@ try{
   const hash=`scrypt-v1:${salt.toString('hex')}:${scryptSync(password,salt,32,{N:16384,r:8,p:5,maxmem:32*1024*1024}).toString('hex')}`;
   await db.prepare("INSERT INTO studio_credentials (key,username,password_hash,updated_at) VALUES ('client','test-review',?,?)").bind(hash,Date.now()).run();
   const assets=new Set(['/fonts/manrope.woff2','/fonts/manrope-semibold.woff2','/fonts/cormorant.woff2','/fonts/cormorant-italic.woff2','/videos/showreel-preview.mp4','/videos/sample-preview.mp4','/videos/nsitf-preview.mp4','/videos/asw-preview.mp4','/videos/payf-preview.mp4','/videos/wedding-preview.mp4','/images/lens-hero.webp','/images/lens-hero-small.webp']);
-  const paths=['/','/work','/work?page=2','/work?category=Conferences','/behind-the-lens','/contact','/admin',...seed.projects.filter(p=>p.published&&p.videos.some(v=>v.includes('drive.google.com'))).flatMap(p=>[`/work/${p.id}`,`/work/${p.id}/films/1`])];
+  const films=JSON.parse(readFileSync('data/client-drive-videos.json','utf8'));
+  const paths=['/','/work','/work?page=2','/work?category=Conferences','/behind-the-lens','/contact','/admin',...films.flatMap(p=>[`/work/${p.id}`,`/work/${p.id}/films/1`])];
   for(const path of paths){
     const response=await runtime.dispatchFetch(origin+path);assert.equal(response.status,200,path);
     const html=await response.text();assert.match(html,/TerseerUgoh/,path);
@@ -41,10 +42,11 @@ try{
       assert.ok(html.indexOf(link)<html.indexOf('<body'),`${path}: fonts discovered before body`);
     }
     if(path.includes('/films/')){
-      const ownFilm=seed.projects.some(p=>p.videos.some(v=>v.includes('drive.google.com'))&&path.startsWith(`/work/${p.id}/films/`));
+      const ownFilm=films.some(p=>path.startsWith(`/work/${p.id}/films/`));
       if(ownFilm){assert.doesNotMatch(html,/<video\b|Offline sample/);assert.match(html,/Full film needs internet/);}
       else{assert.match(html,/<video\b/);assert.match(html,/Offline sample/);}
       assert.doesNotMatch(html,/<iframe\b/);
+      assert.doesNotMatch(html,/<img[^>]*src=""/,"A film without an offline poster must not render a broken image.");
     }
     for(const [,source] of html.matchAll(/(?:src|href)="(\/(?:_next|images|fonts|videos)\/[^"?]+)(?:\?[^"']*)?"/g))assets.add(source.replaceAll('&amp;','&'));
   }
@@ -77,7 +79,11 @@ try{
   const sampleGallery=await runtime.dispatchFetch(origin+galleryPath,{headers:{Cookie:cookie}});
   assert.equal(sampleGallery.status,200);assert.equal((await sampleGallery.json()).images.length,3);
   assert.match(sampleGallery.headers.get('Cache-Control'),/private.*no-store/);assert.equal(sampleGallery.headers.get('X-Robots-Tag'),'noindex, nofollow');
-  assert.equal(studio.status,200);assert.equal(studio.body.projects.length,seed.projects.length);
+  assert.equal(studio.status,200);assert.equal(studio.body.projects.length,seed.projects.length+Number(!seed.projects.some(p=>p.id==='voices-from-the-halls-6')));
+  for(const film of films){
+    const saved=studio.body.projects.find(p=>p.id===film.id);assert.ok(saved);assert.equal(saved.title,film.title);
+    assert.ok(saved.videos.includes(`https://drive.google.com/file/d/${film.fileId}/preview`));
+  }
   const admin=await runtime.dispatchFetch(origin+'/admin',{headers:{Cookie:cookie,Host:'localhost:5173'}});
   const adminHtml=await admin.text();assert.equal(admin.status,200);assert.match(adminHtml,/Your projects/);assert.doesNotMatch(adminHtml,/These starter collections/);
   const project=studio.body.projects.find(p=>p.id==='somewhere-in-between');

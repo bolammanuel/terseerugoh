@@ -7,7 +7,7 @@ export function knownVideoAspect(url:string):number|null {
   const media=videoDetails(url);if(media?.provider!=="drive")return null;
   const id=new URL(media.src!).pathname.split("/")[3];
   const film=driveVideos.find(film=>film.fileId===id);
-  return film?videoAspect(film.aspectWidth/film.aspectHeight):null;
+  return film?.aspectWidth&&film.aspectHeight?videoAspect(film.aspectWidth/film.aspectHeight):null;
 }
 export function driveFrame(width:number,aspect:number){
   const ratio=videoAspect(aspect),minimumWidth=Math.max(320,300*ratio);

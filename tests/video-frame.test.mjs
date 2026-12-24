@@ -13,6 +13,7 @@ for(const aspect of [4/3,16/9,9/16,21/9])for(const width of [258,296,328,533,960
 }
 const wedding='https://drive.google.com/file/d/1I5Rfy1oIZW-2n2nLzzyJUekwByIY3dXf/preview';
 near(knownVideoAspect(wedding),4/3);
+for(const id of ['1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8','1DgYceOUoewOHVychFJV7er5y6aLTRsmp'])assert.equal(knownVideoAspect(`https://drive.google.com/file/d/${id}/preview`),null,'New film dimensions must not be copied from an older cut.');
 near(knownVideoAspect('<iframe src="https://drive.google.com/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview"></iframe>'),16/9);
 assert.equal(knownVideoAspect('https://drive.google.com.evil.test/file/d/1WJTfqthdODitWq-KYQcjqjLSK_pf978f/preview'),null);
 assert.equal(driveAspectThumbnail('https://drive.google.com/file/d/unknownfilm123/preview?resourcekey=0-abc'),'https://drive.google.com/thumbnail?id=unknownfilm123&sz=w1200&resourcekey=0-abc');

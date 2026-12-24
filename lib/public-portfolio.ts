@@ -1,6 +1,7 @@
 import {photoStoryImages,photoStoryCard} from "./photo-story";
 import {projectDisplayTitle} from "./project-titles";
 import {clientCollectionSettingKey,clientPreviewSettingKey,refreshClientShowreel} from "./client-showreel";
+import {refreshClientFilmUpdates} from "./client-film-updates";
 import {refreshClientFilmPreviews} from "./client-film-previews";
 import {refreshClientContact} from "./client-contact";
 import {publicWorkFilters,matchesWorkFilter} from "./work-filters";
@@ -24,6 +25,7 @@ async function context():Promise<Context>{
   const result=await db().prepare("SELECT key,value FROM studio_settings").all<{key:string;value:string}>();
   const values=Object.fromEntries(result.results.map(r=>[r.key,r.value]));
   values.profile=await refreshClientShowreel(db(),values.profile||"{}",!!values[clientPreviewSettingKey],!!values[clientCollectionSettingKey]);
+  await refreshClientFilmUpdates(db(),values);
   await refreshClientFilmPreviews(db(),values);
   await refreshClientContact(db(),values);
   return {settings:{...defaultSettings,...JSON.parse(values.profile||"{}")} as StudioSettings,initialized:!!values.initialized};

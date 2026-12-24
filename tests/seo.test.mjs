@@ -147,7 +147,7 @@ for(const supplied of JSON.parse(readFileSync('data/client-drive-videos.json','u
   if(surface!==0)assert.match(html,/allow="[^"]*fullscreen[^"]*"/);
  }
 }
-console.log('PASS: all four supplied films use 16:9 project, watch and modal frames while preserving their original Drive sources.');
+console.log('PASS: all five supplied films use 16:9 project, watch and modal frames while preserving their original Drive sources.');
 console.log('PASS: concise project headings and film navigation are shared by every current category and newly added categories.');
 console.log('PASS: project players wait for visibility, dedicated watch pages retain searchable provider players, native fullscreen and one provider play step.');
 await assert.rejects(()=>mod.FilmPage({params:Promise.resolve({id:project.id,number:'999'})}),/Not found/);

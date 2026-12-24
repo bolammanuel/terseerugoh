@@ -1,0 +1,45 @@
+{
+  "domain": "terseerugoh.com",
+  "updates": [
+    {
+      "key": "client-payf-revised-film-20261224-v1",
+      "projectId": "payf-2026-highlights",
+      "title": "PAN AFRICAN YOUTH FORUM 2026",
+      "replacesUrl": "https://drive.google.com/file/d/1H0ZU723TGLEZQ2vZrjhcNVi50BzRVdxj/preview",
+      "filmUrl": "https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/preview",
+      "statements": [
+        "UPDATE projects SET title='PAN AFRICAN YOUTH FORUM 2026',videos=(SELECT json_group_array(CASE WHEN value='https://drive.google.com/file/d/1H0ZU723TGLEZQ2vZrjhcNVi50BzRVdxj/preview' THEN 'https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/preview' ELSE value END) FROM (SELECT value FROM json_each(projects.videos) ORDER BY CAST(key AS INTEGER))),film_previews=json_remove(film_previews,'$.\"https://drive.google.com/file/d/1H0ZU723TGLEZQ2vZrjhcNVi50BzRVdxj/preview\"'),accessibility=json_remove(accessibility,'$.filmAccessibility.\"https://drive.google.com/file/d/1H0ZU723TGLEZQ2vZrjhcNVi50BzRVdxj/preview\"'),cover=CASE WHEN cover='/images/payf-2026-poster.jpg' THEN '' ELSE cover END WHERE id='payf-2026-highlights' AND EXISTS (SELECT 1 FROM json_each(projects.videos) WHERE value IN ('https://drive.google.com/file/d/1H0ZU723TGLEZQ2vZrjhcNVi50BzRVdxj/preview','https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/preview')) AND EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM studio_settings WHERE key='initialized') AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-payf-revised-film-20261224-v1')",
+        "INSERT OR IGNORE INTO studio_settings (key,value) SELECT 'client-payf-revised-film-20261224-v1','true' WHERE EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM studio_settings WHERE key='initialized') AND EXISTS (SELECT 1 FROM projects WHERE id='payf-2026-highlights' AND EXISTS (SELECT 1 FROM json_each(projects.videos) WHERE value='https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/preview'))"
+      ]
+    },
+    {
+      "key": "client-voices-from-the-halls-6-v1",
+      "projectId": "voices-from-the-halls-6",
+      "filmUrl": "https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview",
+      "project": {
+        "id": "voices-from-the-halls-6",
+        "title": "VOICES FROM THE HALLS 6",
+        "category": "Documentaries",
+        "year": "",
+        "location": "",
+        "description": "",
+        "cover": "",
+        "images": [],
+        "videos": [
+          "https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview"
+        ],
+        "filmPreviews": {},
+        "published": true,
+        "position": 3,
+        "demo": false,
+        "imageDescriptions": {},
+        "filmAccessibility": {}
+      },
+      "statements": [
+        "UPDATE projects SET position=position+1 WHERE position>=3 AND EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM studio_settings WHERE key='initialized') AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-voices-from-the-halls-6-v1') AND NOT EXISTS (SELECT 1 FROM projects WHERE id='voices-from-the-halls-6') AND NOT EXISTS (SELECT 1 FROM projects,json_each(projects.videos) AS film WHERE film.value='https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview')",
+        "INSERT OR IGNORE INTO projects (id,title,category,description,location,year,cover,images,videos,film_previews,published,position,demo,accessibility) SELECT 'voices-from-the-halls-6','VOICES FROM THE HALLS 6','Documentaries','','','','','[]','[\"https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview\"]','{}','1','3','0','{}' WHERE EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM studio_settings WHERE key='initialized') AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-voices-from-the-halls-6-v1') AND NOT EXISTS (SELECT 1 FROM projects WHERE id='voices-from-the-halls-6') AND NOT EXISTS (SELECT 1 FROM projects,json_each(projects.videos) AS film WHERE film.value='https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview')",
+        "INSERT OR IGNORE INTO studio_settings (key,value) SELECT 'client-voices-from-the-halls-6-v1','true' WHERE EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM studio_settings WHERE key='initialized') AND (EXISTS (SELECT 1 FROM projects WHERE id='voices-from-the-halls-6') OR EXISTS (SELECT 1 FROM projects,json_each(projects.videos) AS film WHERE film.value='https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview'))"
+      ]
+    }
+  ]
+}

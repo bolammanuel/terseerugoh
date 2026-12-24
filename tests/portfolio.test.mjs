@@ -446,7 +446,7 @@ assert.equal(filmHomepage.projects.length,4);
 assert.ok(filmHomepage.projects.every(project=>project.filmCount>0&&!project.demo));
 assert.equal(filmHomepage.hero.kind,'lens');
 assert.equal(filmHomepage.hero.cover,'/images/lens-hero.webp');
-assert.equal((await mod.readPublicCatalog()).total,4);
+assert.equal((await mod.readPublicCatalog()).total,5);
 assert.deepEqual((await mod.readPublicWorkIndex()).categories,['Pictures','Conferences','Seminars','Documentaries','Weddings']);
 assert.equal((await mod.readPublicWorkIndex({category:'Pictures'})).total,0,'Video covers are not gallery photographs.');
 assert.equal((await mod.readPublicCatalog({category:'Pictures'})).total,0);
@@ -454,24 +454,28 @@ const storedClient=await mod.readPortfolio(true);
 const filmPreviewUpdate=JSON.parse(readFileSync('data/client-film-previews.json','utf8'));
 for(const preview of filmPreviewUpdate.previews){
  const project=storedClient.projects.find(project=>project.id===preview.projectId);
+ if(!project.videos.includes(preview.filmUrl)){
+  assert.equal(project.filmPreviews[preview.filmUrl],undefined,'The revised film must not inherit the previous cut’s hover clip.');
+  continue;
+ }
  assert.equal(project.filmPreviews[preview.filmUrl],preview.preview);
  assert.deepEqual(project.videos,[preview.filmUrl],'The original full film remains unchanged.');
- assert.equal(filmHomepage.projects.find(project=>project.id===preview.projectId).previewClip,preview.preview);
+ assert.equal((await mod.readPublicWorkIndex()).allProjects.find(project=>project.id===preview.projectId).previewClip,preview.preview);
  assert.equal((await request('POST',{project})).status,200,'Bundled client clips remain valid when the owner saves a project.');
 }
-assert.equal(storedClient.projects.length,13);
+assert.equal(storedClient.projects.length,14);
 assert.equal(storedClient.projects.filter(project=>project.demo&&!project.published).length,9);
 assert.equal(await mod.readPublicProject(clientSeed.projects.find(project=>project.demo).id),null);
 assert.ok((await mod.readPublicProject('nsitf-film')).related.every(project=>!project.demo));
 const actualPhoto={...p,id:'client-real-photos',title:'An approved photo story',category:'Portraits',videos:[],images:['https://images.example.test/approved.jpg'],published:true,demo:false};
 assert.equal((await request('POST',{project:actualPhoto})).status,200);
-assert.equal((await mod.readPublicCatalog()).total,5);
+assert.equal((await mod.readPublicCatalog()).total,6);
 assert.ok((await mod.readPublicProject(actualPhoto.id)).project.images.length>0);
 const restoredSample={...storedClient.projects.find(project=>project.demo),published:true};
 assert.equal((await request('POST',{project:restoredSample})).status,200);
 assert.ok((await mod.readPublicProject(restoredSample.id)).project.published,'A later deliberate owner publication is preserved.');
 sqlite.exec('ROLLBACK TO client_film_first');sqlite.exec('RELEASE client_film_first');
-console.log('PASS: the client homepage and work grid show the four real films first, preserve nine starter drafts, use the independent lens hero and accept later approved photo projects and owner publications.');
+console.log('PASS: the client homepage and work grid select from five real films, preserve nine starter drafts and accept later approved photo projects and owner publications.');
 
 sqlite.exec('SAVEPOINT personal_contact');
 const personalUpdate=JSON.parse(readFileSync('data/client-contact-update.json','utf8'));
