@@ -40,7 +40,7 @@ Keep search indexing disabled while reviewing on `workers.dev`. After domain pur
 
 ## Connect Cloudinary for photo uploads
 
-The authenticated upload-signature endpoint and the project photo uploader are already implemented. They need credentials from the client's Cloudinary product environment. An account connection is incomplete until a real upload succeeds.
+The authenticated photo uploader and preview-video import/upload controls are implemented. They need credentials from the client's Cloudinary product environment. An account connection is incomplete until real photo and video uploads succeed.
 
 In Cloudflare, select the production Worker, then **Settings → Variables and Secrets → Add**. Add these three entries using type **Secret**:
 
@@ -52,9 +52,13 @@ In Cloudflare, select the production Worker, then **Settings → Variables and S
 
 Use the same Cloudinary product environment for all three. Enter the values directly in Cloudflare; keep them out of chat, screenshots, source files and GitHub. These are **runtime secrets**, separate from Workers Builds secrets and the one-time studio-password setup. Storing all three as secrets also preserves them across Wrangler code deployments without adding dashboard-only plaintext variables to source configuration.
 
-Deploy the secret changes, reload the studio, and check **Photo storage → Connected**. This badge confirms configuration presence, not whether the credentials are valid. Upload one approved photo to a draft project and verify its Cloudinary delivery URL before handing over. Keep the draft private unless publication is approved.
+Deploy the secret changes, reload the studio, and check **Media storage → Connected**. This badge confirms configuration presence, not whether the credentials are valid. Upload one approved photo and one approved short video to a draft project, verify their Cloudinary delivery URLs, then test **Import preview** using a publicly downloadable Drive excerpt. Keep the draft private unless publication is approved. No code changes are needed for subsequent client uploads.
 
-Uploads go directly from the signed-in browser to Cloudinary. The Worker creates a short-lived signed request and keeps the API secret server-side. The studio stores the returned HTTPS image URL; it does not upload full films or copy the Cloudinary account into D1. Removing a project keeps its original Cloudinary assets.
+Device uploads go directly from the signed-in browser to Cloudinary. The Worker creates a signed request and keeps the API secret server-side. Preview requests use a unique asset ID, prohibit overwriting and fix the incoming transformation to the silent first 15 seconds, fitted within 1280 × 720 and encoded as MP4/H.264. Browser source files are limited to 50 MB, and prepared clips are validated before their URL is accepted.
+
+Drive preview imports use an authenticated, origin-checked endpoint with bounded JSON, timeouts, byte-range size checks and a Google-only download redirect allowlist. Only the validated public download URL is sent to Cloudinary. Restricted files, unknown/oversize downloads or provider failures give a file-upload fallback. Google sharing or download quotas can still prevent a real import; a successful mock test does not verify a client account or a particular Drive file.
+
+Preview imports/uploads change the editor's local value first. The owner still saves/publishes the project or saves studio details; full-film URLs and other projects are not replaced. The studio stores the final HTTPS media URLs and does not copy the Cloudinary account into D1. Removing a project or preview keeps its original Cloudinary assets.
 
 For local development, use the ignored `.dev.vars` file and the blank `.dev.vars.example` template. Local credentials do not configure the production Worker.
 

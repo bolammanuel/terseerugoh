@@ -14,6 +14,7 @@ for(const sql of migrations)fixture.exec(sql);
 fixture.exec(productionSeedSQL());
 const password='Disposable production runtime passphrase 847';
 const cloudinaryFixture={CLOUDINARY_CLOUD_NAME:'fixture-cloud',CLOUDINARY_API_KEY:'fixture-key',CLOUDINARY_API_SECRET:'disposable-upload-fixture-secret'};
+const previewServiceCalls=[];
 fixture.exec(initialAccountSQL('test-owner',password));
 const runtime=new Miniflare({
   name:'production-runtime-test',modulesRoot:resolve('dist/server'),
@@ -21,7 +22,16 @@ const runtime=new Miniflare({
   compatibilityDate:config.compatibility_date,compatibilityFlags:config.compatibility_flags,
   d1Databases:{DB:config.d1_databases[0].database_id},bindings:{...config.vars,...cloudinaryFixture},
   assets:{directory:resolve('dist/client'),routerConfig:{has_user_worker:true}},
-  outboundService:()=>new Response('External services excluded from the production smoke test',{status:503}),
+  outboundService:async request=>{
+    const url=new URL(request.url);
+    previewServiceCalls.push(url.hostname+url.pathname);
+    if(url.hostname==='drive.google.com'&&url.pathname==='/uc')return new Response(new Uint8Array([0]),{status:206,headers:{'Content-Type':'video/mp4','Content-Range':'bytes 0-0/1000','Content-Length':'1'}});
+    if(url.hostname==='api.cloudinary.com'&&url.pathname==='/v1_1/fixture-cloud/video/upload'){
+      const fields=new URLSearchParams(await request.text()),id=fields.get('folder')+'/'+fields.get('public_id');
+      return Response.json({secure_url:'https://res.cloudinary.com/fixture-cloud/video/upload/v1/'+id+'.mp4',public_id:id,resource_type:'video',format:'mp4',duration:15,bytes:2000000,width:1280,height:720});
+    }
+    return new Response('External services excluded from the production smoke test',{status:503});
+  },
 });
 const origin='https://production-test.example';
 try{
@@ -52,9 +62,30 @@ try{
   assert.ok(Math.abs(Date.now()/1000-upload.timestamp)<60);
   assert.equal(upload.signature,createHash('sha1').update(`folder=${upload.folder}&timestamp=${upload.timestamp}${cloudinaryFixture.CLOUDINARY_API_SECRET}`).digest('hex'));
   assert.ok(!JSON.stringify(upload).includes(cloudinaryFixture.CLOUDINARY_API_SECRET));
+
+  assert.equal((await api('/preview-video','POST',{action:'signature'})).status,401);
+  const videoSignature=await api('/preview-video','POST',{action:'signature'},cookie);assert.equal(videoSignature.status,200);
+  assert.match(videoSignature.headers.get('Cache-Control'),/no-store/);
+  const videoUpload=await videoSignature.json();assert.match(videoUpload.parameters.transformation,/du_15/);assert.match(videoUpload.parameters.transformation,/ac_none/);
+  assert.equal(videoUpload.signature,createHash('sha256').update(Object.keys(videoUpload.parameters).sort().map(key=>key+'='+videoUpload.parameters[key]).join('&')+cloudinaryFixture.CLOUDINARY_API_SECRET).digest('hex'));
+  assert.ok(!JSON.stringify(videoUpload).includes(cloudinaryFixture.CLOUDINARY_API_SECRET));
+  const crossSite=await runtime.dispatchFetch(origin+'/api/studio/preview-video',{method:'POST',headers:{Origin:'https://other.example','Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({action:'signature'})});assert.equal(crossSite.status,403);
+  assert.equal((await api('/preview-video','POST',{action:'unknown'},cookie)).status,400);
+  assert.equal((await api('/preview-video','POST',{action:'import-drive',driveUrl:'https://evil.test/file.mp4'},cookie)).status,400);
+  assert.equal((await api('/preview-video','POST',{action:'signature',extra:'x'.repeat(9000)},cookie)).status,413);
+  const importResponse=await api('/preview-video','POST',{action:'import-drive',driveUrl:'https://drive.google.com/file/d/fixturevideo12345/view'},cookie);assert.equal(importResponse.status,200,(await importResponse.clone().text())+' '+JSON.stringify(previewServiceCalls));
+  const imported=await importResponse.json();assert.match(imported.url,/^https:\/\/res\.cloudinary\.com\/fixture-cloud\/video\/upload\//);
+  const payf=portfolio.projects.find(project=>project.id==='payf-2026-highlights'),film=payf.videos[0];
+  assert.equal((await api('','POST',{project:{...payf,filmPreviews:{...payf.filmPreviews,[film]:imported.url}}},cookie)).status,200);
+  const savedPreview=(await (await api('','GET',undefined,cookie)).json()).projects.find(project=>project.id===payf.id);
+  assert.equal(savedPreview.filmPreviews[film],imported.url);assert.deepEqual(savedPreview.videos,payf.videos);
+  assert.equal((await api('','PATCH',{settings:{showreelPreview:imported.url}},cookie)).status,200);
+  const savedSettings=(await (await api('','GET',undefined,cookie)).json()).settings;assert.equal(savedSettings.showreelPreview,imported.url);assert.equal(savedSettings.showreelUrl,portfolio.settings.showreelUrl);
+
   assert.equal((await api('','PATCH',{settings:{emailSecondary:'runtime-test@example.test'}},cookie)).status,200);
   assert.equal((await (await api('','GET',undefined,cookie)).json()).settings.emailSecondary,'runtime-test@example.test');
   assert.equal((await api('/session','DELETE',undefined,cookie)).status,200);assert.equal((await api('','GET',undefined,cookie)).status,401);
   console.log('PASS: compiled production Worker serves all five original films, preserves draft/noindex boundaries, rejects spoofed owner headers, and supports HTTPS admin sign-in/save/sign-out with the initial salted account.');
+  console.log('PASS: preview upload/import auth, origin and payload checks, 15-second signed conversion, project association and showreel persistence with mocked media services.');
   console.log('PASS: configured Cloudinary upload signing requires studio authentication, uses the exact signed fields, and keeps the fixture API secret server-side.');
 }finally{fixture.close();await runtime.dispose();}
