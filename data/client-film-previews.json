@@ -33,6 +33,33 @@
         "UPDATE projects SET film_previews=json_set(film_previews,'$.\"https://drive.google.com/file/d/1I5Rfy1oIZW-2n2nLzzyJUekwByIY3dXf/preview\"','/videos/wedding-preview.mp4') WHERE id='aminu-wedding-film' AND EXISTS (SELECT 1 FROM json_each(projects.videos) WHERE value='https://drive.google.com/file/d/1I5Rfy1oIZW-2n2nLzzyJUekwByIY3dXf/preview') AND COALESCE(json_extract(film_previews,'$.\"https://drive.google.com/file/d/1I5Rfy1oIZW-2n2nLzzyJUekwByIY3dXf/preview\"'),'')='' AND EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-wedding-preview-v1')",
         "INSERT OR IGNORE INTO studio_settings (key,value) SELECT 'client-wedding-preview-v1','true' WHERE EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM projects WHERE id='aminu-wedding-film' AND EXISTS (SELECT 1 FROM json_each(projects.videos) WHERE value='https://drive.google.com/file/d/1I5Rfy1oIZW-2n2nLzzyJUekwByIY3dXf/preview'))"
       ]
+    },
+    {
+      "key": "client-payf-revised-preview-v1",
+      "projectId": "payf-2026-highlights",
+      "filmUrl": "https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/preview",
+      "preview": "/videos/payf-preview.mp4",
+      "source": "https://drive.google.com/file/d/1ZbVVRa52Sb5eYzDoRhLlhFwi0nyDYfa1/view",
+      "sourceMd5": "5dfe01c6989417b153c5b69529692fad",
+      "approvedDate": "2026-12-24",
+      "statements": [
+        "UPDATE projects SET film_previews=json_set(film_previews,'$.\"https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/preview\"','/videos/payf-preview.mp4') WHERE id='payf-2026-highlights' AND EXISTS (SELECT 1 FROM json_each(projects.videos) WHERE value='https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/preview') AND COALESCE(json_extract(film_previews,'$.\"https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/preview\"'),'')='' AND EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-payf-revised-preview-v1')",
+        "INSERT OR IGNORE INTO studio_settings (key,value) SELECT 'client-payf-revised-preview-v1','true' WHERE EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM projects WHERE id='payf-2026-highlights' AND EXISTS (SELECT 1 FROM json_each(projects.videos) WHERE value='https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/preview'))"
+      ]
+    },
+    {
+      "key": "client-voices-preview-v1",
+      "projectId": "voices-from-the-halls-6",
+      "filmUrl": "https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview",
+      "preview": "/videos/voices-from-the-halls-6-preview.mp4",
+      "source": "https://drive.google.com/file/d/1xX6XnSLnRVyWBaJBgZ0ghtQ4kmzB6NRG/view",
+      "sourceMd5": "e9681b47d65b8003504195b88909d1ce",
+      "approvedDate": "2026-12-24",
+      "statements": [
+        "UPDATE projects SET film_previews=json_set(film_previews,'$.\"https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview\"','/videos/voices-from-the-halls-6-preview.mp4'),cover=CASE WHEN cover='' THEN '/images/voices-from-the-halls-6-poster.jpg' ELSE cover END WHERE id='voices-from-the-halls-6' AND EXISTS (SELECT 1 FROM json_each(projects.videos) WHERE value='https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview') AND COALESCE(json_extract(film_previews,'$.\"https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview\"'),'')='' AND EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND NOT EXISTS (SELECT 1 FROM studio_settings WHERE key='client-voices-preview-v1')",
+        "INSERT OR IGNORE INTO studio_settings (key,value) SELECT 'client-voices-preview-v1','true' WHERE EXISTS (SELECT 1 FROM studio_settings WHERE key='profile' AND json_extract(value,'$.domain')='terseerugoh.com') AND EXISTS (SELECT 1 FROM projects WHERE id='voices-from-the-halls-6' AND EXISTS (SELECT 1 FROM json_each(projects.videos) WHERE value='https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/preview'))"
+      ],
+      "poster": "/images/voices-from-the-halls-6-poster.jpg"
     }
   ]
 }

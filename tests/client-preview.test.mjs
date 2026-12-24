@@ -62,6 +62,12 @@ for(const film of films.previews){
  const project=sqlite.prepare('SELECT * FROM projects WHERE id=?').get(film.projectId);
  assert.equal(project.title,'Keep this title');assert.equal(project.cover,'/images/keep.jpg');
  assert.deepEqual(JSON.parse(project.videos),[film.filmUrl]);
+ if(film.poster){
+  reset();sqlite.prepare('UPDATE projects SET cover=? WHERE id=?').run('',film.projectId);install();
+  assert.equal(sqlite.prepare('SELECT cover FROM projects WHERE id=?').get(film.projectId).cover,film.poster);
+  sqlite.prepare('UPDATE projects SET cover=? WHERE id=?').run('',film.projectId);install();
+  assert.equal(sqlite.prepare('SELECT cover FROM projects WHERE id=?').get(film.projectId).cover,'','Keep a later owner-cleared cover.');
+ }
  reset(base,film.filmUrl,{[film.filmUrl]:custom});install();
  assert.equal(read()[film.filmUrl],custom,'Keep an existing owner-selected clip.');
  sqlite.prepare('UPDATE projects SET film_previews=? WHERE id=?').run('{}',film.projectId);install();
@@ -107,5 +113,5 @@ for(let offset=0;offset+8<=clip.length;){
 assert.ok(boxes.indexOf('moov')>=0&&boxes.indexOf('moov')<boxes.indexOf('mdat'),'Streaming metadata precedes video data.');
 }
 console.log('PASS: NSITF preview upgrade preserves owner edits, custom covers, disabled showreels, film identity and unrelated projects; bundled MP4 stays within budget with fast-start metadata.');
-console.log('PASS: ASW, PAYF and wedding clips install only for their matching client films, survive an early read before import, preserve owner changes, and stay within the streaming asset budget.');
+console.log('PASS: all supplied clips, including the reconfirmed PAYF excerpt and new documentary preview, install only for their matching client films, survive an early read before import, preserve owner changes, and stay within the streaming asset budget.');
 console.log('PASS: the personal contact email installs once for this client, preserves all other settings and respects later owner changes.');

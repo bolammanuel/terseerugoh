@@ -26,7 +26,7 @@ The build removes these setup values from the compilation environment. The deplo
 
 The deploy script first verifies that the compiled Worker targets the expected account and database. It applies pending D1 migrations, then imports the existing portfolio seed only into an empty, uninitialized database. Existing content without a valid initialization marker stops the import for review. The current film/contact/preview updates are applied outside schema migrations. No laptop credentials, sessions or hosted identity-proxy permissions are copied.
 
-The first import contains the existing approved biography/profile, five supplied films and nine starter albums as drafts. Matching hover clips for revised PAYF and VOICES FROM THE HALLS 6 are still pending. This import uses the committed content baseline; later changes made only in a different database require an explicit content migration.
+The first import contains the existing approved biography/profile, five supplied films and nine starter albums as drafts. All five films have client-supplied hover previews; PAYF was reconfirmed and the documentary excerpt was supplied on 24 December. This import uses the committed content baseline; later changes made only in a different database require an explicit content migration.
 
 Subsequent deployments preserve production content, project deletions, profile changes and the studio login. The deployed application continues to apply its approved, one-time content updates normally. Schema migrations retain their existing history. The original review stays separate and unchanged.
 

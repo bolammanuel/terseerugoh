@@ -25,7 +25,11 @@ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM projects WHERE published=1').
 assert.equal(db.prepare('SELECT COUNT(*) AS n FROM projects WHERE demo=1 AND published=0').get().n,9);
 assert.equal(db.prepare("SELECT title FROM projects WHERE id='payf-2026-highlights'").get().title,'PAN AFRICAN YOUTH FORUM 2026');
 assert.equal(db.prepare("SELECT category FROM projects WHERE id='voices-from-the-halls-6'").get().category,'Documentaries');
-assert.equal(db.prepare("SELECT film_previews FROM projects WHERE id='payf-2026-highlights'").get().film_previews,'{}');
+for(const id of ['payf-2026-highlights','voices-from-the-halls-6']){
+ const project=db.prepare('SELECT videos,film_previews FROM projects WHERE id=?').get(id);
+ const film=read('data/client-film-previews.json').previews.find(p=>p.projectId===id&&JSON.parse(project.videos).includes(p.filmUrl));
+ assert.equal(JSON.parse(project.film_previews)[film.filmUrl],film.preview);
+}
 const settings=JSON.parse(db.prepare("SELECT value FROM studio_settings WHERE key='profile'").get().value);
 assert.equal(settings.bio,read('data/local-portfolio.json').settings.bio,'The supplied biography is preserved exactly.');
 assert.equal(settings.showreelPreview,'/videos/nsitf-preview.mp4');

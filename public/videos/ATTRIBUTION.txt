@@ -59,3 +59,23 @@ Used only for the matching wedding project's silent hover preview.
 These preview encodings do not replace or change any original full film.
 Card previews fill the existing cover area. Full playback uses the original
 Drive player and its complete viewport, including captions and native controls.
+
+
+Preview approvals — 24 December 2026
+The client reconfirmed the existing PAYF excerpt at
+https://drive.google.com/file/d/1ZbVVRa52Sb5eYzDoRhLlhFwi0nyDYfa1/view
+for the revised PAN AFRICAN YOUTH FORUM 2026 full film:
+https://drive.google.com/file/d/1kOPZyjCzraFn0nhaNxcMX-4lytX7Ocu8/view
+The existing 15-second payf-preview.mp4 encoding is reused unchanged.
+Source file MD5: 5dfe01c6989417b153c5b69529692fad.
+
+voices-from-the-halls-6-preview.mp4
+Client-supplied documentary excerpt, supplied 24 December 2026.
+Source: https://drive.google.com/file/d/1xX6XnSLnRVyWBaJBgZ0ghtQ4kmzB6NRG/view
+Source file MD5: e9681b47d65b8003504195b88909d1ce.
+Full film: https://drive.google.com/file/d/1DgYceOUoewOHVychFJV7er5y6aLTRsmp/view
+Changes: use 15 seconds from 00:01 of the supplied 35-second clip;
+resize the complete 3840x2160 frame to 1920x1080 without cropping,
+remove audio and metadata, encode H.264/yuv420p at 30 fps with fast-start MP4.
+The mobile/still cover at /images/voices-from-the-halls-6-poster.jpg is
+an uncropped frame from 00:02 of that same supplied clip, resized to 1280x720.
