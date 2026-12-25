@@ -1,8 +1,9 @@
-// Neutral placeholders only. Replace these slots with approved client logos.
+// Supplied organization marks retain their original artwork and aspect ratios.
 export default function ClientLogos(){
   return <section className="client-logos" aria-label="Organizations">
-    <ul className="client-logo-list" aria-label="Organization logo placeholders">
-      {[1,2,3,4,5].map(number=><li key={number} className="client-logo-placeholder"><svg width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M13 2 24 13 13 24 2 13Z" stroke="currentColor"/><circle cx="13" cy="13" r="5" stroke="currentColor"/></svg><span>Your logo</span></li>)}
+    <ul className="client-logo-list" aria-label="Organization logos">
+      <li className="client-logo"><img className="client-logo-nsitf" src="/logos/nsitf.png" alt="Nigeria Social Insurance Trust Fund (NSITF)" width={224} height={225} loading="lazy" decoding="async"/></li>
+      <li className="client-logo"><img className="client-logo-african-union" src="/logos/african-union.webp" alt="African Union" width={452} height={160} loading="lazy" decoding="async"/></li>
     </ul>
   </section>;
 }

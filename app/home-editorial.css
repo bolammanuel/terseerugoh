@@ -10,10 +10,12 @@ html[data-motion-paused=true] .photo-story-preview{display:none}
 .home-showreel{max-width:1180px;padding:96px 48px 0}
 .home-showreel .showreel-stage{width:100%;max-width:960px;margin-inline:auto}
 .client-logos{max-width:1056px;margin:clamp(80px,8vw,120px) auto 0;padding:0 48px}
-.client-logo-list{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;margin:0;padding:0;border:0}
-.client-logo-placeholder{display:flex;align-items:center;justify-content:center;position:relative;min-height:52px;gap:10px;color:var(--text)}
-.client-logo-placeholder+li:before{content:"";position:absolute;left:-28px;top:50%;width:28px;height:1px;background:var(--line)}
-.client-logo-placeholder span{font-family:var(--sans);font-size:1rem;letter-spacing:-.025em;text-transform:none;font-weight:600;white-space:nowrap}
+.client-logo-list{box-sizing:border-box;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;max-width:680px;margin:0 auto;padding:24px 32px;border:0;border-radius:4px;background:#fff}
+.client-logo{display:grid;place-items:center;position:relative;min-width:0;min-height:112px}
+.client-logo+li:before{content:"";position:absolute;left:-20px;top:50%;transform:translateY(-50%);width:1px;height:64px;background:#1113111a}
+.client-logo img{display:block;max-width:100%;height:auto;object-fit:contain}
+.client-logo-nsitf{width:100px}
+.client-logo-african-union{width:240px}
 .home-selected{padding-top:clamp(80px,8vw,132px)}
 .home-selected .project-grid{row-gap:64px}
 .home-testimonials{max-width:1180px;margin:clamp(88px,9vw,120px) auto 0;padding:0 48px 24px}
@@ -34,19 +36,19 @@ a.testimonial-email{text-decoration:underline;text-underline-offset:4px}
 @keyframes review-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){.testimonials-layout{grid-template-columns:150px minmax(0,1fr);column-gap:40px}}
 @media(prefers-reduced-motion:reduce){.testimonial-card.is-active{animation:none}.testimonials-nav button{transition:none}}
-@media(max-width:800px){.client-logo-list{grid-template-columns:repeat(2,minmax(0,1fr))}.client-logo-placeholder:last-child{grid-column:1/-1}.client-logo-placeholder+li:before{display:none}}
 @media(max-width:760px){.home-showreel{padding-inline:6%}.testimonials-layout{grid-template-columns:1fr;gap:26px}.testimonials-heading{display:flex;align-items:center;justify-content:space-between;gap:20px}.testimonials-nav{margin-top:0}.testimonial-card blockquote{max-width:none;font-size:1.25rem}}
 @media(max-width:600px){
   .home-showreel{padding-top:56px}
   .client-logos{margin-top:64px;padding:0 6%}
-  .client-logo-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
-  .client-logo-placeholder{min-height:44px}
-  .client-logo-placeholder:last-child{grid-column:1/-1}
-  .client-logo-placeholder+li:before{display:none}
-  .client-logo-placeholder span{font-size:.9375rem}
+  .client-logo-list{gap:24px;padding:20px}
+  .client-logo{min-height:96px}
+  .client-logo+li:before{left:-12px;height:48px}
+  .client-logo-nsitf{width:80px}
+  .client-logo-african-union{width:184px}
   .home-selected{padding-top:72px}
   .home-selected .project-grid{row-gap:36px}
   .home-testimonials{margin-top:88px;padding:0 6% 8px}
   .testimonials-heading h2{font-size:2rem}
   .testimonial-card{gap:24px}
 }
+@media(max-width:360px){.client-logo-list{grid-template-columns:1fr;gap:24px}.client-logo+li:before{left:50%;top:-12px;transform:translateX(-50%);width:48px;height:1px}}
