@@ -95,7 +95,7 @@ try{
   const reviewedHome=await (await runtime.dispatchFetch(origin+'/')).text();assert.ok(reviewedHome.includes(review.quote));assert.ok(reviewedHome.includes(review.name));assert.ok(!reviewedHome.includes(privateReview.quote));assert.ok(!reviewedHome.includes(privateReview.email));assert.ok(!reviewedHome.includes('Client Full Name'));
   assert.equal((await api('/reviews','POST',{review,revision:0},cookie)).status,409);
   reviewsResponse=await api('/reviews','POST',{review,revision:reviewList.revision},cookie);assert.equal(reviewsResponse.status,200);reviewList=await reviewsResponse.json();
-  const hiddenHome=await (await runtime.dispatchFetch(origin+'/')).text();assert.ok(!hiddenHome.includes('class="home-testimonials"'));assert.ok(!hiddenHome.includes(review.quote));
+  const sampleHome=await (await runtime.dispatchFetch(origin+'/')).text();assert.ok(sampleHome.includes('class="home-testimonials"'));assert.ok(sampleHome.includes('Client Full Name'));assert.ok(!sampleHome.includes(review.quote));assert.ok(!sampleHome.includes(privateReview.quote));assert.ok(!sampleHome.includes(privateReview.email));assert.ok(!sampleHome.includes('mailto:client.one@example.com'));
   for(const id of [review.id,privateReview.id]){reviewsResponse=await api('/reviews','DELETE',{id,revision:reviewList.revision},cookie);assert.equal(reviewsResponse.status,200);reviewList=await reviewsResponse.json();}
   assert.deepEqual(reviewList.reviews,[]);
   const afterReviews=await (await api('','GET',undefined,cookie)).json();assert.deepEqual(afterReviews.projects,beforeReviews.projects);assert.deepEqual(afterReviews.settings,beforeReviews.settings);
@@ -106,5 +106,5 @@ try{
   console.log('PASS: compiled production Worker serves all five original films, preserves draft/noindex boundaries, rejects spoofed owner headers, and supports HTTPS admin sign-in/save/sign-out with the initial salted account.');
   console.log('PASS: preview upload/import auth, origin and payload checks, 15-second signed conversion, project association and showreel persistence with mocked media services.');
   console.log('PASS: configured Cloudinary upload signing requires studio authentication, uses the exact signed fields, and keeps the fixture API secret server-side.');
-  console.log('PASS: compiled review CRUD and public rendering keep drafts private, show only published feedback, hide the empty section, reject stale edits and preserve profile/projects.');
+  console.log('PASS: compiled review CRUD and public rendering keep drafts private, restore display samples when empty, replace samples with published feedback, reject stale edits and preserve profile/projects.');
 }finally{fixture.close();await runtime.dispose();}

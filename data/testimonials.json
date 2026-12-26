@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "id": "review-one",
+    "placeholder": true,
+    "name": "Client Full Name",
+    "email": "client.one@example.com",
+    "quote": "A place for a client’s words about the experience, the attention to detail, and the finished film."
+  },
+  {
+    "id": "review-two",
+    "placeholder": true,
+    "name": "Client Full Name",
+    "email": "client.two@example.com",
+    "quote": "A short review of how the brief became a story, from the first conversation to the final delivery."
+  },
+  {
+    "id": "review-three",
+    "placeholder": true,
+    "name": "Client Full Name",
+    "email": "client.three@example.com",
+    "quote": "A few words about the photographs, the moments captured, and what working together felt like."
+  }
+]

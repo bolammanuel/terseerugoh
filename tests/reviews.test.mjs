@@ -26,7 +26,7 @@ async function request(method='GET',body,source=origin){
 }
 const fixture={id:'fixture-review',name:'Fixture reviewer',quote:'Fixture feedback for automated tests only.',attribution:'Fixture company',email:'reviewer@example.test',published:false};
 try{
- assert.deepEqual(JSON.parse(readFileSync('data/testimonials.json','utf8')),[],'No placeholder reviews are seeded.');
+ assert.ok(JSON.parse(readFileSync('data/testimonials.json','utf8')).every(review=>review.placeholder===true),'Display samples remain explicitly marked and are never seeded into client review storage.');
  assert.deepEqual(await mod.readPublicReviews(),[]);assert.deepEqual((await mod.readHomepage()).reviews,[]);
  for(const method of ['GET','POST','DELETE'])assert.equal((await request(method,method==='GET'?undefined:{revision:0,review:fixture})).status,401);
  globalThis.__reviewsTest.user=owner;
